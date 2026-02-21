@@ -1,0 +1,11 @@
+﻿@media print {
+    
+    .print-container {
+        align-self: stretch;
+        flex-grow: 1;
+    }
+    
+    .only-print {
+        display: flex !important;
+    }
+}

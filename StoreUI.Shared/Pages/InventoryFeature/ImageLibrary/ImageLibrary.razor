@@ -1,0 +1,257 @@
+@attribute [Route(Routes.ImageLibrary.ImageLibraryPage)]
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoreUI.Pages.Pages.InventoryFeature.ImageLibrary
+
+<style>
+  .root-screen-background {
+    padding: 16px;
+    background-color: @AppColors.ScreenBackgroundGray;
+    height: calc((100vh) - (var(--mud-appbar-height)) - (var(--mud-appbar-height) / 4) + (30px));
+  }
+  .white-background-flat-card {
+    height: 100%;
+    padding: 16px;
+    overflow-y: auto;
+    border-radius: 8px;
+    background-color: @AppColors.White;
+    position: relative;
+  }
+
+  .search-with-info{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .search-with-info .search-container{
+    display:flex;
+    align-items:center;
+    margin-bottom:0 !important;
+  }
+  .search-with-info .mud-tooltip-root{
+    align-self:stretch;
+    display:flex;
+    align-items:center;
+  }
+  .search-with-info .mud-icon-button{ margin:0; }
+
+  /* ---------- Toolbar (responsive) ---------- */
+  .toolbar{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    min-height:38px;
+    flex-wrap:wrap;                    /* allow wrapping on smaller screens */
+  }
+
+  /* Search: grows/shrinks but never below 260px; max 520px like Figma */
+  .toolbar-search{
+    flex: 1 1 520px;                   /* grows, can shrink */
+    min-width: 260px;                  /* do not collapse too far */
+    max-width: 520px;
+  }
+  .toolbar-search .mud-input-root.mud-input-margin-dense{ margin:0 !important; }
+  .toolbar-search .mud-input-root{ height:38px; display:flex; align-items:center; }
+  .toolbar-search .mud-input-slot{ height:38px; display:flex; align-items:center; }
+  .toolbar-search .mud-input{ padding:0 12px !important; }
+
+  .toolbar-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-height:38px;
+  }
+
+  .toolbar-buttons{
+    display:flex;
+    align-items:center;
+    gap:12px; /* space between Delete and Upload */
+  }
+
+  .select-all{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    white-space:nowrap;
+    height:38px;
+  }
+  .select-all .header-select{ transform:translateY(2px); margin:0; }
+  .select-all-label{ display:flex; align-items:center; line-height:1; transform:translateY(1px); }
+  .select-all .mud-tooltip-root{ display:flex; align-items:center; margin:0; padding:0; }
+  .select-all .mud-icon-button{ margin:0; }
+
+  /* spacer pushes the upload button to the edge; collapses when wrapping */
+  .toolbar-spacer{ flex:1 1 auto; }
+
+  #save-think-button-style{
+    background-color:@AppColors.SecondaryGreen;
+    border-radius:6px;
+    text-transform:none;
+    font-size:14px;
+    font-weight:700;
+    color:white;
+    height:38px;
+    display:inline-flex;               /* keep icon + text aligned */
+    align-items:center;
+    gap:8px;                           /* consistent space between icon and text */
+  }
+
+  /* Grid tweaks unchanged except 5-up default you set */
+  .grid{ display:grid; grid-template-columns: repeat(5, 1fr); gap:20px; }
+  @@media (max-width:1600px){ .grid{ grid-template-columns: repeat(5, 1fr);} }
+  @@media (max-width:1200px){ .grid{ grid-template-columns: repeat(3, 1fr);} }
+  @@media (max-width:900px){ .grid{ grid-template-columns: repeat(2, 1fr);} }
+
+  .div-divider-style{ background-color:@AppColors.BorderColor; height:2px; }
+  .empty-wrap{ display:flex; flex-direction:column; align-items:center; justify-content:center; height:70vh; gap:12px; }
+
+  /* Header checkbox visuals */
+  .header-select{
+    position:relative; width:20px; height:20px;
+    border-radius:4px; box-sizing:border-box; cursor:pointer;
+  }
+  .header-select.unchecked{ background:#FFF; border:1px solid #647077; }
+  .header-select.checked{ background:#287F74; border:1px solid #287F74; }
+  .header-select.checked::after{
+    content:''; position:absolute; left:6px; top:2px;
+    width:6px; height:10px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg);
+  }
+  .header-select.mixed{ background:#287F74; border:1px solid #287F74; }
+  .header-select.mixed::after{
+    content:''; position:absolute; left:4px; right:4px; top:9px; height:2px; background:#fff; border-radius:1px;
+  }
+
+  /* Make the toolbar friendlier on narrower desktops */
+  @@media (max-width: 1280px){
+    .toolbar{ gap:12px; }
+    .toolbar-search{ flex-basis: 420px; min-width: 300px; }
+  }
+  @@media (max-width: 1024px){
+    .toolbar-search{ flex-basis: 360px; min-width: 260px; }
+  }
+
+  #delete-item-button-style{
+    text-transform:none; font-size:14px; font-weight:700; border-radius:6px;
+    box-shadow:none; border-style:solid; height:38px;
+    background-color:@AppColors.RustyRed; border-color:@AppColors.Red; color:@AppColors.Red; border-width:2px;
+  }
+</style>
+
+<MudBreakpointProvider>
+  <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+    <MudLayout Class="root-screen-background">
+      <div class="white-background-flat-card">
+        <MudGrid Spacing="0">
+          <MudItem xs="12">
+            <MudText Typo="Typo.h5" Style="font-weight: bold">@Strings.ImageLibrary</MudText>
+            <div class="div-divider-style mb-4 mt-2" />
+          </MudItem>
+
+          <MudItem xs="12" Class="mb-2">
+            <div class="search-with-info toolbar">
+              <div class="toolbar-search">
+                <SearchField Placeholder="Search by name or tags..."
+                             Variant="MudBlazor.Variant.Outlined"
+                             SearchTextChanged="@OnSearchTextChanged"
+                             FullWidth="false"
+                             IsShowProgressIndicator="@GetIsShowLoader()"
+                             Immediate="true" />
+              </div>
+
+              <div class="toolbar-actions">
+                <div class="select-all">
+                  <div class="header-select @(HeaderTriState == true ? "checked" : HeaderTriState == null ? "mixed" : "unchecked")"
+                       role="checkbox"
+                       aria-checked="@(HeaderTriState == null ? "mixed" : (HeaderTriState == true ? "true" : "false"))"
+                       title="Select All"
+                       @onclick="ToggleHeaderCheckbox">
+                  </div>
+                  <MudText Class="select-all-label">Select All</MudText>
+                </div>
+              </div>
+
+              <div class="toolbar-spacer"></div>
+
+            <div class="toolbar-buttons">
+  @if (SelectedIds.Count > 0)
+  {
+    <MudButton Class="positive-green-enabled-button px-4" OnClick="@DeleteSelectedAsync">
+      @Strings.Delete
+    </MudButton>
+  }
+  else
+  {
+    <MudButton Class="positive-green-disabled-button px-4" Disabled="true">
+      @Strings.Delete
+    </MudButton>
+  }
+
+  <MudButton Id="save-think-button-style" Class="px-4" OnClick="@OpenUploadDialogAsync">
+    <MudImage Src="@AppStrings.BrowseIconPath" Height="28" Width="28" style="margin-right:8px;" />
+    @Strings.UploadImages
+  </MudButton>
+</div>
+            </div>
+          </MudItem>
+
+          @if (Items.Count > 0)
+          {
+            <MudItem xs="12">
+              <div class="grid">
+                @foreach (var card in Items)
+                {
+                  <ImageCard Model="card"
+                             IsPageLoading="IsLoading"
+                             IsSelected="@SelectedIds.Contains(card.ImageId)"
+                             SelectedChanged="@(isChecked => ToggleCardSelection(card, isChecked))"
+                             OnSave="SaveCardAsync"
+                             OnDelete="@(async () => await DeleteSingleAsync(card))" />
+                }
+              </div>
+            </MudItem>
+
+            <MudItem xs="12">
+              <MudPagination ShowPreviousButton="true"
+                             ShowNextButton="true"
+                             Style="display:flex;place-content:center;margin:14px 0;"
+                             Color="Color.Secondary"
+                             BoundaryCount="1"
+                             MiddleCount="3"
+                             Variant="MudBlazor.Variant.Text"
+                             Count="NumberOfPages"
+                             Selected="CurrentPage"
+                             ShowPageButtons="true"
+                             SelectedChanged="PageChanged" />
+            </MudItem>
+          }
+          else
+          {
+            <MudItem xs="12">
+              <div class="empty-wrap">
+                <MudImage Src="@AppStrings.ItemListIconPath" Height="36" Width="36" Style="opacity: 0.3" />
+                <MudText Style="font-size: 24px; font-weight: 700; text-align:center; color: #DADADA; width: 500px;">
+                  @Strings.NoImageFound
+                </MudText>
+              </div>
+            </MudItem>
+          }
+
+          @if (IsLoading)
+          {
+            <LoaderComponent />
+          }
+        </MudGrid>
+      </div>
+    </MudLayout>
+  </MudHidden>
+
+  <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+    <center style="margin-top: 200px">
+      <MudText style="color: #007fab; font-weight: 700;" Typo="Typo.h4"> Small screen size view </MudText>
+      <MudText Typo="Typo.h6">This view is not supported in small screen size.</MudText>
+    </center>
+  </MudHidden>
+</MudBreakpointProvider>

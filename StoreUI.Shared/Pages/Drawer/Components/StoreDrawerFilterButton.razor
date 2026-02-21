@@ -1,0 +1,56 @@
+﻿<style>
+
+    .drawer-filter-chip {
+        background-color: @AppColors.HigherGray;
+        color: @AppColors.DarkTextColor;
+    }
+
+</style>
+
+
+<MudHidden Breakpoint="Breakpoint.MdAndUp" Invert>
+    @if (AppliedDrawerFilter.HasFilters)
+    {
+        <MudChip T="string"
+                 Class="selected-chip"
+                 Color="Color.Primary"
+                 Variant="Variant.Outlined"
+                 OnClose="ToggleFilterSideSheet"
+                 OnClick="ToggleFilterSideSheet"
+                 CloseIcon="@Icons.Material.Rounded.Check">
+            @Strings.AppliedFilters
+        </MudChip>
+    }
+    else
+    {
+        <MudChip T="string"
+                 Class="drawer-filter-chip"
+                 Color="Color.Default"
+                 Variant="Variant.Outlined"
+                 OnClose="ToggleFilterSideSheet"
+                 OnClick="ToggleFilterSideSheet"
+                 CloseIcon="@Icons.Material.Outlined.FilterAlt">
+            @Strings.ApplyFilters
+        </MudChip>
+    }
+</MudHidden>
+<MudHidden Breakpoint="Breakpoint.Sm" Invert>
+	@if (AppliedDrawerFilter.HasFilters)
+	{
+		<div @onclick="ToggleFilterSideSheet" style="padding:4px;border-radius: 16px; height: 36px;" class="selected-chip align-self-center">
+			<MudIcon Icon="@Icons.Material.Outlined.FilterAlt" Color="Color.Primary" />
+		</div>
+	}
+	else
+	{
+		<div @onclick="ToggleFilterSideSheet" style="padding:4px;border-radius: 16px; height: 36px;" class="normal-chip align-self-center">
+			<MudIcon Icon="@Icons.Material.Outlined.FilterAlt" />
+		</div>
+	}
+</MudHidden>
+<StoreDrawerListFilterComponent DrawerFilters="@DrawerFilter"
+								IsFiltersOpen="@IsFilterOpen"
+								OnApplyFilter="@OnApplyFilter"
+								OnClickOfClose="@OnClickOfClose"
+								OnResetFilter="@OnResetFilter"
+								DrawersApi="@DrawersApi" />

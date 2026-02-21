@@ -1,0 +1,93 @@
+﻿<style>
+    .description-text-style {
+        color: #647077;
+        font-size: 12px;
+        margin-top: -2px;
+    }
+
+    .close-icon-style {
+        padding: 0px;
+        height: 15px;
+        width: 15px;
+        cursor: pointer;
+        color: #647077;
+    }
+
+    .coupon-icon-style {
+        padding: 0px;
+        height: 15px;
+        width: 15px;
+    }
+
+    .coupon-applied-text-style {
+        font-size: 14px;
+        font-weight: bold;
+        margin-top: -2px;
+    }
+
+    .apply-cancel-btn {
+        font-size: 12px;
+        text-transform: none;
+    }
+</style>
+<MudItem>
+
+    @if (!IsDiscountCouponApplied)
+    {
+        @if (ShowCouponEntryView)
+        {
+            <MudStack Spacing="0">
+                <MudStack Row="true" Spacing="0" Style="align-items:center; gap:0px;margin-top:20px;">
+                    <MudText Style="font-weight:bold;font-size:13px;">@Strings.EnterCode</MudText>
+                    <MudSpacer />
+                    <MudStack Row="true" Spacing="0">
+                        <MudButton Variant="Variant.Text"
+                                   Color="Color.Primary"
+                                   Class="apply-cancel-btn"
+                                   IconSize="Size.Small"
+                                   StartIcon="@Icons.Material.Outlined.Check"
+                                   OnClick="@(() => ApplyClicked())">@Strings.Apply</MudButton>
+                        <MudButton Variant="Variant.Text"
+                                   Class="apply-cancel-btn"
+                                   OnClick="@(() => ToggleCouponEntryView(false))">@Strings.Cancel</MudButton>
+                    </MudStack>
+                </MudStack>
+                <MudTextField AutoFocus="true"
+                              @bind-Value="PromoCode"
+                              Style="height: 35px;font-size: 13px;"
+                              Placeholder="e.g NEW25"
+                              Margin="Margin.None"
+                              Variant="Variant.Outlined"
+                              Adornment="Adornment.Start"
+                              Immediate="true"
+                              OnKeyDown="OnKeyPress"
+                              Error="@IsDiscountCodeError"
+                              ErrorText="@DiscountCodeErrorMessage"
+                              AdornmentIcon="@Icons.Material.Outlined.LocalOffer"
+                              IconSize="Size.Small"
+                              Clearable="true" />
+            </MudStack>
+        }
+        else
+        {
+            <MudStack Row="true" Spacing="0" Style="display:flex;justify-content:center;align-items:center;gap:3px" onclick="@(() => ToggleCouponEntryView(true))">
+                <MudIcon Icon="@Icons.Material.Outlined.LocalOffer" class="coupon-icon-style" Size="Size.Small" Color="Color.Primary" />
+                <MudText Style="font-size:13px;font-weight:bold;cursor:pointer;" Color="Color.Primary">@Strings.ApplyDiscountCouponCode</MudText>
+            </MudStack>
+        }
+
+    }
+    else
+    {
+        <MudStack Spacing="0" Style="margin:0px 10px">
+            <MudStack Row="true" Spacing="0" Style="display:flex;justify-content:space-between;align-items:center;gap:3px;">
+                <MudStack Spacing="0" Row="true">
+                    <MudIcon Color="Color.Primary" Icon="@Icons.Material.Filled.LocalOffer" Size="Size.Small" Class="coupon-icon-style" />
+                    <MudText Color="Color.Primary" Class="coupon-applied-text-style">@($"{CouponCode} has been applied")</MudText>
+                </MudStack>
+                <MudIcon Icon="@Icons.Material.Outlined.Close" Size="Size.Large" Class="close-icon-style" onclick="@(() => RemovedClicked())" />
+            </MudStack>
+            <MudText Class="description-text-style">@DiscountSummary</MudText>
+        </MudStack>
+    }
+</MudItem>

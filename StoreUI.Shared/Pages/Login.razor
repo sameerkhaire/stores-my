@@ -1,0 +1,509 @@
+﻿@attribute [Route(Routes.Auth.Login)]
+
+@using StoreUI.Pages.Navigation
+@using StoreUI.Pages.Pages.CommonComponents
+
+@inherits StoreUI.Pages.Pages.Base.NonAuthPageBase
+
+<style>
+
+    .web-container {
+        display: flex;
+        flex-direction: column;
+        background-color: @AppColors.White;
+        padding: 24px 24px 120px 24px;
+        height: 100vh;
+    }
+
+    /**
+                * To remove the top default padding.
+                */
+    .mud-main-content {
+        padding: 0 !important;
+    }
+
+    .tenant-info-container-style {
+        background-color: @AppColors.HigherGray;
+        border-color: @AppColors.BorderColor;
+        border-radius: 4px;
+        border-width: 1px;
+        padding: 16px;
+    }
+
+    .tenant-info-title-style {
+        font-size: 16px;
+        font-weight: 400;
+        color: @AppColors.GreyColor;
+    }
+
+    .tenant-info-label-style {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .login-container-style {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .login-container-title-style {
+        font-size: 32px;
+        font-weight: 700;
+    }
+
+    .login-container-field-title-style {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .login-container-field-text-style {
+        font-size: 16px;
+        font-weight: 400;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .login-filled-button-style {
+        text-transform: none;
+        background-color: @AppColors.SecondaryGreen;
+        color: @AppColors.White;
+        border-radius: 4px;
+        border-width: 1px;
+        font-size: 16px;
+        font-weight: 700;
+        padding: 12px;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreen !important;
+    }
+
+    .required:after {
+        content: "*";
+        color: red;
+        margin-left: 4px;
+    }
+
+    .phone-container {
+        background-color: @AppColors.White;
+        display: flex;
+        flex-direction: column;
+        padding: 24px;
+        height: 100%;
+        overflow-y: auto;
+    }
+
+    .phone-login-container-title-style {
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .phone-login-field-title-style {
+        font-size: 12px;
+        font-weight: 700;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .phone-login-field-text-style {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .phone-tenant-info-title-style {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.GreyColor;
+    }
+
+    .phone-tenant-info-label-style {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .login-field-hint-style {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.HintGray;
+        font-style: italic;
+    }
+
+    .login-outlined-button-style {
+        text-transform: none;
+        background-color: transparent;
+        color: @AppColors.SecondaryGreen;
+        border-radius: 4px;
+        border-width: 1px;
+        border-color: @AppColors.SecondaryGreen !important;
+        font-size: 16px;
+        font-weight: 700;
+        width: 40%;
+        min-height: 40px;
+    }
+
+    .forgot-password-style {
+        font-size: 14px;
+        font-weight: 600;
+        color: @AppColors.SecondaryIntenseGreen;
+        text-decoration: underline;
+        cursor: pointer;
+        align-self: end;
+    }
+
+    .dividing-section-bar-style {
+        height: 2px;
+        width: 30%;
+        opacity: 0.5;
+        background-color: @AppColors.HintGray;
+    }
+
+</style>
+
+<MudBreakpointProvider>
+
+    <!-- Tablet and Up Login View -->
+    <MudHidden Breakpoint="Breakpoint.SmAndUp"
+               Invert="true">
+        <MudStack Spacing="4"
+                  Class="web-container"
+                  AlignItems="AlignItems.Stretch"
+                  StretchItems="StretchItems.End">
+
+            <!-- Header -->
+            <MudStack Row="true"
+                      Justify="Justify.SpaceBetween"
+                      AlignItems="AlignItems.Center">
+
+                <MudImage Src="@AppIcons.ImageAssets.StoreWebLogoPath"
+                          Fluid="true"
+                          Width="178"
+                          Height="70"
+                          ObjectFit="@ObjectFit.Cover"
+                          ObjectPosition="ObjectPosition.Center" />
+
+                @if (AuthMode == AuthMode.Login)
+                {
+                    <MudPaper Outlined="true"
+                              Class="tenant-info-container-style">
+                        <MudStack Row="true"
+                                  Spacing="3"
+                                  AlignItems="AlignItems.Center">
+
+                            <!-- Tenant Info -->
+                            <MudStack Spacing="1">
+                                <MudText Class="tenant-info-title-style">@Strings.TenantName</MudText>
+                                <MudText Class="tenant-info-label-style">@TerminalData.LocalTerminalConfig.TenantName</MudText>
+                            </MudStack>
+
+                            <!-- Terminal Info -->
+                            <MudStack Spacing="1">
+                                <MudText Class="tenant-info-title-style">@Strings.TerminalName</MudText>
+                                <MudText Class="tenant-info-label-style">@TerminalData.LocalTerminalConfig.TerminalName</MudText>
+                            </MudStack>
+                        </MudStack>
+                    </MudPaper>
+                }
+            </MudStack>
+
+            <!-- Login Content -->
+            <MudContainer MaxWidth="MaxWidth.ExtraSmall"
+                          Class="login-container-style">
+                <MudStack Justify="Justify.Center"
+                          Style="flex-grow: 1"
+                          AlignItems="AlignItems.Start"
+                          Spacing="0">
+                    <MudText Class="login-container-title-style mb-7">@((MarkupString)GetTitle())</MudText>
+
+                    <!-- QR Code -->
+                    @if (AuthMode == AuthMode.Register)
+                    {
+                        <MudText Class="phone-login-field-title-style required">@Strings.QRCode</MudText>
+                        <MudStack Row="true"
+                                  Spacing="3"
+                                  StretchItems="StretchItems.Start"
+                                  AlignItems="AlignItems.Start"
+                                  Class="mb-5">
+
+                            <MudStack Spacing="1"
+                                      Justify="Justify.Center"
+                                      StretchItems="StretchItems.All">
+                                <MudTextField T="string"
+                                              Immediate="true"
+                                              FullWidth="true"
+                                              Margin="Margin.Dense"
+                                              Variant="Variant.Outlined"
+                                              InputType="InputType.Text"
+                                              InputMode="InputMode.text"
+                                              Error="@(!QrCodeData.IsValid)"
+                                              ErrorText="@(QrCodeData.Errors?.FirstOrDefault())"
+                                              Value="@QrCodeData.Value"
+                                              ValueChanged="@(qr => QrCodeData.Value = qr)"
+                                              Class="login-container-field-text-style" />
+
+                                <MudText Class="login-field-hint-style">@Strings.ScanQRCodeHint</MudText>
+                            </MudStack>
+
+                            <MudButton Class="login-outlined-button-style my-1"
+                                       Variant="Variant.Outlined"
+                                       DropShadow="false"
+                                       OnClick="OnScanQRCode">@Strings.ScanQR</MudButton>
+                        </MudStack>
+                    }
+
+                    @if (!IsSsoRequired)
+                    {
+                        <!-- Email -->
+                        <MudText Class="login-container-field-title-style required">@Strings.Email</MudText>
+                        <MudTextField T="string"
+                                      Immediate="true"
+                                      FullWidth="true"
+                                      Margin="Margin.Dense"
+                                      Variant="Variant.Outlined"
+                                      InputType="InputType.Email"
+                                      InputMode="InputMode.email"
+                                      Error="@(!UserName.IsValid)"
+                                      ErrorText="@(UserName.Errors?.FirstOrDefault())"
+                                      Value="@UserName.Value"
+                                      ValueChanged="@(email => UserName.Value = email)"
+                                      Class="login-container-field-text-style mb-5" />
+
+                        <!-- Password -->
+                        <MudText Class="login-container-field-title-style required">@Strings.Password</MudText>
+                        <MudTextField T="string"
+                                      Class="login-container-field-text-style mb-5"
+                                      Lines="1"
+                                      MaxLines="1"
+                                      Margin="Margin.Dense"
+                                      FullWidth="true"
+                                      Immediate="true"
+                                      InputType="@GetInputTypeForPassword()"
+                                      Adornment="Adornment.End"
+                                      AdornmentIcon="@GetAdornmentIconForPassword()"
+                                      OnAdornmentClick="@OnClickOfPasswordVisibility"
+                                      Variant="Variant.Outlined"
+                                      Error="@(!Password.IsValid)"
+                                      ErrorText="@(Password.Errors?.FirstOrDefault())"
+                                      Value="@Password.Value"
+                                      ValueChanged="@(password => Password.Value = password)" />
+                    }
+
+                    @if (AuthMode == AuthMode.Login)
+                    {
+                        @if (!IsSsoRequired)
+                        {
+                            <MudButton Class="login-filled-button-style mb-4"
+                                       FullWidth="true"
+                                       OnClick="TerminalLogin">@Strings.Login</MudButton>
+
+                            <!-- Forgot Password -->
+                            <MudText Class="forgot-password-style"
+                                     @onclick="ForgotPassword">@Strings.ForgotPassword</MudText>
+
+                        }
+                        
+                        @if (SsoProviders.Count > 0)
+                        {
+                            @if (!IsSsoRequired)
+                            {
+                                <MudStack Row Spacing="0" Class="my-3" Style="width: 100%;" AlignItems="AlignItems.Center" Justify="Justify.Center">
+                                    <div class="dividing-section-bar-style" />
+                                    <MudStack Row Style="width: 40%;" AlignItems="AlignItems.Center" Justify="Justify.Center">
+                                        <MudText Class="font-12-weight-700 justify-content-center d-flex" Style="color: #13181D">
+                                            @Strings.OrLoginWith
+                                        </MudText>
+                                        <MudIconButton OnClick="@OnClickOfSsoInfoIcon" Icon="@Icons.Material.Outlined.Info" Color="Color.Secondary" Size="Size.Small" />
+                                    </MudStack>
+                                    <div class="dividing-section-bar-style" />
+                                </MudStack>
+                            }
+                            
+                            @foreach (var ssoOption in SsoProviders)
+                            {
+                                <MudStack Row="false" Spacing="0" Style="width: 100%">
+                                    <MudButton Class="neutral-green-border-enabled-button pa-6 mb-4"
+                                               FullWidth="true"
+                                               OnClick="@(()=> OnClickOfSsoLoginButton(ssoOption.Url))">@ssoOption.Name</MudButton>
+                                </MudStack>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <MudButton Class="login-filled-button-style"
+                                   FullWidth="true"
+                                   OnClick="@InitializeTerminal">@Strings.Register</MudButton>
+                    }
+
+                </MudStack>
+            </MudContainer>
+        </MudStack>
+
+        <LoaderComponent IsLoading="IsLoading" />
+    </MudHidden>
+
+    <!-- Phone Login View -->
+    <MudHidden Breakpoint="Breakpoint.Xs"
+               Invert="true">
+
+        <MudStack Class="phone-container"
+                  AlignItems="AlignItems.Stretch"
+                  Spacing="0"
+                  Justify="Justify.FlexStart">
+
+            <MudImage Src="@AppIcons.ImageAssets.StoreWebLogoPath"
+                      Fluid="true"
+                      Width="178"
+                      Height="70"
+                      ObjectFit="@ObjectFit.Cover"
+                      ObjectPosition="ObjectPosition.Center"
+                      Class="mb-6" />
+
+            <MudText Class="phone-login-container-title-style mb-5">@((MarkupString)GetTitle())</MudText>
+
+            <!-- QR Code -->
+            @if (AuthMode == AuthMode.Register)
+            {
+                <MudText Class="phone-login-field-title-style required">@Strings.QRCode</MudText>
+                <MudStack Row="true"
+                          Spacing="3"
+                          StretchItems="StretchItems.Start"
+                          AlignItems="AlignItems.Start"
+                          Class="mb-5">
+
+                    <MudStack Spacing="1"
+                              Justify="Justify.Center"
+                              StretchItems="StretchItems.All">
+                        <MudTextField T="string"
+                                      Immediate="true"
+                                      FullWidth="true"
+                                      Margin="Margin.Dense"
+                                      Variant="Variant.Outlined"
+                                      InputType="InputType.Text"
+                                      InputMode="InputMode.text"
+                                      Error="@(!QrCodeData.IsValid)"
+                                      ErrorText="@(QrCodeData.Errors?.FirstOrDefault())"
+                                      Value="@QrCodeData.Value"
+                                      ValueChanged="@(qr => QrCodeData.Value = qr)"
+                                      Class="phone-login-field-text-style flex-grow-0" />
+
+                        <MudText Class="login-field-hint-style">@Strings.ScanQRCodeHint</MudText>
+                    </MudStack>
+
+                    <MudButton Class="login-outlined-button-style my-1"
+                               Variant="Variant.Outlined"
+                               DropShadow="false"
+                               OnClick="OnScanQRCode">@Strings.ScanQR</MudButton>
+                </MudStack>
+            }
+
+            @if (!IsSsoRequired)
+            {
+                <!-- Email -->
+                <MudText Class="phone-login-field-title-style required">@Strings.Email</MudText>
+                <MudTextField T="string"
+                              Immediate="true"
+                              FullWidth="true"
+                              Margin="Margin.Dense"
+                              Variant="Variant.Outlined"
+                              InputType="InputType.Email"
+                              InputMode="InputMode.email"
+                              Error="@(!UserName.IsValid)"
+                              ErrorText="@(UserName.Errors?.FirstOrDefault())"
+                              Value="@UserName.Value"
+                              ValueChanged="@(email => UserName.Value = email)"
+                              Class="phone-login-field-text-style flex-grow-0 mb-4" />
+
+                <!-- Password -->
+                <MudText Class="phone-login-field-title-style required">@Strings.Password</MudText>
+                <MudTextField T="string"
+                              Class="phone-login-field-text-style flex-grow-0 mb-4"
+                              Lines="1"
+                              MaxLines="1"
+                              Margin="Margin.Dense"
+                              FullWidth="true"
+                              Immediate="true"
+                              InputType="@GetInputTypeForPassword()"
+                              Adornment="Adornment.End"
+                              AdornmentIcon="@GetAdornmentIconForPassword()"
+                              OnAdornmentClick="@OnClickOfPasswordVisibility"
+                              AdornmentColor="Color.Secondary"
+                              Variant="Variant.Outlined"
+                              Error="@(!Password.IsValid)"
+                              ErrorText="@(Password.Errors?.FirstOrDefault())"
+                              Value="@Password.Value"
+                              ValueChanged="@(password => Password.Value = password)" />
+            }
+
+            @if (AuthMode == AuthMode.Register)
+            {
+                <MudButton Class="login-filled-button-style flex-grow-0"
+                           FullWidth="true"
+                           OnClick="@InitializeTerminal">@Strings.Register</MudButton>
+            }
+            else
+            {
+                @if (!IsSsoRequired)
+                {
+                    <MudButton Class="login-filled-button-style flex-grow-0 mb-4"
+                               FullWidth="true"
+                               OnClick="@TerminalLogin">@Strings.Login</MudButton>
+
+                    <!-- Forgot Password -->
+                    <MudText Class="forgot-password-style"
+                             @onclick="ForgotPassword">@Strings.ForgotPassword</MudText>
+                }
+                
+                <!-- SSO section -->
+                @if (SsoProviders.Count > 0)
+                {
+                    @if (!IsSsoRequired)
+                    {
+                        <MudStack Row Spacing="0" Class="my-3" Style="width: 100%;" AlignItems="AlignItems.Center" Justify="Justify.Center">
+                            <div class="dividing-section-bar-style" />
+                            <MudStack Row Style="width: 40%;" AlignItems="AlignItems.Center" Justify="Justify.Center">
+                                <MudText Class="font-12-weight-700 justify-content-center d-flex" Style="opacity: 0.5;">
+                                    @Strings.OrLoginWith
+                                </MudText>
+                                <MudIconButton OnClick="@OnClickOfSsoInfoIcon" Icon="@Icons.Material.Outlined.Info" Color="Color.Secondary" Size="Size.Small" />
+                            </MudStack>
+                            <div class="dividing-section-bar-style" />
+                        </MudStack>
+                    }
+
+                    @foreach (var ssoOption in SsoProviders)
+                    {
+                        <MudStack Row="false" Spacing="0" Style="width: 100%">
+                            <MudButton Class="neutral-green-border-enabled-button pa-6 mb-4"
+                                       FullWidth="true"
+                                       OnClick="@(()=> OnClickOfSsoLoginButton(ssoOption.Url))">@ssoOption.Name</MudButton>
+                        </MudStack>
+                    }
+                }
+
+                <!-- Tenant & Terminal Detail Section -->
+                <MudPaper Outlined="true"
+                          Class="tenant-info-container-style mt-6">
+                    <MudStack Row="true"
+                              Spacing="3"
+                              AlignItems="AlignItems.Center"
+                              Justify="Justify.SpaceEvenly">
+
+                        <!-- Tenant Info -->
+                        <MudStack Spacing="1">
+                            <MudText Class="phone-tenant-info-title-style">@Strings.TenantName</MudText>
+                            <MudText Class="phone-tenant-info-label-style">@TerminalData.LocalTerminalConfig.TenantName</MudText>
+                        </MudStack>
+
+                        <!-- Terminal Info -->
+                        <MudStack Spacing="1">
+                            <MudText Class="phone-tenant-info-title-style">@Strings.TerminalName</MudText>
+                            <MudText Class="phone-tenant-info-label-style">@TerminalData.LocalTerminalConfig.TerminalName</MudText>
+                        </MudStack>
+                    </MudStack>
+                </MudPaper>
+            }
+
+        </MudStack>
+        <LoaderComponent IsLoading="IsLoading" />
+    </MudHidden>
+</MudBreakpointProvider>

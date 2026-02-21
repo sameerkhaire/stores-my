@@ -1,0 +1,74 @@
+﻿@* 
+    ManagePrinterDialog.razor
+    Displays a dialog for managing printers, including a header, close button, and printer management component.
+    - Uses MudBlazor components for UI.
+    - Accepts a TransactionOrBatchId parameter to pass to the printer management logic.
+    - Provides a close button to cancel/close the dialog.
+*@
+
+<style>
+    /* Divider line for visual separation in the dialog */
+    .horizontal-divider {
+        height: 2px !important;
+        background-color: @AppColors.BorderColor;
+    }
+
+    /* Customizes dialog content padding and margin */
+    .mud-dialog-content {
+        margin: 0 !important;
+        padding: 8px 16px 16px 16px !important;
+    }
+
+    .mud-dialog-container:has(.manage-printer-dialog) {
+        z-index: 1601 !important;
+    }
+    /* Lift only this dialog above its container */
+    .manage-printer-dialog {
+        z-index: 1602 !important;
+        position: relative;
+    }
+
+    .mud-overlay:has(+ .mud-dialog-container:has(.manage-printer-dialog)) {
+        z-index: 1600 !important;
+    }
+
+    .mud-popover-provider {
+        z-index: 1610 !important
+    }
+</style>
+
+<MudDialog Class="manage-printer-dialog">
+    <DialogContent>
+        <!-- Header row with title and close button -->
+        <MudStack Row Spacing="4" AlignItems="AlignItems.Center">
+            <MudText Typo="Typo.h6" Style="font-size: 18px; font-weight: bold;" Class="flex-grow-1">
+                @Strings.ManagePrinters
+            </MudText>
+            <MudIconButton Icon="@AppIcons.Outlined.Close" OnClick="@(() => MudDialog?.Cancel())"></MudIconButton>
+        </MudStack>
+
+        <!-- Divider below header -->
+        <div class="horizontal-divider" />
+
+        <!-- Printer management component, receives TransactionOrBatchId -->
+        <ManagePrinterComponent OpenDrawer="@OpenDrawer" TransactionOrBatchId="@TransactionOrBatchId" />
+
+    </DialogContent>
+</MudDialog>
+
+@code {
+    /// <summary>
+    /// The MudDialogInstance cascaded from the parent dialog, used to control dialog actions (e.g., cancel/close).
+    /// </summary>
+    [CascadingParameter] MudDialogInstance? MudDialog { get; set; }
+
+    /// <summary>
+    /// Open cash drawer after printing receipt.
+    /// </summary>
+    [Parameter] public bool OpenDrawer { get; set; }
+
+    /// <summary>
+    /// The transaction or batch identifier passed to the printer management component.
+    /// </summary>
+    [Parameter] public string TransactionOrBatchId { get; set; } = string.Empty;
+}

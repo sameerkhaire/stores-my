@@ -1,0 +1,122 @@
+﻿@using Common.Utility.Models.Tenant
+@using MudBlazor.Utilities
+@using StoreInterface.Models.Tenant
+@using StoresUI.Shared.Utils
+@using StoresUI.Shared.Validator.Tenant
+
+@inherits ComponentBase
+
+<style>
+    .add-container {
+        border-width: 1px;
+        border-radius: 4px;
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.HigherGray;
+    }
+</style>
+
+<MudGrid Spacing="0" Class="add-container pa-4">
+
+    @* Subtitle *@
+    <MudItem xs="10" Class="align-content-center">
+        <MudText Class="subtitle">@Strings.AddNewMerchant</MudText>
+    </MudItem>
+
+    <MudItem xs="2" Class="d-flex pr-1 justify-content-end">
+        <StoreButton OnClick="@OnAddClick"
+                     AriaLabel="@Buttons.Add"
+                     Disabled="@(OnAdd == null)"
+                     StartIcon="@AppIcons.Outlined.Plus">
+            @Buttons.Add
+        </StoreButton>
+    </MudItem>
+
+    @* Mercahant Name Text Field *@
+    <MudItem xs="6" Class="mt-2 pr-1">
+        <LabeledInputTextField MaxLength="64"
+                               IsRequired="@true"
+                               Label="@Strings.MerchantName"
+                               Placeholder="@Strings.EnterMerchantName"
+                               ErrorText="@TenantMerchantToAdd.MerchantNameErrorText"
+                               @bind-Text="@TenantMerchantToAdd.TenantMerchant.MerchantName" />
+    </MudItem>
+
+    @* Merchant KeyText Field *@
+    <MudItem xs="6" Class="mt-2 pl-1 pr-1">
+        <LabeledInputTextField IsRequired="@true"
+                               Label="@Strings.MerchantKey"
+                               Placeholder="@Strings.EnterMerchantKey"
+                               ErrorText="@TenantMerchantToAdd.MerchantKeyErrorText"
+                               @bind-Text="@TenantMerchantToAdd.TenantMerchant.MerchantKey" />
+    </MudItem>
+
+    @* Seperator *@
+    <MudItem xs="12" Class="mt-6">
+        <MudText Class="subtitle" Style="opacity: 0.5">TriPos Configuration (Optional)</MudText>
+    </MudItem>
+
+    @* Account Id Text Field *@
+    <MudItem xs="6" Class="mt-2 pr-1">
+        <LabeledInputTextField MaxLength="12"
+                               IsRequired="false"
+                               Label="@Strings.AccountId"
+                               Placeholder="@Strings.EnterAccountId"
+                               ErrorText="@TenantMerchantToAdd.AccountIdErrorText"
+                               @bind-Text="@(TenantMerchantToAdd.TenantMerchant.TriPosConfig.AccountId)" />
+    </MudItem>
+
+    @* Acceptor Id Text Field *@
+    <MudItem xs="6" Class="mt-2 pl-1 pr-1">
+        <LabeledInputTextField MaxLength="14"
+                               IsRequired="false"
+                               Label="@Strings.AcceptorId"
+                               Placeholder="@Strings.EnterAcceptorId"
+                               ErrorText="@TenantMerchantToAdd.AcceptorIdErrorText"
+                               @bind-Text="@(TenantMerchantToAdd.TenantMerchant.TriPosConfig.AcceptorId)" />
+    </MudItem>
+
+    @* Account Token Text Field *@
+    <MudItem xs="12" Class="mt-4">
+        <LabeledInputTextField MaxLength="100"
+                               IsRequired="false"
+                               Label="@Strings.AccountToken"
+                               Placeholder="@Strings.EnterAccountToken"
+                               ErrorText="@TenantMerchantToAdd.AccountTokenErrorText"
+                               @bind-Text="@(TenantMerchantToAdd.TenantMerchant.TriPosConfig.AccountToken)" />
+    </MudItem>
+
+</MudGrid>
+
+@code {
+    public string LicenseType { get; set; } = string.Empty;
+
+    [Parameter] public EventCallback<EditableTenantMerchantModel>? OnAdd { get; set; }
+
+    public EditableTenantMerchantModel TenantMerchantToAdd { get; set; } = new EditableTenantMerchantModel();
+
+    private void OnAddClick()
+    {
+        var validator = new EditableTenantMerchantModelValidator();
+        var validationResult = validator.Validate(TenantMerchantToAdd);
+        if (validationResult.IsValid)
+        {
+            TenantMerchantToAdd.ClearErrors();
+            OnAdd?.InvokeAsync(Utilities.Clone(TenantMerchantToAdd));
+            TenantMerchantToAdd = new EditableTenantMerchantModel();
+        }
+        else
+        {
+            var merchantKeyPropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.MerchantKey)}";
+            var merchantNamePropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.MerchantName)}";
+            var accountIdPropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig.AccountId)}";
+            var acceptorIdPropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig.AcceptorId)}";
+            var accountTokenPropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig.AccountToken)}";
+
+            TenantMerchantToAdd.MerchantKeyErrorText = validationResult.GetErrorForProperty(merchantKeyPropertyName);
+            TenantMerchantToAdd.MerchantNameErrorText = validationResult.GetErrorForProperty(merchantNamePropertyName);
+            TenantMerchantToAdd.AccountIdErrorText = validationResult.GetErrorForProperty(accountIdPropertyName);
+            TenantMerchantToAdd.AcceptorIdErrorText = validationResult.GetErrorForProperty(acceptorIdPropertyName);
+            TenantMerchantToAdd.AccountTokenErrorText = validationResult.GetErrorForProperty(accountTokenPropertyName);
+        }
+    }
+}

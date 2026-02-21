@@ -1,0 +1,51 @@
+<style>
+
+    .app-tabs-container-flexible {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow: hidden;
+        min-height: 52px;
+    }
+
+    .app-tabs-container-scrollable {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        min-height: 52px;
+        white-space: nowrap;
+
+        /* Hide scrollbar */
+        scrollbar-width: none; /* For Firefox */
+        -ms-overflow-style: none; /* For Internet Explorer and Edge */
+    }
+
+    .app-tabs-container-scrollable::-webkit-scrollbar {
+        display: none; /* For Chrome, Safari, and Edge */
+    }
+
+</style>
+
+<MudGrid>
+    <MudItem xs="12">
+        <CascadingValue Value="@FitToWidth" Name="FitToWidth">
+            <CascadingValue Value="@this">
+                <MudStack Row="true"
+                          Class="@(FitToWidth ? "app-tabs-container-flexible" : "app-tabs-container-scrollable")"
+                          Spacing="0">
+                    @ChildContent
+                </MudStack>
+            </CascadingValue>
+        </CascadingValue>
+    </MudItem>
+
+    <!-- Render tab content -->
+    @foreach (var tab in PanelsToRender)
+    {
+        <MudItem xs="12"
+                 @key="tab"
+                 Style="@(KeepTabsAlive && !IsTabActive(tab) ? "display:none;" : "")">
+            @tab.ChildContent
+        </MudItem>
+    }
+</MudGrid>

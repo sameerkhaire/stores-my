@@ -1,0 +1,113 @@
+﻿@using StoresUI.Shared.Utils
+<style>
+    .root-layout-style-center-view{
+        position: relative;
+        display: grid;
+        width: 100%;
+        height: @GetHeight();
+        padding: 8px;
+        border-radius: 4px;
+        justify-content: center;
+        align-content: center;
+        display: flex;
+        flex-wrap: wrap
+    }
+
+
+    .overlay {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        touch-action: none;
+        z-index: 4;
+        background-color: #5E779166; /* Dark transparent overlay */
+        display: flex; /* Centering content */
+        align-items: center; /* Vertically center */
+        justify-content: center; /* Horizontally center */
+    }
+
+    .overlay-outofstock {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        background-color: #ffffff88; /* light white transparent overlay */
+        z-index: 2;
+        border-radius: 4px;
+    }
+
+    .outofstock-label {
+        position: absolute;
+        bottom: 8px;
+        left: 8px;
+        color: #FFFFFF; 
+        padding: 2px 10px;
+        font-family: var(--Typography-Typefaces-Body, "Nunito Sans"), sans-serif;
+        font-size: var(--Typography-Sizes-font-size-75, 12px);
+        font-style: normal;
+        font-weight: 400;
+        line-height: var(--Typography-Line-height-line-height-75, 18px);
+        border-radius: 12px;
+        z-index: 10;
+        background-color: #B42318;
+    }
+
+    .inactive-label {
+        position: absolute;
+        bottom: 8px;
+        left: 8px;
+        color: #FFFFFF;
+        padding: 2px 10px;
+        font-family: var(--Typography-Typefaces-Body, "Nunito Sans"), sans-serif;
+        font-size: var(--Typography-Sizes-font-size-75, 12px);
+        font-style: normal;
+        font-weight: 400;
+        line-height: var(--Typography-Line-height-line-height-75, 18px);
+        border-radius: 12px;
+        z-index: 10;
+        background-color: #13181D;
+    }
+</style>
+<div class="root-layout-style-center-view" style="background-color: @ButtonGridDetailObj.ButtonColor.Value;">
+    @if (IsItemInactive)
+    {
+        <div class="overlay-outofstock"></div>
+        <div class="inactive-label">@Strings.InActive</div>
+    }
+    else if (IsItemOutOfStock)
+    {
+        <div class="overlay-outofstock"></div>
+        <div class="outofstock-label">Out of Stock</div>
+    }
+    @if (IsShowOverlayOnSelection)
+    {
+        <div class="overlay" />
+    }
+    <MudStack Row="false" Spacing="1">
+        <div style="text-align: center;">
+            @if (ButtonGridDetailObj.ShowItemNameOnButton)
+            {
+                <MudText @attributes="GetMudTextStyleDynamically(ButtonGridDetailObj.TextColor.Value,ButtonGridDetailObj.ShowItemNameOnButton)">
+                    @ItemName
+                </MudText>
+            }
+            else if (ButtonGridDetailObj.ShowImageOnButton && string.IsNullOrEmpty((ButtonGridDetailObj.ImageId ?? "").Trim()))
+            {
+                <MudText @attributes="GetMudTextStyleDynamically(ButtonGridDetailObj.TextColor.Value,true)" Style="justify-items:center;align-content:center;">
+                    @ItemName
+                </MudText>
+            }
+            @if (ButtonGridDetailObj is { ShowPriceOnButton: true, Type: (int)ButtonTypeEnum.Item })
+            {
+                <MudText @attributes="GetMudTextStyleDynamically(ButtonGridDetailObj.TextColor.Value,ButtonGridDetailObj.ShowPriceOnButton)">@Price</MudText>
+            }
+            @if (IsItemLoading)
+            {
+                <LoaderComponent MarginTopPercentage="0" />
+            }
+        </div>
+    </MudStack>
+</div> 

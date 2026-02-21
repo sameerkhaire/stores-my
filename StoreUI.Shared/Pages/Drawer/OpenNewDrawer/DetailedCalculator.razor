@@ -1,0 +1,278 @@
+﻿@using StoreInterface.Models.Event
+@using StoreInterface.Models.Location
+@using StoreUI.Pages.Components.Common.StoreHierarchySelector
+@using StoreUI.Pages.Pages.Drawer.Denomination
+@using StoreUI.Pages.Pages.Drawer.Components
+
+<style>
+
+    .detailed-calculator-subtitle-style {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .detailed-calculator-label-style {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .detailed-calculator-description-style {
+        font-size: 12px;
+        font-weight: 400;
+        color: @AppColors.TextColor;
+    }
+
+    .mud-input.mud-disabled {
+        color: @AppColors.TextColor;
+        background-color: @AppColors.BackgroundGrey;
+        border-color: @AppColors.BorderColor;
+    }
+
+    .detailed-calculator-amount-description-style {
+        padding: 12px;
+        border-radius: 4px;
+        border-width: 1px;
+        border-color: @AppColors.FeedbackBorderNeutralSubtle;
+        background-color: @AppColors.FeedbackBackgroundNeutralSubtle;
+    }
+
+    .detailed-calculator-amount-description-icon-style {
+        color: @AppColors.TextColor;
+    }
+
+    .detailed-calculator-keypad-container-style {
+        margin: 8px 0;
+        align-self: start;
+    }
+
+    .detailed-calculator-denomination-container-style {
+        margin: 8px 0;
+        align-self: start;
+    }
+
+    .detail-calculator-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+        margin: 8px 0;
+    }
+
+    .detail-input-text-style input::placeholder {
+        opacity: 1 !important;
+        color: @AppColors.SurfaceTextStaticBlackSubtle !important;
+    }
+
+</style>
+
+<!-- Web Layout -->
+<MudHidden Breakpoint="Breakpoint.SmAndUp"
+           Invert="true">
+    <MudGrid Justify="Justify.Center"
+             Spacing="4">
+
+        <!-- Amount -->
+        <MudItem xs="12"
+                 sm="6">
+            <MudStack Spacing="2">
+                <MudText Class="detailed-calculator-label-style">@Strings.TillAmount</MudText>
+
+                <MudNumericField Variant="Variant.Outlined"
+                                 Class="detail-input-text-style"
+                                 Adornment="Adornment.Start"
+                                 T="string"
+                                 ReadOnly="true"
+                                 HideSpinButtons="true"
+                                 DebounceInterval="100"
+                                 Margin="Margin.Dense"
+                                 Placeholder="0.00"
+                                 Disabled="true"
+                                 @bind-Value="@Amount"
+                                 AdornmentIcon="@Icons.Material.Filled.AttachMoney"
+                                 AdornmentColor="Color.Secondary" />
+            </MudStack>
+        </MudItem>
+
+        <!-- Amount Description -->
+        <MudItem sm="6">
+            <MudPaper Outlined="true"
+                      Class="detailed-calculator-amount-description-style">
+
+                <MudStack Spacing="2"
+                          Row="true"
+                          StretchItems="StretchItems.End">
+
+                    <MudIcon Icon="@Icons.Material.Outlined.Info"
+                             Size="Size.Small"
+                             Class="detailed-calculator-amount-description-icon-style" />
+
+                    <MudStack AlignItems="AlignItems.Stretch"
+                              Spacing="1">
+                        <MudText Class="detailed-calculator-subtitle-style">@Strings.TillAmountExplainationTitle</MudText>
+
+                        <MudText Class="detailed-calculator-description-style">@Strings.TillAmountExplainationDesc</MudText>
+                    </MudStack>
+
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
+        <!-- Denominations -->
+        <MudItem xs="6"
+                 Class="detailed-calculator-denomination-container-style">
+            <DenominationsComponent @ref="_denominationsComponent"
+                                    Denominations="@(_denominations)"
+                                    OnDenominationChanged="OnDenominationsChanged" />
+        </MudItem>
+
+        <MudItem xs="6">
+            <MudStack AlignItems="AlignItems.Stretch"
+                      Spacing="3">
+
+                <!-- Location -->
+                <MudStack Row="false"
+                          Spacing="1">
+                    <MudText Class="detailed-calculator-label-style required">@Strings.Location</MudText>
+                    <StoreHierarchySelector TItem="LocationModel"
+                                            TKey="string"
+                                            Placeholder="@Strings.SelectLocation"
+                                            Items="@Locations"
+                                            Adornment="Adornment.End"
+                                            AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                                            AdornmentColor="Color.Secondary"
+                                            ErrorText="@(string.Format(Strings.PleaseSelect, Strings.Location))"
+                                            Error="@HasLocationError"
+                                            SelectedValue="@_selectedLocation"
+                                            SelectedValueChanged="OnLocationSelectionChanged"
+                                            KeySelector="x => x.LocationId"
+                                            ChildrenSelector="x => x.Children"
+                                            TextSelector="x => x.Name"
+                                            AutoExpand />
+                </MudStack>
+
+                <!-- Event -->
+                <MudStack Row="false"
+                          Spacing="1">
+                    <MudText Class="detailed-calculator-label-style">@Strings.Event</MudText>
+                    <MudSelect T="EventModel"
+                               Class="detail-input-text-style"
+                               Value="@_selectedEvent"
+                               ValueChanged="@OnEventSelectionChanged"
+                               Adornment="Adornment.End"
+                               Variant="Variant.Outlined"
+                               Placeholder="@Strings.SelectEvent"
+                               Margin="Margin.Dense"
+                               Immediate="true"
+                               Comparer="@_eventModelComparer"
+                               AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                               AdornmentColor="Color.Secondary"
+                               ToStringFunc="@(events => events.Name)">
+                        @foreach (var events in Events)
+                        {
+                            <MudSelectItem T="EventModel" Value="@events">@events.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudStack>
+
+                <!-- Divider -->
+                <div class="detail-calculator-divider-style"></div>
+
+                <!-- Keypad -->
+                <KeyPadComponent OnKeyPressed="OnKeyPressed"
+                                 HasDecimalSupport="false" />
+
+            </MudStack>
+        </MudItem>
+    </MudGrid>
+</MudHidden>
+
+<!-- Mobile Layout -->
+<MudHidden Breakpoint="Breakpoint.Xs"
+           Invert="true">
+    <MudGrid Justify="Justify.Center"
+             Spacing="3">
+
+        <!-- Location -->
+        <MudItem xs="12">
+            <MudStack Row="false"
+                      Spacing="1">
+                <MudText Class="simple-calculator-label-style required">@Strings.Location</MudText>
+                <MudSelect T="LocationModel"
+                           Class="detail-input-text-style"
+                           Value="@_selectedLocation"
+                           ValueChanged="@OnLocationSelectionChanged"
+                           Adornment="Adornment.End"
+                           Variant="Variant.Outlined"
+                           Placeholder="@Strings.SelectLocation"
+                           Margin="Margin.Dense"
+                           Immediate="true"
+                           Comparer="@_locationModelComparer"
+                           AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                           AdornmentColor="Color.Secondary"
+                           ErrorText="@(string.Format(Strings.PleaseSelect, Strings.Location))"
+                           Error="@HasLocationError"
+                           ToStringFunc="@(location => location.Name)">
+                    @foreach (var location in Locations)
+                    {
+                        <MudSelectItem T="LocationModel" Value="@location">@location.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudStack>
+        </MudItem>
+
+        <!-- Event -->
+        <MudItem xs="12">
+            <MudStack Row="false"
+                      Spacing="1">
+                <MudText Class="simple-calculator-label-style">@Strings.Event</MudText>
+                <MudSelect T="EventModel"
+                           Class="detail-input-text-style"
+                           Value="@_selectedEvent"
+                           ValueChanged="@OnEventSelectionChanged"
+                           Adornment="Adornment.End"
+                           Variant="Variant.Outlined"
+                           Placeholder="@Strings.SelectEvent"
+                           Margin="Margin.Dense"
+                           Immediate="true"
+                           Comparer="@_eventModelComparer"
+                           AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                           AdornmentColor="Color.Secondary"
+                           ToStringFunc="@(events => events.Name)">
+                    @foreach (var events in Events)
+                    {
+                        <MudSelectItem T="EventModel" Value="@events">@events.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudStack>
+        </MudItem>
+
+        <!-- Amount -->
+        <MudItem xs="12">
+            <MudStack Spacing="2">
+                <MudText Class="detailed-calculator-label-style">@Strings.TillAmount</MudText>
+
+                <MudNumericField Variant="Variant.Outlined"
+                                 Adornment="Adornment.Start"
+                                 T="string"
+                                 ReadOnly="true"
+                                 HideSpinButtons="true"
+                                 DebounceInterval="100"
+                                 Margin="Margin.Dense"
+                                 Placeholder="0.00"
+                                 Disabled="true"
+                                 @bind-Value="@Amount"
+                                 AdornmentIcon="@Icons.Material.Filled.AttachMoney"
+                                 AdornmentColor="Color.Secondary" />
+            </MudStack>
+        </MudItem>
+
+        <!-- Denominations -->
+        <MudItem xs="12"
+                 Class="detailed-calculator-denomination-container-style">
+            <DenominationsComponent @ref="_denominationsComponent"
+                                    Denominations="@(_denominations)"
+                                    OnDenominationChanged="OnDenominationsChanged" />
+        </MudItem>
+    </MudGrid>
+</MudHidden>

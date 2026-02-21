@@ -1,0 +1,345 @@
+﻿@using Common.Utility.Models.Inventory.Item
+@using StoresUI.Shared
+@using System.ComponentModel.DataAnnotations
+@using StoresUI.Shared.Resources
+<style>
+    .dialog-container {
+        border-radius: 4px;
+        background-color: @AppColors.White;
+    }
+
+    .dialog-content {
+        border-width: 1px;
+        border-style: solid;
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.HigherGray;
+    }
+
+    .dialog-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .nutral-button {
+        color: @AppColors.PrimaryGray;
+        border-color: @AppColors.NegativeButtonBackGray;
+        background-color: @AppColors.NegativeButtonBackGray;
+        text-transform: none;
+        font-weight: 700;
+        --mud-palette-action-default-hover: @AppColors.NegativeButtonBackGray;
+    }
+
+    .secondary-button {
+        color: @AppColors.White;
+        border-color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreen;
+        text-transform: none;
+        font-weight: 700;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreen;
+    }
+
+    .mud-dialog-content {
+        margin: 0px !important;
+        padding: 16px !important;
+    }
+
+    .track-inventory {
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .mud-table-head {
+        background-color: @AppColors.LighterGray !important;
+    }
+
+    .required:after {
+        content: "*";
+        color: red; /* Change color as needed */
+        margin-left: 4px; /* Space between text and asterisk */
+    }
+
+    .normal:after {
+        /* Ensures a default styling */
+    }
+
+    .input-text-style {
+        font-size: 12px;
+        color: #000000A3;
+    }
+
+    .table-row {
+        align-content: center;
+        border-bottom-width: 1px;
+        border-bottom-style: solid;
+        border-bottom-color: @AppColors.BorderColor;
+    }
+
+    .table-head {
+        height: 74px !important;
+        padding: 12px !important;
+        font-weight: bold !important;
+        align-content: start !important;
+        color: @AppColors.TextColor !important
+    }
+
+    .mud-table-cell {
+        height: 52px !important;
+        padding: 10px 12px !important;
+        color: @AppColors.TextColor !important
+    }
+
+    .disabled-green-colored-button {
+        background-color: @AppColors.SecondaryGreenHighTranparent;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.SecondaryGreenLowTranparent;
+        width: 110px;
+        height: 38px;
+        gap: 0px;
+        opacity: 0.5;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreenHighTranparent !important;
+    }
+
+    .copy-all-btn-style {
+        text-transform: none;
+        font-size: 12px;
+        color: @AppColors.SecondaryGreen;
+        font-weight: bold;
+        text-align: start;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        cursor: pointer;
+    }
+
+    .copy-all-btn-style-image-label {
+        text-transform: none;
+        font-size: 12px;
+        color: @AppColors.SecondaryGreen;
+        font-weight: bold;
+        text-align: start;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .uploaded-image-count-label {
+        font-size: 12px;
+        margin-top: -12px;
+        font-style: italic;
+        color: @AppColors.SecondaryGreen;
+    }
+    /* Hide outlined border only when the inner Mud input is disabled */
+    .add-item-text-field .mud-input.mud-input-outlined.mud-disabled .mud-input-outlined-border {
+        border-color: transparent !important;
+    }
+
+    .add-item-text-field
+    .mud-input.mud-input-outlined.mud-disabled
+    input.mud-input-slot {
+        color: black !important;
+    }
+
+</style>
+
+<MudDialog Class="dialog-container">
+    <DialogContent>
+        @if (IsLoading)
+        {
+            <LoaderComponent />
+        }
+        <MudStack Spacing="0" Class="dialog-content">
+            <MudStack Row Class="pa-3" Spacing="3" AlignItems="AlignItems.Center">
+                <MudText Typo="Typo.h6" Class="dialog-title">Item Variants</MudText>
+                <MudCheckBox Disabled="@Disable" @bind-Value="TrackInventory" Color="@Color.Primary" UncheckedColor="Color.Default" Dense>
+                    <MudText Typo="Typo.body2" Class="track-inventory">Track Inventory</MudText>
+                </MudCheckBox>
+                <MudSpacer />
+                @if(!Disable){
+                    @if (IsThereItemsInList())
+                    {
+                        <MudButton Class="px-5 secondary-button" OnClick="@OnClickOfSaveAndExit">
+                            @Strings.Save
+                        </MudButton>
+                    }
+                    else
+                    {
+                        <MudButton Class="disabled-green-colored-button px-5" Ripple="false">
+                            @Strings.Save
+                        </MudButton>
+                    }
+                }
+                <MudButton Class="px-5 nutral-button" OnClick="Cancel">@Strings.Cancel</MudButton>
+            </MudStack>
+            <MudTable Items="@Variants" Style="height: 100%;" Hover Dense Elevation="0" RowClass="table-row">
+                <ColGroup>
+                    <col style="min-width: 150px;" />
+                    <col style="min-width: 210px;" />
+                    <col style="min-width: 150px;" />
+                    <col style="min-width: 374px;" />
+                    <col style="min-width: 150px;" />
+                    <col style="min-width: 150px;" />
+                    <col style="min-width: 140px;" />
+                    <col style="min-width: 48px;" />
+                </ColGroup>
+                <HeaderContent>
+                    <MudTh Class="table-head">@Strings.VariantName</MudTh>
+                    <MudTh Class="table-head required">@Strings.SKU</MudTh> @* <MudIconButton Icon="@Icons.Material.Outlined.Info" Size="Size.Small" OnClick="@OnClickOfInfoSkuButton" /> *@
+                    <MudTh Class="table-head">
+                        <MudStack Spacing="0">
+                            <MudText  Style="font-weight: bold;">@Strings.Price <MudIconButton Icon="@Icons.Material.Outlined.Info" Size="Size.Small" OnClick="@OnClickOfInfoPriceButton" /></MudText>
+                            @if(!Disable){
+                                <MudText Class="copy-all-btn-style" @onclick="OnClickOfCopyAllPrice">@Strings.CopytoAll</MudText>
+                            }
+                        </MudStack>
+                    </MudTh>
+                    <MudTh Class="table-head">@Strings.Barcode</MudTh>
+                    <MudTh Class="table-head">
+                        <MudStack Spacing="0">
+                            @if (TrackInventory)
+                            {
+                                <MudText Style="font-weight: bold;">@Strings.TotalQuantity</MudText>
+                            }
+                            else
+                            {
+                                <MudText Style="font-weight: bold;opacity:0.5">@Strings.TotalQuantity</MudText>
+                            }
+                               @if(!Disable){
+                                    <MudText Class="copy-all-btn-style" @onclick="OnClickOfCopyAllTotalQuantity">@Strings.CopytoAll</MudText>
+                               }
+                        </MudStack>
+                    </MudTh>
+                    <MudTh Class="table-head">
+                        <MudStack Spacing="0">
+                            @if (TrackInventory)
+                            {
+                                <MudText Style="font-weight: bold;">@Strings.ReorderPoint</MudText>
+                            }
+                            else
+                            {
+                                <MudText Style="font-weight: bold;opacity:0.5">@Strings.ReorderPoint</MudText>
+                            }
+                            @if(!Disable){
+                                <MudText Class="copy-all-btn-style" @onclick="OnClickOfCopyAllReorderPoint">@Strings.CopytoAll</MudText>
+                            }
+                        </MudStack>
+                    </MudTh>
+                    <MudTh Class="table-head">
+                        <MudStack Spacing="0">
+                            <MudText Style="font-weight: bold;">@Strings.Image</MudText>
+                            <MudText Class="copy-all-btn-style-image-label">(Up to 5 images)</MudText>
+                        </MudStack>
+                    </MudTh>
+                    <MudTh Class="table-head" />
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="Variant Name" Style="min-width: 150px;">@context.VariantName</MudTd>
+                    <MudTd DataLabel="SKU" Style="min-width: 210px;">
+                        <MudTextField Lines="1"
+                                      MaxLines="1"
+                                      MaxLength="20"
+                                      Disabled="Disable"
+                                      Margin="Margin.Dense"
+                                      Immediate="true"
+                                      Style="font-size: 12px;"
+                                      Error="@context.ErrorForSKU"
+                                      ErrorText="@context.ErrorForSKUMsg"
+                                      @bind-Value="context.Sku"
+                                      Class="@GetInputCss()"
+                                      Variant="MudBlazor.Variant.Outlined"
+                                      Placeholder="e.g. ABC-12345-S-BL" />
+                    </MudTd>
+                    <MudTd DataLabel="Price" Style="min-width: 150px;">
+                        <MudNumericField Lines="1"
+                                         MaxLength="8"
+                                         Margin="Margin.Dense"
+                                         Disabled="Disable"
+                                         HideSpinButtons="true"
+                                         Error="@context.ErrorForPrice"
+                                         ErrorText="@context.ErrorForPriceMsg"
+                                         Style="font-size: 12px;"
+                                         @bind-Value="context.Price"
+                                         Format="F2"
+                                         Class="@GetInputCss()"
+                                         Variant="MudBlazor.Variant.Outlined"
+                                         Placeholder="@Strings.PricePlaceHolder" />
+                    </MudTd>
+                    <MudTd DataLabel="Barcode" Style="min-width: 374px;">
+                        <MudStack Row AlignItems="AlignItems.Center">
+                            <StoreUI.Pages.Pages.CommonComponents.Inventory.BarcodeScanningFieldComponent OnClickOfScan="@(()=>OnClickOfScanBarcode(context))"
+                                                                                                          OnClickOfGenerate="@(()=>OnClickOfGenerateBarcode(context))"
+                                                                                                          IsBarcodeInputReadOnly="@context.IsBarcodeFieldReadyOnly"
+                                                                                                          OnClickOfClearButton="@(()=>OnClearOfBarcode(context))"
+                                                                                                          IsErrorForProperBarcode="@context.IsErrorForProperBarcode"
+                                                                                                          IsErrorForProperBarcodeMsg="@context.IsErrorForProperBarcodeMsg"
+                                                                                                          Disable="@Disable"
+                                                                                                          Class="add-item-text-field"
+                                                                                                          @bind-BarcodeData="@context.Barcode" />
+                            @if (context.BarcodeImageBase64 != null && !(context.BarcodeImageBase64.Equals(string.Empty)))
+                            {
+                                <MudImage Src="@GetImageFromBase64(context.BarcodeImageBase64)" Height="48" Width="75" @onclick="(()=>OnClickOfBarcodeImage(context.BarcodeImageBase64))" />
+                            }
+                        </MudStack>
+                    </MudTd>
+                    <MudTd DataLabel="Total Quantity" Style="min-width: 150px;">
+                        <MudNumericField Lines="1"
+                                         MaxLength="5"
+                                         Immediate="true"
+                                         Error="@context.ErrorForTotalQuantity"
+                                         ErrorText="@context.ErrorForTotalQuantityMsg"
+                                         Margin="Margin.Dense"
+                                         Pattern="@AppStrings.AllowedDigitsPattern"
+                                         HideSpinButtons="true"
+                                         Style="font-size: 12px;"
+                                         Disabled="@(!TrackInventory || Disable)"
+                                         @bind-Value="context.Quantity"
+                                         Class="@GetInputCss()"
+                                         Variant="MudBlazor.Variant.Outlined"
+                                         Placeholder="@Strings.QuantityPlaceHolder" />
+                    </MudTd>
+                    <MudTd DataLabel="Reorder point" Style="min-width: 150px;">
+                        <MudNumericField Lines="1"
+                                         Immediate="true"
+                                         MaxLength="5"
+                                         Error="@context.ErrorForReorderPoint"
+                                         ErrorText="@context.ErrorForReorderPointMsg"
+                                         Margin="Margin.Dense"
+                                         Pattern="@AppStrings.AllowedDigitsPattern"
+                                         HideSpinButtons="true"
+                                         Style="font-size: 12px;"
+                                         Disabled="@(!TrackInventory || Disable)"
+                                         Class="@GetInputCss()"
+                                         @bind-Value="context.ReorderPoint"
+                                         Variant="MudBlazor.Variant.Outlined"
+                                         Placeholder="@Strings.QuantityPlaceHolder" />
+                    </MudTd>
+                    <MudTd DataLabel="Image" Style="min-width: 140px;">
+                        <MudStack>
+                            @if (!Disable){
+                                <MudButton FullWidth="true" Class="nutral-button" Style="height: 28px !important; font-size: 12px;" OnClick="@(()=>OnClickOfUploadButton(context))">
+                                    @Strings.Upload
+                                </MudButton>
+                            } else if(IsUploadedImageExists(context))
+                            {
+                                <MudButton FullWidth="true" Class="nutral-button" Style="height: 28px !important; font-size: 12px;" OnClick="@(() => OnClickOfUploadButton(context))">
+                                    @Strings.View
+                                </MudButton>
+                            }
+
+                            @if (context.UploadedVariantImages != null && context.UploadedVariantImages.Any())
+                            {
+                                <MudText Class="uploaded-image-count-label">
+                                    @($"{context.UploadedVariantImages.Count} image(s) uploaded")
+                                </MudText>
+                            }
+                        </MudStack>
+
+                    </MudTd>
+                    @if(!Disable){
+                     <MudTd DataLabel="" Style="min-width: 48px;"><MudIconButton Disabled="@(Variants.Count == 1)" Icon="@AppStrings.DeleteIcon" Size="Size.Medium" OnClick="@(()=>OnClickOfDeleteButton(context))" Style="@GetDeleteIconOpacity()" /></MudTd>
+                    }
+                </RowTemplate>
+            </MudTable>
+        </MudStack>
+    </DialogContent>
+</MudDialog>

@@ -1,0 +1,113 @@
+﻿@page "/addbutton"
+@using Common.resources
+@using System.ComponentModel.DataAnnotations
+@using MudBlazor
+
+
+<style>
+    .margin-left {
+        margin-left: 5px;
+        margin-right: 5px;
+    }
+    .margin-bottom {
+        margin-top: 5px; /* Reduced top margin for compactness */
+        margin-bottom: 5px; /* Reduced bottom margin for compactness */
+    }
+
+    .custom-divider {
+        background-color: #3CBEAE; /* Custom color */
+        height: 2px; /* Set height if needed */
+    }
+
+    .font-size-20 {
+        font-size: 10px; /* Set font size to 10px */
+    }
+
+    .font-size-12 {
+        font-size: 12px;
+    }
+
+    .required-asterisk {
+        color: red;
+        margin-left: 2px;
+    }
+
+    .text-field-label {
+        font-size: 10px; /* Set text field label size to 10px */
+    }
+
+    .mud-input {
+        font-size: 10px; /* Set MudTextField input size to 10px */
+        padding: 2px; /* Reduce padding to decrease height */
+    }
+
+    .custom-text-field {
+        height: 30px; /* Set a custom height for the text field */
+        margin-top: 5px; /* Optional: Add a little spacing on top */
+    }
+</style>
+
+<MudForm @ref="MudForm" Model="@model" @bind-IsValid="@IsValidate" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit">
+    <MudGrid>
+        <!-- Buttons Section -->
+        <MudItem xs="12">
+            <MudGrid Row="true" Class="mt-6 mb-6">
+                <MudItem xs="6">
+                    <MudButton Variant="Variant.Filled" Color="Color.Success" Type="Submit" FullWidth="true">
+                        @AppStrings.Save
+                    </MudButton>
+                </MudItem>
+                <MudItem xs="6">
+                    <MudButton Variant="Variant.Text" Color="Color.Default"  FullWidth="true">
+                        @AppStrings.Cancel
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudItem>
+
+        <!-- Form Fields Section -->
+        <MudItem xs="12">
+            <MudPaper Class="pa-4" Elevation="1" Style="background:#ffffff;">
+                <MudText Typo="Typo.h6" Class="margin-left font-size-12 font-weight-bold">Button Layout Configuration</MudText>
+                <MudDivider Class="margin-left custom-divider" />
+
+                <!-- Name Field -->
+                <MudTextField @bind-Value="model.ButtonLayoutName"
+                              Label="@AppStrings.ButtonLayoutNameHint"
+                              Required="true"
+                              For="@(() => model.ButtonLayoutName)"
+                              Class="margin-left custom-text-field"
+                              Margin="Margin.Dense" />
+
+                <!-- Description Field -->
+                <MudTextField @bind-Value="model.Description"
+                              Label="@AppStrings.DescriptionAboutButtonLayout"
+                              For="@(() => model.Description)"
+                              Class="margin-left custom-text-field"
+                              Margin="Margin.Dense" />
+
+                <!-- Checkboxes -->
+                <MudCheckBox T="bool" @bind-Checked="model.ShowImage" Class="margin-bottom font-size-20" Dense="true" Color="Color.Secondary">
+                    <MudText Class="font-size-20">@AppStrings.ShowImageButton</MudText>
+                </MudCheckBox>
+
+                <MudCheckBox T="bool" @bind-Checked="model.ShowPrice" Class="margin-bottom font-size-20" Dense="true" Color="Color.Secondary">
+                    <MudText Class="font-size-20">@AppStrings.ShowPriceButton</MudText>
+                </MudCheckBox>
+
+                <MudCheckBox T="bool" @bind-Checked="model.AdditionalInfo" Class="margin-bottom font-size-20" Dense="true" Color="Color.Secondary">
+                    <MudText Class="font-size-20">@AppStrings.ShowAdditionalInfoButton</MudText>
+                </MudCheckBox>
+
+                <MudCheckBox T="bool" @bind-Checked="model.AddButton" Class="margin-bottom font-size-20" Dense="true" Color="Color.Secondary">
+                    <MudText Class="font-size-20">@AppStrings.ShowAddButton</MudText>
+                </MudCheckBox>
+
+                <MudCheckBox T="bool" @bind-Checked="model.ItemName" Class="margin-bottom font-size-20" Dense="true" Color="Color.Secondary">
+                    <MudText Class="font-size-20">@AppStrings.ShowItemNameButton</MudText>
+                </MudCheckBox>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudForm>
+ 

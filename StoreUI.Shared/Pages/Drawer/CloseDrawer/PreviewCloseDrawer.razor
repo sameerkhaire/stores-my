@@ -1,0 +1,293 @@
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+<style>
+
+    .preview-drawer-summary-label-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+    .preview-drawer-over-short-label-style {
+        font-weight: 700;
+        font-size: 14px;
+        color: @AppColors.Red;
+    }
+
+    .preview-drawer-not-over-short-label-style {
+        font-weight: 700;
+        font-size: 14px;
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .preview-drawer-summary-value-style {
+        font-weight: 700;
+        font-size: 16px;
+        color: @AppColors.TextColor;
+    }
+
+    .preview-drawer-over-short-value-style {
+        font-weight: 700;
+        font-size: 16px;
+        color: @AppColors.Red;
+    }
+
+    .preview-drawer-not-over-short-value-style {
+        font-weight: 700;
+        font-size: 16px;
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .preview-drawer-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+        width: 100%;
+    }
+
+    .preview-drawer-container-style {
+        display: flex;
+    }
+
+    .equal-height-item {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .preview-drawer-section-style {
+        border-radius: 4px;
+        border-width: 1px;
+        border-color:  @AppColors.BorderColor;
+        padding: 14px;
+    }
+
+    .preview-drawer-amount-desc-container-style {
+        border-radius: 4px;
+        border-width: 1px;
+        border-color:  @AppColors.FeedbackBorderColor;
+        background-color: @AppColors.FeedbackBackgroundColor;
+        padding: 12px;
+    }
+
+    .preview-drawer-amount-desc-label-style {
+        font-weight: 400;
+        font-size: 12px;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .preview-drawer-sales-label-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+    .preview-drawer-sales-value-style {
+        font-weight: 700;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+    .preview-drawer-recorded-label-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.GreyColor;
+    }
+
+    .preview-drawer-recorded-value-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+    .preview-drawer-total-style {
+        font-weight: 700;
+        font-size: 16px;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .preview-drawer-over-shortage-style {
+        font-weight: 700;
+        font-size: 14px;
+        color: @AppColors.Red01;
+    }
+
+    .preview-drawer-till-amount-icon-style {
+        color: @AppColors.FeedbackTextPositveIntense;
+        cursor: pointer;
+    }
+
+    .preview-drawer-chip-style {
+        color: @AppColors.TextColor;
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .preview-drawer-chip-text-style {
+        font-size: 10px !important;
+        font-weight: 600 !important;
+        color: @AppColors.TextColor !important;
+    }
+
+</style>
+
+<MudGrid Justify="Justify.SpaceBetween"
+         Class="preview-drawer-container-style"
+         Spacing="3">
+
+    <!-- Payments overview -->
+    <MudItem xs="12"
+             md="6"
+             Class="equal-height-item">
+        <MudPaper Outlined="true"
+                  Class="preview-drawer-section-style equal-height-item">
+
+            @foreach (var payments in PaymentSummaries)
+            {
+                <MudStack Justify="Justify.Center"
+                          AlignItems="AlignItems.Stretch"
+                          Spacing="1">
+
+                    <!-- Sales Value -->
+                    <MudStack Row="true"
+                              AlignItems="AlignItems.Center"
+                              Spacing="1">
+                        <MudText
+                            Class="preview-drawer-sales-label-style">@GetSalesLabel(payments.PaymentMethod)</MudText>
+
+                        @if (payments.SalesCount.HasValue)
+                        {
+                            <MudChip T="int" Class="preview-drawer-chip-style"
+                                     Size="Size.Small">
+                                <MudText Class="preview-drawer-chip-text-style">@payments.SalesCount</MudText>
+                            </MudChip>
+                        }
+
+                        <MudSpacer/>
+                        <MudText
+                            Class="preview-drawer-sales-value-style">@payments.SalesAmount.FormatCurrency()</MudText>
+                    </MudStack>
+
+                    <!-- Recorded Value -->
+                    <MudStack Row="true"
+                              Spacing="1"
+                              AlignItems="AlignItems.Center">
+                        <MudText
+                            Class="preview-drawer-recorded-label-style">@GetRecordedLabel(payments.PaymentMethod)</MudText>
+
+                        @if (payments.RecordedCount.HasValue)
+                        {
+                            <MudChip T="int" Class="preview-drawer-chip-style"
+                                     Size="Size.Small">
+                                <MudText Class="preview-drawer-chip-text-style">@payments.RecordedCount</MudText>
+                            </MudChip>
+                        }
+
+                        <MudSpacer/>
+                        <MudText
+                            Class="preview-drawer-recorded-value-style">@payments.RecordedAmount.FormatCurrency()</MudText>
+                    </MudStack>
+
+                    <!-- Divider -->
+                    @if (PaymentSummaries.IndexOf(payments) < PaymentSummaries.Count - 1)
+                    {
+                        <div class="preview-drawer-divider-style my-4"></div>
+                    }
+                </MudStack>
+            }
+        </MudPaper>
+    </MudItem>
+
+    <!-- Total overview -->
+    <MudItem xs="12"
+             md="6"
+             Class="equal-height-item">
+        <MudPaper Outlined="true"
+                  Class="preview-drawer-section-style equal-height-item">
+            <MudStack AlignItems="AlignItems.Stretch"
+                      Spacing="3"
+                      Class="equal-height-item">
+
+                <!-- Sales Total -->
+                <MudStack Row="true"
+                          Justify="Justify.SpaceBetween"
+                          Spacing="1">
+                    <MudText Class="preview-drawer-total-style">@Strings.TotalSales</MudText>
+                    <MudText
+                        Class="preview-drawer-total-style">@CloseDrawerDataState.SalesTotal.FormatCurrency()</MudText>
+                </MudStack>
+
+                <!-- Recorded Total -->
+                <MudStack Row="true"
+                          Justify="Justify.SpaceBetween"
+                          Spacing="1">
+                    <MudText Class="preview-drawer-total-style">@Strings.TotalRecorded</MudText>
+                    <MudText
+                        Class="preview-drawer-total-style">@CloseDrawerDataState.RecordedTotal.FormatCurrency()</MudText>
+                </MudStack>
+
+                <!-- Overage -->
+                @if (CloseDrawerDataState.IsOverage)
+                {
+                    <MudText
+                        Class="preview-drawer-over-shortage-style">@($"{OverShortAbs.FormatCurrency()} is Recorded Over")</MudText>
+                }
+
+                <!-- Shortage -->
+                @if (CloseDrawerDataState.IsShortage)
+                {
+                    <MudText
+                        Class="preview-drawer-over-shortage-style">@($"{OverShortAbs.FormatCurrency()} is Recorded Short")</MudText>
+                }
+
+                <MudSpacer/>
+
+                <!-- Divider -->
+                <div class="preview-drawer-divider-style"></div>
+
+                <!-- Till Amount -->
+                <MudStack Spacing="1"
+                          Row="true"
+                          StretchItems="StretchItems.Middle">
+
+                    <MudIcon Icon="@Icons.Material.Outlined.Info"
+                             Size="Size.Small"
+                             Class="preview-drawer-till-amount-icon-style"
+                             @onclick="OnTillAmountInfo"/>
+
+                    <MudText Class="preview-drawer-sales-label-style">@Strings.TillAmount</MudText>
+
+                    <MudText Class="preview-drawer-sales-label-style">@TillAmount.FormatCurrency()</MudText>
+                </MudStack>
+
+                <!-- Total Cash and Check Deposit -->
+                <MudStack Spacing="1"
+                          Row="true"
+                          StretchItems="StretchItems.Start">
+                    <MudText Class="preview-drawer-sales-label-style">@Strings.TotalCashCheckDeposit</MudText>
+
+                    <MudText Class="preview-drawer-sales-label-style">@(CloseDrawerDataState.CashCheckRecordedTotal.FormatCurrency())</MudText>
+                </MudStack>
+
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+
+    <!-- Close drawer amount description -->
+    <MudItem xs="12">
+        <MudPaper Outlined="true"
+                  Class="preview-drawer-amount-desc-container-style">
+            <MudStack Spacing="2"
+                      Row="true"
+                      StretchItems="StretchItems.End"
+                      AlignItems="AlignItems.Center">
+                <MudIcon Icon="@Icons.Material.Outlined.Info"
+                         Size="Size.Small"
+                         Class="preview-drawer-till-amount-icon-style"/>
+
+                <MudText
+                    Class="preview-drawer-amount-desc-label-style">@Strings.ClosingAmountInformation</MudText>
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+
+</MudGrid>

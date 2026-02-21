@@ -1,0 +1,162 @@
+﻿:root {
+    --light-green-color: #E2FFF4;
+    --green-color: #00be76;
+    --white-color: #FFFFFF;
+    --black-color: #000000;
+    --gray-color: #CFCFCF;
+    --info-gray-color: #CFCFCF;
+    --disabled-green-color: #5fdead;
+    --red-color: #ff0000;
+    --font-for-txt: "NunitoSans", NunitoSans;
+}
+
+/* Buttons */
+.color-filled-green-btn,
+.only-border-color-btn,
+.color-filled-gray-btn,
+.color-filled-green-disable-btn {
+    padding-left: 28px;
+    padding-right: 28px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    font-weight: 500;
+    border-radius: 6px;
+    box-shadow: none;
+    border-style: solid;
+}
+
+.color-filled-green-btn {
+    background-color: var(--green-color);
+    border-color: var(--green-color);
+    color: var(--white-color);
+}
+
+.only-border-color-btn {
+    background-color: var(--white-color);
+    border-color: var(--green-color);
+    color: var(--green-color);
+}
+
+.color-filled-gray-btn {
+    background-color: var(--gray-color);
+    border-color: var(--gray-color);
+    color: var(--black-color);
+}
+
+.color-filled-green-disable-btn {
+    background-color: var(--light-green-color);
+    border-color: var(--light-green-color);
+    color: var(--disabled-green-color);
+}
+
+/* Text & labels */
+.section-title-txt {
+    color: var(--black-color);
+    font-family: var(--font-for-txt);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.field-title-txt {
+    color: var(--black-color);
+    font-family: var(--font-for-txt);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.field-label-txt {
+    color: var(--black-color);
+    font-family: var(--font-for-txt);
+    font-size: 16px;
+}
+
+.info-gray-small-txt {
+    color: var(--info-gray-color);
+    font-family: var(--font-for-txt);
+    font-size: 12px;
+}
+
+.menu-item-txt,
+.button-layout-name-desc-txt {
+    font-weight: 400;
+    font-family: var(--font-for-txt);
+    font-size: 16px;
+}
+
+/* Input fields */
+.user-input-txt {
+    font-family: var(--font-for-txt);
+    font-weight: normal;
+    font-size: 16px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    padding-right: 10px;
+    padding-left: 10px;
+    border-radius: 5px;
+    border-width: 0.5px;
+}
+
+/* Check boxes */
+.custom-checkbox input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border: 2px solid var(--black-color);
+    border-radius: 4px;
+    position: relative;
+    cursor: pointer;
+}
+
+    /* Styling the checked state */
+    .custom-checkbox input[type="checkbox"]:checked {
+        background-color: var(--red-color);
+        border-color: var(--black-color);
+    }
+
+        /* Adding a checkmark when checked */
+        .custom-checkbox input[type="checkbox"]:checked::after {
+            content: '✔';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--white-color);
+            font-size: 14px;
+        }
+
+/* Check box style */
+.check-box-style input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 50px;
+    height: 50px;
+    margin: 0;
+    border: 1px solid var(--black-color);
+    border-radius: 4px;
+    position: relative;
+    cursor: pointer;
+    outline: none;
+    background-color: transparent;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+    /* Styling the checked state */
+    .check-box-style input[type="checkbox"]:checked {
+        background-color: var(--green-color);
+        border-color: var(--green-color);
+    }
+
+        /* Adding a checkmark when checked */
+        .check-box-style input[type="checkbox"]:checked::after {
+            content: '✔';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--white-color);
+            font-size: 14px;
+        }

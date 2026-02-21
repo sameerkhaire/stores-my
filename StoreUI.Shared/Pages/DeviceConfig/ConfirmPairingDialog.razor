@@ -1,0 +1,68 @@
+﻿@*
+    ConfirmPairingDialog is a modal dialog component that displays a confirmation prompt for device pairing.
+    
+    This component presents the user with a device pairing confirmation message and provides Cancel and Confirm buttons.
+    The dialog displays the device name being paired and requires explicit user confirmation before proceeding.
+    
+    The component uses MudBlazor components for UI rendering and follows the Material Design guidelines.
+    It communicates with its parent through a cascaded MudDialogInstance parameter to handle dialog lifecycle (cancel/close).
+*@
+
+@using Nextended.Core.Extensions
+@using StoreUI.Pages.Components.Common
+@using StoresUI.Shared.Extensions
+@using StoresUI.Shared.Models.DeviceConfig
+
+@inherits MudComponentBase
+
+<MudDialog Class="device-config">
+    <DialogContent>
+        @* Dialog Title UI *@
+        <Row Class="pl-4 py-1 pr-1" AlignItems="@AlignItems.Center" Justify="@Justify.SpaceBetween">
+            <MudText Typo="Typo.h6" Class="device-config">@Titles.ConfirmDevicePairing</MudText>
+            <StoreIconButton AriaLabel="@Strings.Close" Icon="@AppIcons.Outlined.Close" OnClick="@(() => MudDialog?.Cancel())" />
+        </Row>
+
+        @* Divider between title and content *@
+        <MudDivider />
+
+        @* Device Pairing Text Message *@
+        <MudText Typo="Typo.body1" Class="pa-4 mb-8">
+            @(Messages.ConfirmPairingWithDevice.FormatWith(DeviceName))
+        </MudText>
+
+        @* Divider between content and action *@
+        <MudDivider />
+
+        @* Device Pairing Text Message *@
+        <Row Spacing="4" AlignItems="@AlignItems.Center" Justify="@Justify.FlexEnd" Class="ma-4">
+            <StoreButton Size="@Size.Small"
+                         Color="Color.Tertiary"
+                         AriaLabel="@Buttons.Cancel"
+                         OnClick="@(() => MudDialog?.Cancel())">
+                @Buttons.Cancel
+            </StoreButton>
+            <StoreButton Size="@Size.Small"
+                         AriaLabel="@Buttons.Confirm"
+                         OnClick="@(() => MudDialog?.Close())">
+                @Buttons.Confirm
+            </StoreButton>
+        </Row>
+
+    </DialogContent>
+</MudDialog>
+
+@code {
+    /// <summary>
+    /// Gets or sets the name of the device to be paired.
+    /// This value is displayed in the confirmation message to inform the user which device is being paired.
+    /// </summary>
+    [Parameter] public string DeviceName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the MudDialogInstance cascaded from the parent dialog.
+    /// This instance is used to control dialog actions such as cancellation or confirmation,
+    /// allowing the parent component to handle the user's response.
+    /// </summary>
+    [CascadingParameter] MudDialogInstance? MudDialog { get; set; }
+}

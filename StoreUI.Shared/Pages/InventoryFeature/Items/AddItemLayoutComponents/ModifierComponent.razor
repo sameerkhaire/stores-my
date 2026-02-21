@@ -1,0 +1,127 @@
+﻿@using MudBlazor
+@using Common.Utility.Models.Inventory.Item
+@using StoresUI.Shared.Utils
+@using StoreInterface.Models.Item
+@using Variant = MudBlazor.Variant
+<style>
+    .higher-gray-background {
+        background-color: @AppColors.HigherGray;
+    }
+</style>
+
+<MudGrid Spacing="0">
+    @if (ModifierGroup != null && ModifierGroup.Modifiers != null && ModifierGroup.Modifiers.Count > 0)
+    {
+        @foreach (var mod in (ModifierGroup?.Modifiers ?? []).Select((value, index) => new { value, index }))
+        {
+            ModifierModel modifier = mod.value;
+            var validations = Validations.FirstOrDefault(data => data.ModifierId == modifier.ModifierId) ?? new ModifiersValidationFlag();
+            <MudItem xs="12" Class="py-2">
+                <MudStack Row="false" Class="@ModifierSectionClass" Spacing="0">
+
+                    <!-- Modifier title and remove button -->
+                    <MudStack Row Spacing="0">
+                        <MudText Class="font-16-weight-700">@(string.Format(Strings.Modifier, (mod.index + 1)))</MudText>
+                        <MudSpacer />
+                        @if (!Disabled && ModifierGroup?.Modifiers.Count > 1)
+                        {
+                            <MudButton OnClick="@(() => OnClickOfRemove(modifier))" Class="error-red-filled-dark-button px-4">
+                                @Strings.Remove
+                            </MudButton>
+                        }
+                    </MudStack>
+
+                    <!-- Modifier details -->
+                    <MudStack Row Spacing="3" Class="mt-2">
+
+                        <MudStack Row="false" Spacing="0" Style="width: 20%">
+                            <MudText Class="required font-12-weight-700 align-content-start mr-2">@Strings.Name</MudText>
+                            <MudTextField T="string"
+                                          Placeholder="@Strings.EnterName"
+                                          Margin="Margin.Dense"
+                                          MaxLength="50"
+                                          FullWidth="true"
+                                          Immediate="true"
+                                          Disabled="@Disabled"
+                                          Class="@GetFont14Class()"
+                                          @bind-Value="@modifier.Name"
+                                          Error="@validations.IsErrorForModifierName"
+                                          ErrorText="@validations.IsErrorForModifierNameMsg"
+                                          Variant="MudBlazor.Variant.Outlined" />
+                        </MudStack>
+
+                        <MudStack Row="false" Spacing="0" Style="width: 25%">
+                            <MudText Class="font-12-weight-700 align-content-start mr-2">@Strings.Type</MudText>
+                            <MudSelect T="ModifierType"
+                                       Variant="Variant.Outlined"
+                                       FullWidth="true"
+                                       Disabled="@Disabled"
+                                       Class="@Class"
+                                       Margin="Margin.Dense"
+                                       AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                       Placeholder="@Strings.SelectLicenseType"
+                                       Value="@modifier.Type"
+                                       ValueChanged="@((value) => OnSelectionOfType(value, modifier))">
+                                @foreach (var type in Utilities.GetTypesOfModifier())
+                                {
+                                    <MudSelectItem T="ModifierType"
+                                                   Value="@type.Item1">@(type.Item2)</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudStack>
+
+                        @if (modifier.Type != null && (modifier.Type != ModifierType.Single))
+                        {
+                            <MudStack Row="false" Spacing="0" Style="width: 15%">
+                                <MudText Class="font-12-weight-700 align-content-start mr-2">@Strings.MultiSelectLimit</MudText>
+                                <MudNumericField Placeholder="@Strings.EnterLimitNumber"
+                                                 Margin="Margin.Dense"
+                                                 MaxLength="8"
+                                                 InputMode="InputMode.numeric"
+                                                 FullWidth="true"
+                                                 T="int?"
+                                                 Disabled="@Disabled"
+                                                 Class="@GetFont14Class()"
+                                                 HideSpinButtons="true"
+                                                 Immediate="false"
+                                                 Value="@(modifier.MultiSelectLimit == default ? null : modifier.MultiSelectLimit)"
+                                                 ValueChanged="@(async (int? v) => OnMultiValueLimitChange(v, modifier))"
+                                                 OnBlur="@(async (FocusEventArgs e) => OnMultiValueLimitChange(modifier.MultiSelectLimit, modifier))"
+                                                 Variant="MudBlazor.Variant.Outlined" />
+                            </MudStack>
+                        }
+
+                        <MudStack Row="false" Spacing="0">
+                            <MudText Class="font-12-weight-700 align-content-start mr-2">@Strings.IsRequired</MudText>
+                            <StoreSwitch T="bool"
+                                         Disabled="@Disabled"
+                                         Class="mt-3"
+                                         @bind-Value="modifier.Required"
+                                         ThumbIcon="@(modifier.Required ? AppIcons.Outlined.Check : null)" />
+                        </MudStack>
+
+                    </MudStack>
+
+                    <!-- Options details -->
+                    <MudStack Row Spacing="0" Class="align-items-center mb-2">
+                        <MudText Class="font-14-weight-700">@Strings.Options</MudText>
+                        <MudSpacer />
+                        @if (!Disabled)
+                        {
+                            <StoreButton AriaLabel="@Strings.AddOption" StartIcon="@AppIcons.Outlined.Plus" OnClick="@(() => OnClickOfAddOption(modifier))" Class="@ButtonStyleClass">
+                                @Strings.AddOption
+                            </StoreButton>
+                        }
+                    </MudStack>
+
+                    <ModifierOptionComponent ItemData="@ItemData"
+                                             ModifierGroup="@ModifierGroup"
+                                             Class="@Class"
+                                             Disabled="@Disabled"
+                                             OnClickOfRemoveModifierOption="@OnClickOfRemoveModifierOption"
+                                             @bind-Modifier="modifier" />
+                </MudStack>
+            </MudItem>
+        }
+    }
+</MudGrid>

@@ -1,0 +1,190 @@
+﻿@using System.ComponentModel.DataAnnotations
+@using MudBlazor.Utilities
+@typeparam TItem
+
+@inherits MudComponentBase
+
+<style>
+	.label {
+		font-size: 12px;
+		font-weight: bold;
+		color: @AppColors.DarkShadeBlueGray;
+	}
+
+	.text-field {
+		font-size: 16px;
+		font-weight: normal;
+		color: @AppColors.TextColor;
+	}
+
+		.text-field input,
+		.text-field textarea {
+			margin: 0px !important;
+			padding: 8px 12px !important;
+		}
+
+		.text-field input::placeholder {
+			font-size: 16px;
+			font-weight: normal;
+			opacity: 1 !important;
+			color: @AppColors.Black_64_visible !important;
+		}
+
+	.required:after {
+		content: "*";
+		color: red;
+		margin-left: 2px;
+	}
+
+	.mud-input-control.no-margin {
+		margin: 0 !important;
+	}
+
+	.no-padding .mud-input-slot.mud-input-root-outlined.mud-input-root-adorned-end {
+		padding: 8px 0px 8px 12px !important;
+	}
+</style>
+
+<MudStack Spacing="1" Class="@Class" Style="@Style">
+
+	@if (!string.IsNullOrWhiteSpace(Label))
+	{
+		<MudText Typo="Typo.body2" Class="@LabelStyleClass">@Label</MudText>
+	}
+
+	<MudAutocomplete T="TItem"
+				aria-label="@Label"
+			   Value="@Value"
+			   ReadOnly="@ReadOnly"
+			   Disabled="@Disabled"
+			   Margin="Margin.Dense"
+			   Immediate="@Immediate"
+			   ErrorText="@ErrorText"
+			   Variant="Variant.Outlined"
+			   Placeholder="@Placeholder"
+			   Class="@TextFieldStyleClass"
+			   ValueChanged="@ValueChanged"
+			   ToStringFunc="@ToStringFunc"
+			   SearchFunc="@SearchFunc"
+			   Clearable="Clearable"
+			   CoerceText="CoerceText"
+			   OnBlur="@OnBlur"
+			   PopoverClass="@PopoverClass"
+			   AdornmentIcon="@AdornmentIcon"
+			   Adornment="Adornment.End"
+               ResetValueOnEmptyText="@ResetValueOnEmptyText"
+			   MaxItems="@MaxItems"
+			   Error="@(!string.IsNullOrEmpty(ErrorText))"
+			   @attributes="UserAttributes"/>
+
+</MudStack>
+
+@code {
+
+	/// <summary>
+	/// Selected value (single selection).
+	/// </summary>
+	[Parameter] public TItem? Value { get; set; }
+
+	/// <summary>
+	/// Event callback for value changes.
+	/// </summary>
+	[Parameter] public EventCallback<TItem?> ValueChanged { get; set; }
+
+	/// <summary>
+	/// Event callback for blur event.
+	/// </summary>
+	[Parameter] public EventCallback<FocusEventArgs?> OnBlur { get; set; }
+
+	/// <summary>
+	/// Text for the field label.
+	/// </summary>
+	[Parameter] public string? Label { get; set; }
+	[Parameter] public string? PopoverClass { get; set; }
+
+	[Parameter] public bool Clearable { get; set; }
+	[Parameter] public bool CoerceText { get; set; }
+
+	/// <summary>
+	/// Max item count
+	/// </summary>
+	[Parameter] public int? MaxItems { get; set; }
+	/// <summary>
+	/// Disables the select field.
+	/// </summary>
+	[Parameter] public bool Disabled { get; set; }
+
+	/// <summary>
+	/// Updates value immediately on selection.
+	/// </summary>
+	[Parameter] public bool Immediate { get; set; }
+
+	[Parameter] public bool ResetValueOnEmptyText { get; set; }
+	/// <summary>
+	/// Shows required indicator on label.
+	/// </summary>
+	[Parameter] public bool IsRequired { get; set; }
+
+	/// <summary>
+	/// Error message to display.
+	/// </summary>
+	[Parameter] public string? ErrorText { get; set; }
+
+	/// <summary>
+	/// Placeholder text for select field.
+	/// </summary>
+	[Parameter] public string? Placeholder { get; set; }
+
+	/// <summary>
+	/// Icon to display in select field.
+	/// </summary>
+	[Parameter] public string? AdornmentIcon { get; set; }
+
+	/// <summary>
+	/// RenderFragment for select options.
+	/// </summary>
+	[Parameter] public RenderFragment? ChildContent { get; set; }
+
+	/// <summary>
+	/// Custom string conversion for items.
+	/// </summary>
+	[Parameter] public Func<TItem, string>? ToStringFunc { get; set; }
+
+	[Parameter] public Func<string, CancellationToken,Task<IEnumerable<TItem>>>? SearchFunc { get; set; }
+	/// <summary>
+	/// Comparer for items.
+	/// </summary>
+	[Parameter] public IEqualityComparer<TItem>? Comparer { get; set; }
+
+	/// <summary>
+	/// Optional CSS class for the label element. If not provided, defaults to an empty string.
+	/// </summary>
+	[Parameter] public string LabelClass { get; set; } = string.Empty;
+	/// <summary>
+	/// Prevents the input from being changed by the user.
+	/// </summary>
+	/// <remarks>
+	/// Defaults to <c>false</c>.  When <c>true</c>, the user can copy text in the control, but cannot change the <see cref="Value" />.
+	/// </remarks>
+	[Parameter] public bool ReadOnly { get; set; }
+
+	/// <summary>
+	/// Computes CSS classes for label, adds 'required' if IsRequired is true.
+	/// </summary>
+	private string LabelStyleClass =>
+		new CssBuilder()
+			.AddClass("label")
+			.AddClass(LabelClass, !string.IsNullOrEmpty(LabelClass))
+			.AddClass("required", IsRequired)
+			.ToString();
+
+	/// <summary>
+	/// Computes CSS classes for select field, adds placeholder style if Placeholder is set.
+	/// </summary>
+	private string TextFieldStyleClass =>
+		new CssBuilder()
+			.AddClass("no-margin")
+			.AddClass("no-padding")
+			.AddClass("text-field")
+			.ToString();
+}

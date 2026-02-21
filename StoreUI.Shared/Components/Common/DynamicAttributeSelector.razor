@@ -1,0 +1,330 @@
+@* DynamicAttributeSelector.razor *@
+@using StoreInterface.Models.Item
+@using StoresUI.Shared
+@using MudBlazor
+
+<style>
+    .chip-outofstock {
+        background-color: #f0f0f0 !important;
+        color: #999 !important;
+        border-color: #ddd !important;
+    }
+
+    .chip-default {
+        background-color: @AppColors.LighterGray;
+        color: @AppColors.VeryDarkShade;
+        font-weight: 700;
+    }
+
+    .selected-chip-style {
+        text-transform: none;
+        background-color: @AppColors.SecondaryGreen;
+        color: @AppColors.White;
+        font-weight: 700;
+    }
+
+    .chip-outofstock-unselected {
+        border: 1px solid @AppColors.Red;
+        background-color: @AppColors.LighterGray;
+        color: @AppColors.VeryDarkShade;
+        font-weight: 700;
+    }
+
+    .chip-outofstock-selected {
+        border: 1px solid @AppColors.Red;
+        background-color: @AppColors.RustyRed;
+        color: @AppColors.VeryDarkShade;
+        font-weight: 700;
+    }
+</style>
+
+@foreach (var attrKey in AttributeOrder)
+{
+    <MudText Typo="Typo.subtitle2" Class="mt-2">@attrKey</MudText>
+
+    <MudChipSet T="string"
+                SelectionMode="SelectionMode.SingleSelection"
+                SelectedValue="@SelectedAttributes.GetValueOrDefault(attrKey)"
+                Ripple="false"
+                Variant="Variant.Filled"
+                Class="d-flex flex-wrap gap-1">
+
+        @foreach (var value in AttributeOptions[attrKey])
+        {
+            <MudChip T="string"
+                     Value="@value"
+                     OnClick="() => OnChipSelected(attrKey, value)"
+                     Style="font-weight: 700;"
+                     Label="true"
+                     Class="@GetChipClass(attrKey, value)">
+                @value
+            </MudChip>
+        }
+    </MudChipSet>
+}
+
+@code {
+    /// <summary>
+    /// List of item attribute combinations from the server response.
+    /// </summary>
+    [Parameter] public List<ItemAttributeModel> ItemAttributes { get; set; } = new();
+
+    /// <summary>
+    /// Triggered when user selects an attribute combination.
+    /// Returns currently selected attribute key-value pairs.
+    /// </summary>
+    [Parameter] public EventCallback<Dictionary<string, string>> OnSelectionChanged { get; set; }
+
+    /// <summary>
+    /// Triggered when a valid item combination is selected.
+    /// Returns the matched <see cref="ItemAttributeModel"/>.
+    /// </summary>
+    [Parameter] public EventCallback<ItemAttributeModel?> OnItemSelected { get; set; }
+
+    /// <summary>
+    /// (NEW) Prefilled attributes when opening from Edit.
+    /// Example: { "color": "Blue", "size": "Medium" }
+    /// </summary>
+    [Parameter] public Dictionary<string, string>? InitialSelectedAttributes { get; set; }
+
+    /// <summary>
+    /// Order of attribute keys as provided by the API.
+    /// </summary>
+    [Parameter] public IEnumerable<string>? ApiAttributeKeyOrder { get; set; }
+
+    private Dictionary<string, List<string>> AttributeOptions = new();
+    private List<string> AttributeOrder = new();
+    private Dictionary<string, string> SelectedAttributes = new(StringComparer.OrdinalIgnoreCase);
+
+    private bool _optionsBuilt;
+    private bool _initialApplied;
+
+    /// <summary>
+    /// Returns appropriate chip style class based on stock and selection status.
+    /// </summary>
+    private string GetChipClass(string attributeKey, string value)
+    {
+        var isSelected = SelectedAttributes.GetValueOrDefault(attributeKey) == value;
+
+        bool isInStock = ItemAttributes.Any(item =>
+            item.Attributes.TryGetValue(attributeKey, out var v) &&
+            v == value &&
+            SelectedAttributes
+                .Where(sel => sel.Key != attributeKey)
+                .All(sel =>
+                    item.Attributes.TryGetValue(sel.Key, out var iv) && iv == sel.Value) &&
+            (item.Quantity == null || item.Quantity > 0));
+
+        if (!isInStock)
+            return isSelected ? "chip-outofstock-selected" : "chip-outofstock-unselected";
+
+        return isSelected ? "selected-chip-style" : "chip-default";
+    }
+
+    /// <summary>
+    /// Builds the list of available options for each attribute based on provided item variants.
+    /// </summary>
+    private void BuildAttributeOptions()
+    {
+        AttributeOptions.Clear();
+        AttributeOrder.Clear();
+
+        if (ItemAttributes is null || ItemAttributes.Count == 0)
+        {
+            _optionsBuilt = true;
+            return;
+        }
+
+        if (ApiAttributeKeyOrder != null)
+            AttributeOrder = ApiAttributeKeyOrder.ToList();
+        else
+        {
+            var firstAttrs = ItemAttributes[0].Attributes ?? new Dictionary<string, string>();
+            AttributeOrder = new List<string>(firstAttrs.Keys);
+            var seen = new HashSet<string>(AttributeOrder, StringComparer.OrdinalIgnoreCase);
+            foreach (var row in ItemAttributes)
+            {
+                if (row.Attributes == null) continue;
+                foreach (var k in row.Attributes.Keys)
+                    if (seen.Add(k)) AttributeOrder.Add(k);
+            }
+        }
+
+        foreach (var key in AttributeOrder)
+        {
+            var seenVals = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var valuesInApiOrder = new List<string>();
+
+            foreach (var row in ItemAttributes)
+            {
+                if (row.Attributes == null) continue;
+                if (row.Attributes.TryGetValue(key, out var v) && !string.IsNullOrWhiteSpace(v))
+                {
+                    if (seenVals.Add(v))
+                        valuesInApiOrder.Add(v);
+                }
+            }
+
+            AttributeOptions[key] = valuesInApiOrder;
+        }
+
+        _optionsBuilt = true;
+    }
+
+    /// <summary>
+    /// Lifecycle: one-time prefill from <see cref="InitialSelectedAttributes"/>
+    /// (edit flow). Finds the best matching variant and adopts its full attribute
+    /// set so all chips display selected. Falls back to the first variant in new add.
+    /// Emits both <see cref="OnItemSelected"/> and <see cref="OnSelectionChanged"/>.
+    /// </summary>
+    protected override void OnParametersSet()
+    {
+        if (!_optionsBuilt)
+            BuildAttributeOptions();
+
+        // One-time prefill from InitialSelectedAttributes (Edit case)
+        if (!_initialApplied && InitialSelectedAttributes is { Count: > 0 })
+        {
+            // 1) Start with provided attributes
+            SelectedAttributes = new Dictionary<string, string>(InitialSelectedAttributes, StringComparer.OrdinalIgnoreCase);
+
+            // 2) Try to locate a matching variant for the provided attributes (subset match allowed)
+            var matched = FindBestMatch(SelectedAttributes);
+
+            if (matched != null)
+            {
+                // 3) Adopt the FULL attribute set of the matched row so all chips display selected
+                SelectedAttributes = new Dictionary<string, string>(matched.Attributes, StringComparer.OrdinalIgnoreCase);
+            }
+            else
+            {
+                // If provided map doesn't match any row, fall back to first variant
+                var first = ItemAttributes.FirstOrDefault();
+                if (first != null)
+                    SelectedAttributes = new Dictionary<string, string>(first.Attributes, StringComparer.OrdinalIgnoreCase);
+            }
+
+            _initialApplied = true;
+
+            // Notify parent about the matched item
+            var matchedFinal = FindExactMatch(SelectedAttributes) ?? FindBestMatch(SelectedAttributes);
+            _ = OnItemSelected.InvokeAsync(matchedFinal);
+            _ = OnSelectionChanged.InvokeAsync(new Dictionary<string, string>(SelectedAttributes, StringComparer.OrdinalIgnoreCase));
+        }
+        else if (!_initialApplied)
+        {
+            // No initial selection (new add) ? default to first variant as before
+            var firstVariant = ItemAttributes.FirstOrDefault();
+            if (firstVariant != null)
+            {
+                SelectedAttributes = new Dictionary<string, string>(firstVariant.Attributes, StringComparer.OrdinalIgnoreCase);
+                _ = OnItemSelected.InvokeAsync(firstVariant);
+                _ = OnSelectionChanged.InvokeAsync(new Dictionary<string, string>(SelectedAttributes, StringComparer.OrdinalIgnoreCase));
+            }
+
+            _initialApplied = true; // avoid re-applying on re-render
+        }
+    }
+
+    /// <summary>
+    /// Handles chip click: updates SelectedAttributes, resets invalid lower-level selections,
+    /// and fires the OnItemSelected callback if a matching variant is found.
+    /// </summary>
+    private async void OnChipSelected(string attributeKey, string? selectedValue)
+    {
+        if (string.IsNullOrWhiteSpace(selectedValue))
+            return;
+
+        SelectedAttributes[attributeKey] = selectedValue;
+
+        // Reset invalid lower-level selections
+        var index = AttributeOrder.IndexOf(attributeKey);
+        foreach (var lowerAttr in AttributeOrder.Skip(index + 1))
+        {
+            if (SelectedAttributes.TryGetValue(lowerAttr, out var val))
+            {
+                var partialPath = new Dictionary<string, string>(SelectedAttributes, StringComparer.OrdinalIgnoreCase);
+                bool stillValid = ItemAttributes.Any(item =>
+                    item.Attributes.TryGetValue(lowerAttr, out var v) &&
+                    v == val &&
+                    partialPath.All(sel =>
+                        item.Attributes.TryGetValue(sel.Key, out var iv) && iv == sel.Value));
+
+                if (!stillValid)
+                    SelectedAttributes.Remove(lowerAttr);
+            }
+        }
+
+        var matchedItem = FindExactMatch(SelectedAttributes) ?? FindBestMatch(SelectedAttributes);
+        await OnItemSelected.InvokeAsync(matchedItem);
+        await OnSelectionChanged.InvokeAsync(new Dictionary<string, string>(SelectedAttributes, StringComparer.OrdinalIgnoreCase));
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Attempts to find a variant that matches all currently selected attributes exactly.
+    /// </summary>
+    private ItemAttributeModel? FindExactMatch(Dictionary<string, string> selection)
+    {
+        if (ItemAttributes == null || ItemAttributes.Count == 0) return null;
+
+        for (int i = 0; i < ItemAttributes.Count; i++)
+        {
+            var attr = ItemAttributes[i];
+            if (attr.Attributes == null) continue;
+
+            bool all = true;
+            foreach (var kv in selection)
+            {
+                if (!attr.Attributes.TryGetValue(kv.Key, out var val) ||
+                    !string.Equals(val, kv.Value, StringComparison.OrdinalIgnoreCase))
+                {
+                    all = false; break;
+                }
+            }
+            if (all) return attr;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Finds the first variant whose attribute set contains all pairs in the given selection (subset match).
+    /// Useful if the incoming selection is partial.
+    /// </summary>
+    private ItemAttributeModel? FindBestMatch(Dictionary<string, string> selection)
+    {
+        if (ItemAttributes == null || ItemAttributes.Count == 0) return null;
+
+        for (int i = 0; i < ItemAttributes.Count; i++)
+        {
+            var attr = ItemAttributes[i];
+            if (attr.Attributes == null) continue;
+
+            bool subset = true;
+            foreach (var kv in selection)
+            {
+                if (!attr.Attributes.TryGetValue(kv.Key, out var val) ||
+                    !string.Equals(val, kv.Value, StringComparison.OrdinalIgnoreCase))
+                {
+                    subset = false; break;
+                }
+            }
+            if (subset) return attr;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Imperative prefill hook: allows a parent to apply an initial attribute
+    /// map after the component is rendered. Triggers a one-time prefill on the
+    /// next parameter set.
+    /// </summary>
+    /// <param name="attrs">Initial attributes to apply.</param>
+    public void ApplyInitialSelection(Dictionary<string, string>? attrs)
+    {
+        if (attrs is null || attrs.Count == 0) return;
+        _initialApplied = false;                      // allow one-time prefill on next render
+        InitialSelectedAttributes = new Dictionary<string, string>(attrs, StringComparer.OrdinalIgnoreCase);
+        _ = InvokeAsync(StateHasChanged);
+    }
+}

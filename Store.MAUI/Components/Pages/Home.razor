@@ -1,0 +1,18 @@
+﻿@* @page "/" *@
+@inject NavigationManager NavigationManager;
+
+@* <StoreUI.Pages.Pages.CommonComponents.AppBarComponent />
+<center style="margin-top: 200px">
+<h1> HOME </h1>
+
+<MudBlazor.MudText Class="test-style">This page is going to be the dashboard of the app</MudBlazor.MudText>
+
+</center> *@
+
+@code {
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        NavigationManager.NavigateTo("/login");
+    }
+}

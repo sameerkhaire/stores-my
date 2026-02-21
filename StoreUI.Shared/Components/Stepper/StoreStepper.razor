@@ -1,0 +1,459 @@
+@using MudBlazor.Utilities
+
+<style>
+
+    .stepper-container {
+        display: flex;
+        width: 100%;
+        height: 100%;
+    }
+
+    .stepper-container.vertical {
+        flex-direction: row;
+    }
+
+    .stepper-container.horizontal {
+        flex-direction: column;
+    }
+
+    .stepper-items {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        position: relative;
+        padding: 8px;
+    }
+
+    .stepper-items.vertical {
+        flex-direction: column;
+        max-width: 120px;
+        height: 100%;
+    }
+
+    .stepper-items.horizontal {
+        flex-direction: row;
+        width: 100%;
+    }
+
+    .stepper-content {
+        flex: 1;
+        padding: 8px;
+    }
+</style>
+
+<div class="@ContainerClass">
+    
+    <!-- Steps navigation -->
+    <CascadingValue Value="@this">
+        <div class="@ItemsClass">
+            @ChildContent
+        </div>
+    </CascadingValue>
+
+    <!-- Step content -->
+    <div class="@StepperContentClass">
+        @if (ActiveStep != null)
+        {
+            @ActiveStep.ChildContent
+        }
+    </div>
+</div>
+
+@code {
+    #region Properties
+
+    /// <summary>
+    /// The list of steps registered with this stepper.
+    /// </summary>
+    public List<StepItem> Steps { get; } = [];
+
+    /// <summary>
+    /// The currently active step.
+    /// </summary>
+    public StepItem? ActiveStep { get; private set; }
+
+    /// <summary>
+    /// Renders steps vertically.
+    /// </summary>
+    [Parameter]
+    public bool Vertical { get; set; }
+
+    /// <summary>
+    /// The steps in this component.
+    /// </summary>
+    /// <remarks>
+    /// Must be a set of <see cref="StepItem"/> components.
+    /// </remarks>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Whether to allow navigation to the next step when the current step has errors.
+    /// </summary>
+    [Parameter]
+    public bool AllowProgressWithErrors { get; set; }
+
+    /// <summary>
+    /// Additional CSS classes to apply to the stepper component.
+    /// </summary>
+    [Parameter]
+    public string Class { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Additional CSS classes to apply to the stepper header.
+    /// </summary>
+    [Parameter]
+    public string HeaderClass { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ContentClass { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Whether the stepper header should be centered.
+    /// </summary>
+    /// <remarks>
+    /// Currently only applies to vertical stepper layouts. when <see cref="Vertical"/> is <c>true</c>
+    /// </remarks>
+    [Parameter]
+    public bool Centered { get; set; } = true;
+
+    [Parameter]
+    public int ActiveStepIndex { get; set; }
+
+    /// <summary>
+    /// Event callback triggered when the active step changes.
+    /// </summary>
+    [Parameter]
+    public EventCallback<int> ActiveStepIndexChanged { get; set; }
+
+    /// <summary>
+    /// Occurs when this step is clicked.
+    /// </summary>
+    [Parameter] public EventCallback<StepItem> OnStepClick { get; set; }
+
+    /// <summary>
+    /// Optional callback invoked when a step header is clicked.
+    /// The callback receives the clicked <see cref="StepItem"/> and should return a <see cref="{Boolean}"/>
+    /// indicating whether the stepper should allow navigation to that step.
+    /// Return <c>true</c> to allow navigation; <c>false</c> to prevent it.
+    /// This parameter may be <c>null</c>, in which case clicks are handled by the default behavior.
+    /// </summary>
+    [Parameter] public Func<StepItem, bool>? CanClickStep { get; set; }
+
+    /// <summary>
+    /// Whether the current step can be skipped.
+    /// </summary>
+    public bool IsCurrentStepSkippable => Steps.Count != 0 && ActiveStep is not null && ActiveStep.Skippable;
+
+    /// <summary>
+    /// Whether all non-skippable steps have been completed.
+    /// </summary>
+    public bool IsCompleted => Steps.Count != 0 && Steps.Where(x => !x.Skippable).All(x => x.Completed);
+
+    /// <summary>
+    /// Checks if any steps have errors.
+    /// </summary>
+    public bool HasAnyError => Steps.Any(x => x.HasError);
+
+    /// <summary>
+    /// Whether the user can go to the next step.
+    /// </summary>
+    /// <remarks>
+    /// Typically used to enable or disable a <c>Next</c> button.
+    /// </remarks>
+    public bool CanGoToNextStep => ActiveStep != null && Steps.Count != 0 &&
+                                   (!ActiveStep.HasError || AllowProgressWithErrors) &&
+                                   Steps.SkipWhile(x => Steps.IndexOf(x) <= ActiveStepIndex)
+                                       .Any(x => !x.Disabled);
+
+    /// <summary>
+    /// Whether the user can go to the previous step.
+    /// </summary>
+    /// <remarks>
+    /// Typically used to enable or disable a <c>Previous</c> button.
+    /// </remarks>
+    public bool CanGoToPreviousStep =>
+        Steps.Count != 0 && Steps.TakeWhile(x => Steps.IndexOf(x) < ActiveStepIndex).Any(x => !x.Disabled);
+
+    /// <summary>
+    /// Whether the <c>Complete</c> or <c>Next</c> button should be displayed.
+    /// </summary>
+    public bool ShowCompleteInsteadOfNext =>
+        Steps.Count != 0 && ActiveStep != null && ActiveStep == Steps.Last(x => !x.Disabled);
+
+    /// <summary>
+    /// Indicates whether the <c>Complete</c> button can be enabled.
+    /// </summary>
+    public bool CanCompleteStep
+    {
+        get
+        {
+            // 1. Basic validity checks
+            if (Steps.Count == 0 || ActiveStep == null) return false;
+
+            // 2. Active step must be enabled and not completed
+            if (ActiveStep.Disabled || ActiveStep.Completed) return false;
+
+            // 3. Active step must be the last non-disabled step
+            var lastNonDisabledStep = Steps.LastOrDefault(s => !s.Disabled);
+            if (ActiveStep != lastNonDisabledStep) return false;
+
+            // 4. All prior mandatory steps must be completed
+            return !Steps
+                .TakeWhile(s => s != ActiveStep) // Steps before current active step
+                .Any(s => s is
+                { Disabled: false, Skippable: false, Completed: false } // Mandatory steps not yet completed
+                );
+        }
+    }
+
+    /// <summary>
+    /// Gets the CSS class for the stepper container.
+    /// </summary>
+    private string ContainerClass => new CssBuilder("stepper-container")
+        .AddClass("vertical", Vertical)
+        .AddClass("horizontal", !Vertical)
+        .AddClass(Class)
+        .ToString();
+
+    /// <summary>
+    /// Gets the CSS class for the stepper items/header.
+    /// </summary>
+    private string ItemsClass => new CssBuilder("stepper-items")
+        .AddClass("vertical", Vertical)
+        .AddClass("horizontal", !Vertical)
+        .AddClass(HeaderClass)
+        .ToString();
+
+    private string StepperContentClass => new CssBuilder("stepper-content")
+        .AddClass(ContentClass)
+        .ToString();
+
+    #endregion
+
+    /// <summary>
+    /// Called after the component has rendered. Sorts the steps by their order.
+    /// </summary>
+    /// <param name="firstRender">Indicates if this is the first render.</param>
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Sort by the Order parameter
+        Steps.Sort((a, b) => a.Order.CompareTo(b.Order));
+    }
+
+    /// <summary>
+    /// Registers a step with the stepper.
+    /// </summary>
+    /// <param name="step">The step to register.</param>
+    internal void RegisterStep(StepItem step)
+    {
+        if (Steps.Contains(step))
+            return;
+
+        if (step.Order == 0)
+        {
+            step.Order = Steps.Count;
+        }
+        Steps.Add(step);
+
+        // If this is the first step to register, make it active by default
+        var stepIndex = GetStepIndex(step);
+        _ = step.SetCompletedAsync(stepIndex < ActiveStepIndex);
+        ActiveStep ??= stepIndex == ActiveStepIndex ? step : null;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Removes a step from the stepper.
+    /// </summary>
+    /// <param name="step">The step to remove.</param>
+    internal async Task RemoveStepAsync(StepItem step)
+    {
+        if (!Steps.Contains(step))
+            return;
+
+        if (Steps.Remove(step))
+        {
+            if (ActiveStep == step)
+            {
+                // If no steps remain, ActiveStep = null; otherwise pick the last one
+                ActiveStep = Steps.Count == 0 ? null : Steps[^1];
+            }
+
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    /// <summary>
+    /// Sets the active step and triggers state change.
+    /// </summary>
+    /// <param name="step">The step to set as active.</param>
+    internal async Task SetActiveStepAsync(StepItem step)
+    {
+        if (Steps.Contains(step) && !step.Disabled)
+        {
+            ActiveStep = step;
+            ActiveStepIndex = GetStepIndex(step);
+            await ActiveStepIndexChanged.InvokeAsync(GetStepIndex(step));
+        }
+    }
+
+    /// <summary>
+    /// Move to the next step if available.
+    /// </summary>
+    public async Task NextStepAsync()
+    {
+        if (ActiveStep == null || Steps.Count == 0)
+            return;
+
+        var currentIndex = Steps.IndexOf(ActiveStep);
+        if (currentIndex < Steps.Count - 1)
+        {
+            // Mark the current step as completed
+            await SetCompleteStepAsync();
+
+            // Find the next non-disabled step
+            var nextIndex = currentIndex + 1;
+            while (nextIndex < Steps.Count && Steps[nextIndex].Disabled)
+            {
+                nextIndex++;
+            }
+
+            // If we found a non-disabled step, make it active
+            if (nextIndex < Steps.Count)
+            {
+                await SetActiveStepAsync(Steps[nextIndex]);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Move to the previous step if available.
+    /// </summary>
+    public async Task PreviousStepAsync()
+    {
+        if (ActiveStep == null || Steps.Count == 0)
+            return;
+
+        var currentIndex = Steps.IndexOf(ActiveStep);
+        if (currentIndex > 0)
+        {
+            // Find the previous non-disabled step
+            var prevIndex = currentIndex - 1;
+            while (prevIndex >= 0 && Steps[prevIndex].Disabled)
+            {
+                prevIndex--;
+            }
+
+            // If we found a non-disabled step
+            if (prevIndex >= 0)
+            {
+                var previousStep = Steps[prevIndex];
+
+                // Mark it as not completed if it was completed
+                if (previousStep.Completed)
+                {
+                    await previousStep.SetCompletedAsync(false);
+                }
+
+                // Set it as active
+                await SetActiveStepAsync(previousStep);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Marks the current active step as completed.
+    /// </summary>
+    private async Task SetCompleteStepAsync()
+    {
+        if (ActiveStep is null || ActiveStep.Completed || ActiveStep.HasError)
+            return;
+
+        await ActiveStep.SetCompletedAsync(true);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Skips the current step and moves to the next step without marking it as completed.
+    /// </summary>
+    public async Task SkipStepAsync()
+    {
+        if (ActiveStep == null || Steps.Count == 0)
+            return;
+
+        var currentIndex = Steps.IndexOf(ActiveStep);
+        if (currentIndex < Steps.Count - 1)
+        {
+            // Find the next non-disabled step
+            var nextIndex = currentIndex + 1;
+            while (nextIndex < Steps.Count && Steps[nextIndex].Disabled)
+            {
+                nextIndex++;
+            }
+
+            // If we found a non-disabled step, make it active
+            if (nextIndex < Steps.Count)
+            {
+                await SetActiveStepAsync(Steps[nextIndex]);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Resets all steps to their initial state and sets the first step as active.
+    /// </summary>
+    public async Task ResetAsync()
+    {
+        if (Steps.Count == 0)
+            return;
+
+        // Reset completion state for all steps
+        foreach (var step in Steps)
+        {
+            if (step.Completed)
+            {
+                await step.SetCompletedAsync(false, false);
+            }
+
+            if (!step.HasError)
+                continue;
+
+            await step.SetHasErrorAsync(false, false);
+        }
+
+        // Set the first step as active
+        await SetActiveStepAsync(Steps[0]);
+    }
+
+    /// <summary>
+    /// Returns the zero-based index of this step in the current list.
+    /// </summary>
+    /// <param name="step">The step to find the index for.</param>
+    /// <returns>The index of the step, or -1 if not found.</returns>
+    internal int GetStepIndex(StepItem step)
+    {
+        return Steps.IndexOf(step);
+    }
+
+    /// <summary>
+    /// Returns the step at the specified index.
+    /// </summary>
+    /// <param name="index">The index of the step.</param>
+    /// <returns>The step at the specified index, or null if out of range.</returns>
+    internal StepItem? GetStepByIndex(int index)
+    {
+        if (index < 0 || index >= Steps.Count)
+            return null;
+
+        return Steps[index];
+    }
+
+    /// <summary>
+    /// Triggers a refresh of the component state.
+    /// </summary>
+    internal async Task RefreshAsync()
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+}

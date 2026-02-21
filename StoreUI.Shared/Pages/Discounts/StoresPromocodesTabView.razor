@@ -1,0 +1,75 @@
+﻿@using MudBlazor
+@using StoreInterface.Models.Discount
+<style>
+    .table-row {
+        align-content: center;
+        padding: 4px 16px !important;
+        background-color: @AppColors.White;
+    }
+
+    .table-head {
+        font-weight: bold !important;
+        align-content: center !important;
+        background-color: @AppColors.TableHeaderGray;
+    }
+</style>
+<div class="box-border-style pa-4 mb-4">
+    <MudTable Items="@DiscountDetail.Codes"
+              Dense="true"
+              Hover="true"
+              Bordered="false"
+              Striped="false"
+              RowClass="table-row"
+              Class="box-border-style">
+
+        <HeaderContent>
+            <MudTh Class="table-head font-14-weight-700 align-self-center">
+                @Strings.PromoCode
+            </MudTh>
+            <MudTh Class="table-head font-14-weight-700 align-self-center">
+                @Strings.UsageLimit
+            </MudTh>
+            <MudTh Class="table-head align-self-center">
+                <MudText Class="font-14-weight-700">
+                    @Strings.RedemptionsPerUser
+                </MudText>
+            </MudTh>
+            <MudTh Class="table-head align-self-center">
+                <MudText Class="font-14-weight-700">
+                    @Strings.Utilization
+                </MudText>
+            </MudTh>
+            <MudTh Class="table-head font-14-weight-700 align-self-center">
+                <MudText Class="font-14-weight-700">
+                    @Strings.Status
+                </MudText>
+            </MudTh>
+        </HeaderContent>
+
+        <RowTemplate>
+            <MudTd Class="table-row">
+                <MudText Class="font-14-weight-400">@context.Code</MudText>
+            </MudTd>
+            <MudTd Class="table-row">
+                <MudText Class="font-14-weight-400">@context.UsageLimit</MudText>
+            </MudTd>
+            <MudTd Class="table-row">
+                <MudText Class="font-14-weight-400">@context.UsagePerUser</MudText>
+            </MudTd>
+            <MudTd Class="table-row">
+                <MudText Class="font-14-weight-400">@context.UsageCount</MudText>
+            </MudTd>
+            <MudTd Class="table-row">
+                <MudStack Row="true" Spacing="0" Class="ml-n3">
+                    <StoreSwitch T="bool"
+                            AriaLabel="@Buttons.ActiveInactiveSwitch"
+                               Size="Size.Large"
+                               Value="@context.Active"
+                               ThumbIcon="@(context.Active? AppIcons.Outlined.Check : null)"
+                               ValueChanged="@((value) => OnCodeStatusChanged(value, context))"
+                               Disabled="@(!DiscountApi.HasPermission(Permission.DiscountEdit))" />
+                </MudStack>
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+</div>

@@ -1,0 +1,379 @@
+﻿@attribute [Route(Routes.Auth.Choose2FAMethod)]
+
+@using StoreUI.Pages.Pages.Base
+
+@inherits NonAuthPageBase;
+
+<style>
+
+	.page-container {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		background-color: @AppColors.White;
+		width: 100vw;
+		height: 100vh;
+		padding: 24px;
+		column-gap: 8px;
+		overflow-y: auto;
+	}
+
+	.phone-container {
+		height: 100%;
+		padding: 24px;
+		overflow-y: auto;
+		background-color: @AppColors.White;
+	}
+
+	.mud-main-content {
+		padding: 0 !important;
+	}
+
+	.tenant-info-container-style {
+		background-color: @AppColors.HigherGray;
+		border-color: @AppColors.BorderColor;
+		border-radius: 4px;
+		border-width: 1px;
+		padding: 16px;
+	}
+
+	.tenant-info-title-style {
+		font-size: 16px;
+		font-weight: 400;
+		color: @AppColors.GreyColor;
+	}
+
+		.tenant-info-title-style.xs {
+			font-size: 14px;
+		}
+
+	.tenant-info-label-style {
+		font-size: 16px;
+		font-weight: 700;
+		color: @AppColors.DarkShadeBlueGray;
+	}
+
+		.tenant-info-label-style.xs {
+			font-size: 14px;
+		}
+
+	.main-content-container {
+		display: flex;
+		flex-direction: row;
+		flex: 1;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.main-content-center-container {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		max-width: 550px;
+		align-items: stretch;
+		margin-left: -56px;
+		justify-content: center;
+		transform: translateY(-8%);
+	}
+
+	.title-label {
+		font-size: 32px;
+		font-weight: 700;
+	}
+
+		.title-label.xs {
+			font-size: 20px;
+		}
+
+	.sub-title-label {
+		font-size: 14px;
+		font-weight: 400;
+		color: @AppColors.GreyColor;
+	}
+
+	.sub-title-label.xs {
+		font-size: 12px;
+		font-weight: 400;
+		color: @AppColors.GreyColor;
+	}
+
+	.filled-button-style {
+		text-transform: none;
+		background-color: @AppColors.SecondaryIntenseGreen;
+		color: @AppColors.White;
+		border-radius: 4px;
+		border-width: 1px;
+		font-size: 16px;
+		font-weight: 700;
+		margin: auto;
+		padding: 12px;
+		--mud-palette-action-default-hover: @AppColors.SecondaryIntenseGreen !important;
+	}
+
+	.outline-green-border-button-style {
+		text-transform: none !important;
+		font-size: 14px !important;
+		font-weight: 700 !important;
+		border-radius: 6px !important;
+		box-shadow: none !important;
+		border-style: solid !important;
+		padding: 12px;
+		background-color: @AppColors.White !important;
+		border-width: 2px !important;
+		border-color: @AppColors.SecondaryIntenseGreen !important;
+		color: @AppColors.SecondaryIntenseGreen !important;
+		opacity: 1;
+		--mud-palette-action-default-hover: @AppColors.White !important;
+	}
+
+	.filled-button-style.xs {
+		font-size: 14px;
+	}
+
+	.back-to-login-style {
+		font-size: 14px;
+		font-weight: 600;
+		color: @AppColors.SecondaryIntenseGreen;
+		text-decoration: underline;
+		cursor: pointer;
+		align-self: end;
+	}
+
+		.back-to-login-style.xs {
+			font-size: 12px;
+		}
+
+	.logging-as-container {
+		padding: 8px;
+		background-color: @AppColors.SecondaryGreen_9;
+		border-color: @AppColors.BorderPrimaryHighlighted;
+		border-width: 1px;
+		border-radius: 4px;
+	}
+
+	.logging-as-title {
+		font-size: 12px;
+		font-weight: 700;
+		color: @AppColors.SecondaryIntenseGreen;
+	}
+
+	.logging-as-value {
+		font-size: 12px;
+		font-weight: 400;
+		color: @AppColors.FeedbackTextPositveIntense;
+	}
+
+	.available-methods-title {
+		font-size: 12px;
+		font-weight: 700;
+		color: @AppColors.TextColor;
+	}
+
+</style>
+
+<!-- Tablet and Desktop View -->
+<MudHidden Breakpoint="Breakpoint.SmAndUp"
+		   Invert="true">
+	<div class="page-container">
+
+		<!-- Header Section -->
+		<MudStack Row="true"
+				  Justify="Justify.SpaceBetween"
+				  AlignItems="AlignItems.Center">
+
+			<MudImage Src="@AppIcons.ImageAssets.StoreWebLogoPath"
+					  Fluid="true"
+					  Width="178"
+					  Height="70"
+					  ObjectFit="@ObjectFit.Cover"
+					  ObjectPosition="ObjectPosition.Center" />
+
+			<MudPaper Outlined="true"
+					  Class="tenant-info-container-style">
+				<MudStack Row="true"
+						  Spacing="3"
+						  AlignItems="AlignItems.Center">
+
+					<!-- Tenant Info -->
+					<MudStack Spacing="1">
+						<MudText Class="tenant-info-title-style">@Strings.TenantName</MudText>
+						<MudText Class="tenant-info-label-style">@TerminalData.LocalTerminalConfig.TenantName</MudText>
+					</MudStack>
+
+					<!-- Terminal Info -->
+					<MudStack Spacing="1">
+						<MudText Class="tenant-info-title-style">@Strings.TerminalName</MudText>
+						<MudText Class="tenant-info-label-style">@TerminalData.LocalTerminalConfig.TerminalName</MudText>
+					</MudStack>
+				</MudStack>
+			</MudPaper>
+		</MudStack>
+
+		<!-- Main Content Section -->
+		<div class="main-content-container">
+
+			<div class="main-content-center-container">
+				<MudStack Row="true"
+						  Spacing="2"
+						  StretchItems="StretchItems.End"
+						  AlignItems="AlignItems.Center">
+
+					<!-- Back Button -->
+					<MudIconButton Icon="@Icons.Material.Rounded.ArrowBack"
+								   Size="Size.Medium"
+								   Color="Color.Secondary"
+								   OnClick="@OnBack" />
+
+					<!-- Title -->
+					<MudText Class="title-label">@((MarkupString)Title)</MudText>
+
+				</MudStack>
+
+				<MudStack Row="false"
+						  AlignItems="AlignItems.Stretch"
+						  Spacing="0"
+						  Style="margin-left: 56px">
+
+					<!-- subtitle -->
+					<MudText Class="sub-title-label">@Strings.ChooseAuthenticationMethodSubTitle</MudText>
+
+					<!-- Logging As -->
+					<MudStack Row="true"
+							  Class="logging-as-container my-6"
+							  Spacing="1"
+							  AlignItems="AlignItems.Center">
+						<MudText Class="logging-as-title">@Strings.LoggingInAs</MudText>
+						<MudText Class="logging-as-value">@LoginUser</MudText>
+					</MudStack>
+
+					<!-- Avaialable Methods -->
+					<MudStack Row="false"
+							  Spacing="4">
+
+						<!-- Title -->
+						<MudText Class="available-methods-title">@Strings.AvailableVerificationMethods</MudText>
+
+						<!-- Methods -->
+						@foreach (var provider in TwoFactorProviders ?? new HashSet<ITwoFactorProvider>())
+						{
+							<TwoFactorMethodCardComponent AuthSource="@(provider.TwoFactorAuthSources)"
+														  Icon="@(provider.Icon)"
+														  Title="@(provider.DisplayName)"
+														  Description="@(provider.Description)"
+														  SubDescription="@(provider.SecondaryDescription)"
+														  EndIcon="@(AppIcons.Outlined.ChevronRight)"
+														  OnClick="@SendVerificationCode" />
+						}
+
+					</MudStack>
+
+
+					<!-- Back to Login -->
+					<MudText Class="back-to-login-style mt-4"
+							 @onclick="OnBack">@Strings.BackToLogin</MudText>
+				</MudStack>
+			</div>
+		</div>
+
+		<LoaderComponent IsLoading="IsLoading" />
+	</div>
+</MudHidden>
+
+<!-- Phone View -->
+<MudHidden Breakpoint="Breakpoint.Xs"
+		   Invert="true">
+
+	<MudStack Class="phone-container"
+			  AlignItems="AlignItems.Stretch"
+			  Spacing="0"
+			  Justify="Justify.FlexStart">
+
+		<MudImage Src="@AppIcons.ImageAssets.StoreWebLogoPath"
+				  Fluid="true"
+				  Width="178"
+				  Height="70"
+				  ObjectFit="@ObjectFit.Cover"
+				  ObjectPosition="ObjectPosition.Center"
+				  Class="mb-7" />
+
+		<!-- Title Section -->
+		<MudStack Class="mb-2"
+				  Row="true"
+				  Spacing="1"
+				  StretchItems="StretchItems.End"
+				  AlignItems="AlignItems.Center">
+
+			<!-- Back Button -->
+			<MudIconButton Icon="@Icons.Material.Rounded.ArrowBack"
+						   Size="Size.Small"
+						   Color="Color.Secondary"
+						   OnClick="@OnBack" />
+
+			<!-- Title -->
+			<MudText Class="title-label xs">@((MarkupString)Title)</MudText>
+
+		</MudStack>
+
+		<!-- subtitle -->
+		<MudText Class="sub-title-label xs">@Strings.ChooseAuthenticationMethodSubTitle</MudText>
+
+		<!-- Logging As -->
+		<MudStack Row="true"
+				  Class="logging-as-container my-6"
+				  Spacing="1"
+				  AlignItems="AlignItems.Center">
+			<MudText Class="logging-as-title">@Strings.LoggingInAs</MudText>
+			<MudText Class="logging-as-value">@LoginUser</MudText>
+		</MudStack>
+
+		<!-- Avaialable Methods -->
+		<MudStack Row="false"
+				  Spacing="4">
+
+			<!-- Title -->
+			<MudText Class="available-methods-title">@Strings.AvailableVerificationMethods</MudText>
+
+			<!-- Methods -->
+			@foreach (var provider in TwoFactorProviders ?? new HashSet<ITwoFactorProvider>())
+			{
+				<TwoFactorMethodCardComponent AuthSource="@(provider.TwoFactorAuthSources)"
+											  Icon="@(provider.Icon)"
+											  Title="@(provider.DisplayName)"
+											  Description="@(provider.Description)"
+											  SubDescription="@(provider.SecondaryDescription)"
+											  EndIcon="@(AppIcons.Outlined.ChevronRight)"
+											  OnClick="@SendVerificationCode" />
+			}
+
+		</MudStack>
+
+		<!-- Back to Login -->
+		<MudText Class="back-to-login-style xs mt-2"
+				 @onclick="OnBack">@Strings.BackToLogin</MudText>
+
+
+		<!-- Tenant Info Section -->
+		<MudPaper Outlined="true"
+				  Class="tenant-info-container-style mt-6">
+			<MudStack Row="true"
+					  Spacing="3"
+					  AlignItems="AlignItems.Center"
+					  Justify="Justify.SpaceEvenly">
+
+				<!-- Tenant Info -->
+				<MudStack Spacing="1">
+					<MudText Class="tenant-info-title-style xs">@Strings.TenantName</MudText>
+					<MudText Class="tenant-info-label-style xs">@TerminalData.LocalTerminalConfig.TenantName</MudText>
+				</MudStack>
+
+				<!-- Terminal Info -->
+				<MudStack Spacing="1">
+					<MudText Class="tenant-info-title-style xs">@Strings.TerminalName</MudText>
+					<MudText Class="tenant-info-label-style xs">@TerminalData.LocalTerminalConfig.TerminalName</MudText>
+				</MudStack>
+			</MudStack>
+		</MudPaper>
+	</MudStack>
+
+	<LoaderComponent IsLoading="IsLoading" />
+</MudHidden>

@@ -1,0 +1,310 @@
+﻿@using MudBlazor;
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+
+<style>
+    .grid_leavespace_from_around {
+        margin: 6px;
+        border-radius: 4px;
+    }
+
+    .logout_button_style {
+        font-weight: 700;
+        box-shadow: none;
+        border-width: 2px;
+        text-align: center;
+        font-style: normal;
+        text-transform: none;
+        color: @AppColors.Red01;
+        border-color: @AppColors.Red;
+        background-color: transparent;
+    }
+
+    .export_button_style {
+        font-weight: 700;
+        box-shadow: none;
+        border-width: 2px;
+        text-align: center;
+        font-style: normal;
+        text-transform: none;
+        color: @AppColors.SecondaryIntenseGreen;
+        border-color: @AppColors.SecondaryIntenseGreen;
+        background-color: transparent;
+    }
+
+    .username_text_style {
+        margin-top: 8px;
+        font-size: 16px;
+        font-weight: 700;
+        font-style: normal;
+        color: @AppColors.TextColor;
+    }
+
+    .username_style {
+        font-size: 16px;
+        font-weight: 700;
+        font-style: normal;
+        color: @AppColors.TextColor;
+    }
+
+    .div_circle_style {
+        width: 30px;
+        height: 30px;
+        margin-top: 5px;
+        border-radius: 360px;
+        background-color: @AppColors.VeryLightGrayishPink;
+    }
+
+    .no-hover:hover {
+        box-shadow: none !important;
+        background-color: @AppColors.RustyRed;
+    }
+
+    .pointer-hover-style {
+        cursor: pointer;
+    }
+
+    .avtar_component_style {
+        background-color: @AppColors.VeryLightGrayishPink;
+    }
+
+    username_textstyle {
+        font-size: 18px;
+        font-weight: 500;
+        font-style: normal;
+    }
+
+    .change-password-menu-item {
+        font-weight: 600;
+        font-size: 16px;
+        color: @AppColors.SecondaryGreen; /* Primary color */
+        border-radius: 8px;
+        padding: 2px 8px;
+        transition: background 0.2s;
+    }
+
+        .change-password-menu-item:hover {
+            background: #f1f8f6;
+            color: #18443b;
+            cursor: pointer;
+        }
+
+    .menu-item-text-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.VeryDarkShade;
+    }
+
+    .menu-item-container {
+        padding: 8px;
+    }
+
+        .menu-item-container:hover {
+            background: #f1f8f6;
+            color: #18443b;
+            cursor: pointer;
+        }
+
+</style>
+
+<MudBreakpointProvider OnBreakpointChanged="OnBreakpointChanged">
+    @*For Mobile*@
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert>
+        <MudPaper Class="pa-3" Style="min-width: 320px; max-width:350px;">
+            <MudStack Row Spacing="3">
+                @* <MudAvatar Class="avtar_component_style d-flex justify-center">
+                    <MudImage Src="@ProfileImage" Width="8" Height="8" Style="padding: 24px;"></MudImage>
+                </MudAvatar> *@
+                <MudIcon Class="d-flex justify-center" Icon="@Icons.Material.Filled.AccountCircle" Size="Size.Small" Color="Color.Primary" />
+
+                <MudStack Justify="Justify.Center" Spacing="0">
+                    <MudText Class="username_style">@TenantName</MudText>
+                    <MudText Class="username_style">@TerminalName</MudText>
+                    @if (IsUserName)
+                    {
+                        <MudText Class="username_textstyle">@UserName</MudText>
+                    }
+                </MudStack>
+
+            </MudStack>
+
+            <MudStack Wrap="Wrap.Wrap" Spacing="1" Row>
+
+
+                @if (UserRoles != null && UserRoles.Count > 0)
+                {
+                    foreach (var role in UserRoles)
+                    {
+                        if (string.IsNullOrWhiteSpace(role) == false)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Default">@role</MudChip>
+                        }
+                    }
+                }
+
+            </MudStack>
+
+
+            <div class="div-divider-style my-2" />
+
+            @* <!-- Change Password option -->
+            <MudStack Row="true" Justify="Justify.FlexStart">
+                <MudMenuItem AutoClose="true"
+                             Class="change-password-menu-item"
+                             @onclick="OpenChangePasswordDialog">
+                    <MudIcon Icon="@Icons.Material.Filled.Lock" Class="mr-2" />
+                    @Strings.ChangePassword
+                </MudMenuItem>
+            </MudStack> *@
+
+            <!-- Option Items -->
+            <MudStack Row="false"
+                      Spacing="1">
+
+                <!-- Change Password -->
+                <MudStack Row
+                          Spacing="2"
+                          Class="menu-item-container"
+                          AlignItems="AlignItems.Center"
+                          @onclick="OpenChangePasswordDialog">
+                    <MudIcon Icon="@AppIcons.Outlined.Lock"
+                             Size="Size.Small" />
+
+                    <MudText Class="menu-item-text-style">@Strings.ChangePassword</MudText>
+                </MudStack>
+
+                <!-- Authenticator App Setup button -->
+                <MudStack Row
+                          Spacing="2"
+                          Class="menu-item-container"
+                          @onclick="OpenAuthenticatorAppSetupDialog">
+                    <MudIcon Icon="@AppIcons.Outlined.Shield"
+                             Size="Size.Small" />
+
+                    <MudStack Spacing="2">
+
+                        <MudText Class="menu-item-text-style">@Strings.SetupAuthenticatorApp</MudText>
+
+                        <!-- Configure Chip -->
+                        <MudChip T="bool"
+                                 Size="Size.Small"
+                                 Variant="Variant.Text"
+                                 Color="@(IsAuthenticatorAppConfigured ? Color.Success : Color.Info)"
+                                 Text="@(IsAuthenticatorAppConfigured ? Labels.Configured : Labels.ConfigureNow)" />
+                    </MudStack>
+                </MudStack>
+            </MudStack>
+
+            <div class="div-divider-style my-2" />
+            <MudStack Row="true"
+                      Justify="Justify.SpaceBetween"
+                      Wrap="Wrap.Wrap">
+
+                @if (!OperatingSystem.IsBrowser())
+                {
+                    <MudButton OnClick="@OnLogShare"
+                               Class="export_button_style"
+                               Variant="Variant.Outlined">
+                        @Strings.ShareLogs
+                    </MudButton>
+                }
+
+                <MudSpacer />
+
+                <MudButton OnClick="OnClickOfLogoutButton"
+                           Class="logout_button_style"
+                           Variant="Variant.Outlined">
+                    @Strings.LogOutText
+                    <MudImage Src="@AppStrings.LogoutPath" Height="20" Width="20" Style="margin-left: 8px;" />
+                </MudButton>
+            </MudStack>
+        </MudPaper>
+
+    </MudHidden>
+    @*For Tablet and Web*@
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert>
+        <MudPaper Class="pa-3" Style="min-width: 320px;max-width:350px;">
+            <MudStack Row Spacing="3">
+                <MudIcon Class="d-flex justify-center" Icon="@Icons.Material.Filled.AccountCircle" Size="Size.Small" Color="Color.Primary" />
+                <MudText Class="username_style mb-1">@UserName</MudText>
+            </MudStack>
+
+            <MudStack Wrap="Wrap.Wrap" Spacing="1" Row>
+                @if (UserRoles != null && UserRoles.Count > 0)
+                {
+                    foreach (var role in UserRoles)
+                    {
+                        if (string.IsNullOrWhiteSpace(role) == false)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Default">@role</MudChip>
+                        }
+                    }
+                }
+
+            </MudStack>
+
+            <div class="div-divider-style my-2" />
+
+            <!-- Option Items -->
+            <MudStack Row="false"
+                      Spacing="1">
+
+                <!-- Change Password -->
+                <MudStack Row
+                          Spacing="2"
+                          Class="menu-item-container"
+                          AlignItems="AlignItems.Center"
+                          @onclick="OpenChangePasswordDialog">
+                    <MudIcon Icon="@AppIcons.Outlined.Lock"
+                             Size="Size.Small" />
+
+                    <MudText Class="menu-item-text-style">@Strings.ChangePassword</MudText>
+                </MudStack>
+
+                <!-- Authenticator App Setup button -->
+                <MudStack Row
+                          Spacing="2"
+                          Class="menu-item-container"
+                          @onclick="OpenAuthenticatorAppSetupDialog">
+                    <MudIcon Icon="@AppIcons.Outlined.Shield" Size="Size.Small" />
+
+                    <Column Spacing="2">
+
+                        <MudText Class="menu-item-text-style">@Strings.SetupAuthenticatorApp</MudText>
+
+                        <!-- Configure Chip -->
+                        <MudChip T="bool"
+                                 Size="Size.Small"
+                                 Variant="Variant.Text"
+                                 Color="@(IsAuthenticatorAppConfigured ? Color.Success : Color.Info)"
+                                 Text="@(IsAuthenticatorAppConfigured ? Labels.Configured : Labels.ConfigureNow)" />
+                    </Column>
+                </MudStack>
+            </MudStack>
+
+            <div class="div-divider-style my-2" />
+            <MudStack Row="true" Justify="Justify.FlexEnd">
+
+                @if (!OperatingSystem.IsBrowser())
+                {
+                    <MudButton OnClick="@OnLogShare"
+                               Class="export_button_style"
+                               Variant="Variant.Outlined">
+                        @Strings.ShareLogs
+                    </MudButton>
+                }
+
+                <MudSpacer />
+
+                <MudButton OnClick="OnClickOfLogoutButton"
+                           Class="logout_button_style"
+                           Variant="Variant.Outlined">
+                    @Strings.LogOutText
+                    <MudImage Src="@AppStrings.LogoutPath" Height="20" Width="20" Style="margin-left: 8px;" />
+                </MudButton>
+
+            </MudStack>
+        </MudPaper>
+    </MudHidden>
+</MudBreakpointProvider>

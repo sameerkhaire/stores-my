@@ -1,0 +1,511 @@
+@using System.ComponentModel.DataAnnotations
+@using System.Globalization
+@using System.Text.RegularExpressions
+@using Common.Utility.Models.SalesTax
+@using Common.Utility.Models.Tenant
+@using EmbeddedApiInterface.Requests
+@using EmbeddedApiInterface.Service
+@using MudBlazor
+@using MudBlazor.Utilities
+@using StoreApi
+@using StoreData.Data.Trans
+@using StoreInterface.Models.Info
+@using StoreInterface.Models.TaxClass
+@using StoreInterface.Models.TaxZone
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+
+<style>
+    .item-container-style {
+        padding: 16px;
+        border-width: 1px;
+        border-radius: 4px;
+        border-color: @AppColors.BorderColor;
+    }
+
+    .title {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .subtitle {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .field-label {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .required:after {
+        content: "*";
+        color: red;
+        margin-left: 4px;
+    }
+
+    .table-head {
+        font-size: 14px;
+        padding: 8px 12px !important;
+        font-weight: bold !important;
+        align-content: start !important;
+        color: @AppColors.TextColor !important;
+        background-color: @AppColors.LighterGray !important;
+    }
+
+    .action-button {
+        font-size: 14px;
+        font-weight: 700;
+        min-width: 0px !important;
+        text-transform: capitalize;
+        padding: 0px 4px !important;
+    }
+
+    .min-width-data {
+        min-width: 200px;
+        width: auto;
+    }
+
+    .merchant-info-text-field {
+        font-size: 14px;
+        font-weight: normal;
+        color: @AppColors.TextColor;
+    }
+
+        .merchant-info-text-field input,
+        .merchant-info-text-field textarea {
+            margin: 0px !important;
+            padding: 8px 12px !important;
+        }
+
+        .merchant-info-text-field.readonly .mud-input-outlined-border {
+            border-color: transparent !important;
+        }
+
+    .next-icon {
+        margin-left: 8px;
+        color: @AppColors.White;
+    }
+
+    .secondary-button {
+        padding: 0px 20px;
+        font-weight: bold;
+        border-style: none;
+        text-transform: capitalize;
+        box-shadow: none !important;
+        color: @AppColors.White !important;
+        background-color: @AppColors.SecondaryGreen !important;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreen !important;
+    }
+
+    .add-button-fix-width {
+        width: 100px;
+    }
+
+    .disabled {
+        opacity: 0.5;
+        cursor: not-allowed !important;
+        pointer-events: auto !important;
+        color: color(from currentColor srgb r g b / 0.5) !important;
+    }
+
+    .add-container {
+        border-width: 1px;
+        border-radius: 4px;
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.HigherGray;
+    }
+
+    .data-cell {
+        /* top, right, bottom, left */
+        padding: 8px 12px 8px 0px !important;
+    }
+</style>
+
+<MudStack Spacing="0">
+    <MudGrid Spacing="0">
+        <MudItem sm="0" xl="1" />
+        <MudItem sm="12" xl="10">
+            <MudStack Spacing="6" Class=" pb-2">
+                <MudPaper Elevation="0"
+                          Outlined="true"
+                          Class="item-container-style">
+
+                    <MudStack Spacing="4">
+
+                        @if (EffectiveRates.Any())
+                        {
+                            <!-- Rates Summary -->
+                            <!-- Rates Summary -->
+                            <MudStack Row="true" AlignItems="AlignItems.Center">
+                                <MudText Class="subtitle">@Strings.TaxRatesHeader</MudText>
+
+                                <MudSpacer />
+
+                                <StoreSwitch T="bool"
+                                             Value="@IncludeInactiveTaxClass"
+                                             Label="@Strings.IncludeInactive"
+                                             ValueChanged="OnIncludeInactiveChanged"
+                                             ThumbIcon="@(IncludeInactiveTaxClass ? AppIcons.Outlined.Check : null)" />
+                            </MudStack>
+
+                            <!-- Rates Listing Table -->
+                            <MudTable Items="@EffectiveRates">
+                                <HeaderContent>
+                                    <MudTh Class="table-head min-width-data">@Strings.TaxClass</MudTh>
+                                    <MudTh Class="table-head min-width-data">@Strings.TaxRatePercent</MudTh>
+                                    <MudTh Class="table-head min-width-data">@Strings.Actions</MudTh>
+                                </HeaderContent>
+                                <RowTemplate>
+                                    @* Tax Class *@
+                                    <MudTd Style="width: 45%; vertical-align: middle;" Class="min-width-data data-cell" DataLabel="@Strings.TaxClass">
+
+                                        <MudTextField T="string"
+                                                      ReadOnly="true"
+                                                      Variant="Variant.Outlined"
+                                                      Margin="Margin.None"
+                                                      Value="@context.SelectedTaxClassName"
+                                                      Class="@GetTextFieldStyle(false)" />
+
+                                    </MudTd>
+
+                                    @* Tax Rate % *@
+                                    <MudTd Style="width: 45%; vertical-align: middle;" Class="min-width-data data-cell" DataLabel="@Strings.TaxRatePercent">
+
+                                        @if (!context.IsInEditMode)
+                                        {
+                                            <MudTextField T="string"
+                                                          ReadOnly="true"
+                                                          Variant="Variant.Outlined"
+                                                          Margin="Margin.None"
+                                                          Value="@GetRateDisplayText(context)"
+                                                          Class="@GetTextFieldStyle(false)" />
+                                        }
+                                        else
+                                        {
+                                            <MudTextField T="string"
+                                                          Value="@context.RatePercentInput"
+                                                          ValueChanged="@(value => OnRatePercentChanged(context, value))"
+                                                          InputType="InputType.Number"
+                                                          Lines="1"
+                                                          Placeholder="@Strings.EnterRate"
+                                                          MaxLines="1"
+                                                          Margin="Margin.Dense"
+                                                          Variant="Variant.Outlined"
+                                                          Class="merchant-info-text-field" />
+                                            @if (!string.IsNullOrEmpty(context.RatePercentErrorText))
+                                            {
+                                                <MudText Color="Color.Error" Style="font-size: 12px;">@context.RatePercentErrorText</MudText>
+                                            }
+                                        }
+                                    </MudTd>
+
+                                    @* Actions *@
+                                    <MudTd Style="width: 10%; vertical-align: middle;" Class="min-width-data data-cell" DataLabel="@Strings.Actions">
+                                        <MudStack Row Spacing="4">
+                                            @* Edit / Save icon – always allowed, even for Default zone (but class remains readonly there) *@
+                                            @if (context.IsInEditMode)
+                                            {
+                                                <StoreIconButton AriaLabel="@Strings.Save"
+                                                                 Color="Color.Primary"
+                                                               Icon="@AppIcons.Outlined.Check"
+                                                               OnClick="@(() => OnSaveClick(context))" />
+                                            }
+                                            else
+                                            {
+                                                <StoreIconButton AriaLabel="@Strings.Edit" 
+                                                               Color="Color.Primary"
+                                                               Icon="@AppIcons.Outlined.Edit"
+                                                               OnClick="@(() => OnEditClick(context))" />
+                                            }
+
+                                        </MudStack>
+                                    </MudTd>
+                                </RowTemplate>
+                            </MudTable>
+                        }
+
+                    </MudStack>
+                </MudPaper>
+
+                @if (ActionBar != null)
+                {
+                    @ActionBar
+                }
+            </MudStack>
+        </MudItem>
+        <MudItem sm="0" xl="1" />
+    </MudGrid>
+</MudStack>
+
+@code {
+    /// <summary>
+    /// List of tax zone rates to display and manage.
+    /// </summary>
+    [Parameter, Required]
+    public List<EditableTaxRateModel> TaxZoneRates { get; set; } = new();
+
+    /// <summary>
+    /// Indicates if the current Tax Zone is the default zone.
+    /// When true, Add/Delete/Toggle/Change-TaxClass are disabled.
+    /// Only editing RatePercent is allowed.
+    /// </summary>
+    [Parameter]
+    public bool IsDefaultZone { get; set; }
+
+    /// <summary>
+    /// Optional action bar fragment to render below the table (Next/Previous buttons).
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ActionBar { get; set; }
+
+    /// <summary>
+    /// New rate being added via the Add panel.
+    /// </summary>
+    private EditableTaxRateModel NewRate { get; set; } = new();
+
+
+    /// <summary>
+    /// Whether to include inactive tax classes in the display list.
+    /// </summary>
+    [Parameter] public bool IncludeInactiveTaxClass { get; set; }
+
+
+    /// <summary>
+    /// Event callback when IncludeInactiveTaxClass changes.
+    /// </summary>
+    [Parameter] public EventCallback<bool> IncludeInactiveTaxClassChanged { get; set; }
+
+    /// <summary>
+    /// Effective rates (non-deleted) used for table display & duplicate checks.
+    /// </summary>
+    private IEnumerable<EditableTaxRateModel> EffectiveRates =>
+    TaxZoneRates.Where(r =>
+        !r.IsDeleted &&
+        (IncludeInactiveTaxClass || (r.TaxRateModel?.TaxClassActive ?? false)));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        HydrateExistingRates();
+    }
+
+    #region CSS helpers
+
+    private string SecondaryButtonClass =>
+        new CssBuilder()
+            .AddClass("secondary-button")
+            .AddClass("add-button-fix-width")
+            .AddClass("disabled", IsDefaultZone)
+            .ToString();
+
+    private string GetTextFieldStyle(bool editable) =>
+        new CssBuilder("merchant-info-text-field")
+            .AddClass("no-margin")
+            .AddClass("readonly", !editable)
+            .ToString();
+
+    #endregion
+
+    #region Data loading
+
+    /// <summary>
+    /// Hydrates display fields (SelectedTaxClassName, RatePercentInput) for existing rates.
+    /// </summary>
+    private void HydrateExistingRates()
+    {
+        foreach (var rate in TaxZoneRates)
+        {
+            rate.SelectedTaxClassName = rate.TaxRateModel.TaxClassName ?? string.Empty;
+
+            rate.RatePercentInput = rate.TaxRateModel.RatePercent
+                .ToString("0.##", CultureInfo.InvariantCulture);
+        }
+    }
+
+    #endregion
+
+
+    #region Event handlers - Add panel
+
+    private void OnRatePercentChanged(EditableTaxRateModel rate, string value)
+    {
+        rate.RatePercentInput = value ?? string.Empty;
+        rate.RatePercentErrorText = string.Empty;
+    }
+
+
+    /// <summary>
+    /// When turning OFF, hide inactive rows.
+    // If user was editing an inactive row, exit edit mode and revert input back to last saved value.
+    /// </summary>
+    private async Task OnIncludeInactiveChanged(bool value)
+    {
+        IncludeInactiveTaxClass = value;
+        await IncludeInactiveTaxClassChanged.InvokeAsync(value);
+        if (!IncludeInactiveTaxClass)
+        {
+            foreach (var r in TaxZoneRates.Where(r =>
+                         !r.IsDeleted &&
+                         r.TaxRateModel != null &&
+                         r.TaxRateModel.TaxClassActive == false))
+            {
+                if (r.IsInEditMode)
+                {
+                    r.IsInEditMode = false;
+
+                    // revert unsaved/invalid typed value back to model value
+                    r.RatePercentInput = r.TaxRateModel.RatePercent
+                        .ToString("0.##", CultureInfo.InvariantCulture);
+
+                    r.ClearErrors();
+                }
+            }
+        }
+        StateHasChanged();
+    }
+
+    #endregion
+
+    #region Event handlers - Table rows
+
+    private void OnEditClick(EditableTaxRateModel rate)
+    {
+        rate.ClearErrors();
+        rate.IsInEditMode = true;
+
+        if (string.IsNullOrEmpty(rate.RatePercentInput))
+        {
+            rate.RatePercentInput = rate.TaxRateModel.RatePercent
+                .ToString("0.##", CultureInfo.InvariantCulture);
+        }
+    }
+
+    private void OnSaveClick(EditableTaxRateModel rate)
+    {
+        rate.ClearErrors();
+
+        if (!TryValidateAndPopulateRateModel(rate, isNewRate: false))
+        {
+            StateHasChanged();
+            return;
+        }
+
+        rate.IsInEditMode = false;
+        StateHasChanged();
+    }
+
+    #endregion
+
+    #region Validation and duplicate detection
+
+    private bool TryValidateAndPopulateRateModel(EditableTaxRateModel rate, bool isNewRate)
+    {
+        rate.TaxClassErrorText = string.Empty;
+        rate.RatePercentErrorText = string.Empty;
+        TaxClassModel? taxClass = null;
+
+
+        if (isNewRate)
+        {
+            // For new rows we must resolve to a valid tax class.
+            if (taxClass == null)
+            {
+                rate.TaxClassErrorText = Strings.TaxClassRequired;
+                return false;
+            }
+
+            rate.TaxRateModel.TaxClassId = taxClass.TaxClassId;
+            rate.TaxRateModel.TaxClassName = taxClass.Name;
+            // IMPORTANT: do NOT overwrite TaxClassActive here.
+            // It is controlled only by the MudSwitch (zone-level enable/disable).
+        }
+        else
+        {
+            // Existing row: if user selected a different class and we found it, update Id & Name.
+            if (taxClass != null)
+            {
+                rate.TaxRateModel.TaxClassId = taxClass.TaxClassId;
+                rate.TaxRateModel.TaxClassName = taxClass.Name;
+                // Again, do NOT touch TaxClassActive.
+            }
+            else if (string.IsNullOrEmpty(rate.TaxRateModel.TaxClassId))
+            {
+                // No existing id and no resolved tax class -> invalid.
+                rate.TaxClassErrorText = Strings.TaxClassRequired;
+                return false;
+            }
+        }
+
+        // 2. Rate percent validation & parsing
+        var input = (rate.RatePercentInput ?? string.Empty).Trim();
+
+        if (string.IsNullOrEmpty(input))
+        {
+            rate.RatePercentErrorText = Strings.TaxRateRequired;
+            return false;
+        }
+
+        if (!decimal.TryParse(input, NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed))
+        {
+            rate.RatePercentErrorText = Strings.TaxRateInvalid;
+            return false;
+        }
+
+        if (parsed < 0m || parsed > 100m)
+        {
+            rate.RatePercentErrorText = Strings.TaxRateOutOfRange; // "Rate must be between 0 and 100"
+            return false;
+        }
+
+        // Max 2 decimal places – validate on the string representation.
+        var dotIndex = input.IndexOf('.');
+        if (dotIndex >= 0 && input.Length - dotIndex - 1 > 2)
+        {
+            rate.RatePercentErrorText = Strings.TaxRateTooManyDecimals; // "Maximum 2 decimal places allowed"
+            return false;
+        }
+
+        rate.TaxRateModel.RatePercent = parsed;
+
+        return true;
+    }
+
+    /// <summary>
+    /// Returns a display string for rate percent (e.g. "10%", "7.25%").
+    /// </summary>
+    private static string GetRateDisplayText(EditableTaxRateModel rate)
+    {
+        var value = rate.TaxRateModel.RatePercent
+            .ToString("0.##", CultureInfo.InvariantCulture);
+
+        return $"{value}%";
+    }
+
+    /// <summary>
+    /// Validates all non-deleted rates. Used by parent on Save.
+    /// </summary>
+    public bool Validate()
+    {
+        var allValid = true;
+
+        foreach (var rate in EffectiveRates)
+        {
+            rate.ClearErrors();
+
+            if (!TryValidateAndPopulateRateModel(rate, isNewRate: false))
+            {
+                allValid = false;
+                continue;
+            }
+        }
+
+        StateHasChanged();
+        return allValid;
+    }
+
+    #endregion
+}

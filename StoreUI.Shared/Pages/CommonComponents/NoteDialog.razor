@@ -1,0 +1,89 @@
+﻿<style>
+    .text-label-style {
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .input-text-style {
+        font-size: 16px;
+        color: #000000A3;
+    }
+
+    .required:after {
+        content: "*";
+        color: red; /* Change color as needed */
+        margin-left: 4px; /* Space between text and asterisk */
+    }
+
+    .mud-dialog-title {
+        padding: 16px 16px 8px 16px !important;
+    }
+
+    .mud-dialog-content {
+        padding: 0px !important;
+        margin: 0px 16px 16px 16px !important;
+    }
+
+    .nutral-button {
+        height: 36px;
+        width: 100px;
+        box-shadow: none;
+        font-weight: bold;
+        border-radius: 4px;
+        border-style: solid;
+        text-transform: capitalize;
+        color: @AppColors.PrimaryGray;
+        border-color: @AppColors.NegativeButtonBackGray;
+        background-color: @AppColors.NegativeButtonBackGray;
+        --mud-palette-action-default-hover: @AppColors.NegativeButtonBackGray;
+    }
+
+    .secondary-button {
+        height: 36px;
+        width:100px;
+        box-shadow: none;
+        font-weight: bold;
+        border-radius: 4px;
+        border-style: solid;
+        color: @AppColors.White;
+        text-transform: capitalize;
+        border-color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreen;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreen;
+    }
+
+    .horizontal-divider {
+        height: 2px !important;
+        background-color: @AppColors.BorderColor;
+    }
+</style>
+<MudDialog Style="width: 500px">
+
+    <DialogContent>
+        <MudDivider Class="horizontal-divider" />
+
+        <MudText Class="text-label-style mt-4">Note<span style="font-style:italic;font-weight:normal;"> (optional)</span></MudText>
+        <MudTextField Lines="6"
+                      MaxLines="6"
+                      MaxLength="128"
+                      Margin="Margin.Dense"
+                      @bind-Value="Note"
+                      Class="input-text-style"
+                      Variant="Variant.Outlined"
+                      Placeholder="@NotePlaceolder" />
+        <MudItem Class="mt-2" Style="display:flex;justify-content:flex-end;gap:15px;">
+                <MudButton FullWidth="true"
+                           Class="secondary-button"
+                           OnClick="@OnSaveClicked">
+                    @Strings.Save
+                </MudButton>
+                <MudButton FullWidth="true"
+                           Class="nutral-button"
+                           OnClick="@OnCancelClicked">
+                    @Strings.Cancel
+                </MudButton>
+        </MudItem>
+
+    </DialogContent>
+
+</MudDialog>

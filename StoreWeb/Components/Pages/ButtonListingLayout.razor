@@ -1,0 +1,291 @@
+﻿@page "/buttonlistinglayout"
+
+@rendermode InteractiveServer
+@attribute [StreamRendering]
+@using Common.Models
+@using MudBlazor
+@using StoreWeb.Components.Models
+@using StoreWeb.Components.UiFragments
+@using Common.models;
+@using Common.resources
+
+<MudDialogProvider />
+
+<PageTitle>Button Listing Layout</PageTitle>
+
+<link rel="stylesheet" href="css/store-button-styles.css" />
+<style>
+    .background-blur-class {
+        backdrop-filter: blur(5px);
+    }
+
+
+    .screen-title-style {
+        font-weight: 500;
+        font-size: 20px;
+        color: @AppColors.TextColor;
+    }
+
+    #green-colored-button-style {
+        text-transform: none;
+        font-weight: 500;
+        border-radius: 4px;
+        box-shadow: none;
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        border-style: solid;
+        background-color: #3CBEAE;
+        border-color: #3CBEAE;
+        color: @AppColors.White;
+        font-size: 12px;
+    }
+
+    .gray-border-block-style {
+        border-color: #929292;
+        border-width: 1px;
+        padding-left: 10px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        padding-right: 8px;
+        margin-top: 8px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+    }
+
+    .value-heading-style {
+        color: @AppColors.HintGray;
+        font-size: 12px;
+    }
+
+    .value-style {
+        color: @AppColors.TextColor;
+        font-size: 16px;
+    }
+
+    .dialog-blur-back {
+        backdrop-filter: blur(5px);
+    }
+
+    .background-blur-class {
+        backdrop-filter: blur(5px);
+    }
+
+    .colored-border-white-back-button {
+        text-transform: none;
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        font-size: 12px;
+        border-radius: 4px;
+        box-shadow: none;
+        border-style: solid;
+        background-color: @AppColors.White;
+        border-width: 1px;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.SecondaryGreen;
+    }
+
+    #colored-green-button-style {
+        text-transform: none;
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        font-weight: 400;
+        font-size: 16px;
+        border-radius: 4px;
+        box-shadow: none;
+        border-style: solid;
+        background-color: @AppColors.SecondaryGreen;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.White;
+    }
+
+    .gray-colored-back-button {
+        text-transform: none;
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        font-size: 12px;
+        border-radius: 4px;
+        box-shadow: none;
+        border-style: solid;
+        background-color: @AppColors.NegativeButtonBackGray;
+        border-width: 1px;
+        border-color: @AppColors.NegativeButtonBackGray;
+        color: @AppColors.PrimaryGray;
+    }
+
+</style>
+
+<MudBreakpointProvider>
+
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+        <MudLayout Style="background-color: #F9F9F9">
+            <AppBarComponent IsShowMenu="false" AppBarTitle="Settings" />
+            <div style="background-color: #FFFFFF; padding: 16px; border-radius: 4px; margin: 16px">
+                <MudStack Row="true" Justify="Justify.SpaceBetween" Style="align-items: center; margin-bottom: 16px" Spacing="2">
+                    <MudText Color="Color.Primary" Typo="Typo.h5" Style="font-weight: bold">Button Layouts</MudText>
+                    <MudSpacer />
+                    @if (IsListingVisible)
+                    {
+                        <MudIconButton Icon="@Icons.Material.Outlined.GridView" Color="Color.Primary" Size="Size.Large" OnClick="@OnClickOfViewCategoryChange" />
+                    }
+                    else
+                    {
+                        <MudIconButton Icon="@Icons.Material.Outlined.FormatListBulleted" Color="Color.Primary" Size="Size.Large" OnClick="@OnClickOfViewCategoryChange" />
+                    }
+                    <MudButton OnClick="@OpenAddButtonLayoutPage" Id="colored-green-button-style">+ Add Button Layout</MudButton>
+                </MudStack>
+                <div style="background-color: #5E77912E; height: 2px; margin-bottom: 50px;" />
+                @if (IsListingVisible)
+                {
+                    <div style="background-color: #FFFFFF; padding-left: 24px; margin-top: 20px">
+                        <MudGrid>
+                            <MudItem xs="12">
+                                <MudGrid Justify="Justify.SpaceBetween" Style="background-color: #CFCFCF; padding-bottom: 20px">
+                                    <MudItem xs="5">
+                                        <MudText Style="font-weight: bold">Button Layout Name</MudText>
+                                    </MudItem>
+                                    <MudItem xs="5" class="d-flex justify-content-start align-items-center">
+                                        <MudText Style="font-weight: bold">Description</MudText>
+                                    </MudItem>
+                                    <MudItem xs="2" class="d-flex justify-content-center align-items-start">
+                                        <MudText Style="font-weight: bold">Actions</MudText>
+                                    </MudItem>
+                                </MudGrid>
+                            </MudItem>
+                        </MudGrid>
+                    </div>
+                    <MudDivider Style="margin-bottom:20px;" />
+                    <MudGrid>
+                        @foreach (var item in buttonConfigurationListing.ButtonLayoutListing)
+                        {
+                            <MudItem xs="12">
+                                <MudGrid Justify="Justify.SpaceBetween" Style="padding-bottom: 16px">
+                                    <MudItem xs="5">
+                                        <MudText Style="padding-left: 24px">@item.ButtonLayoutName</MudText>
+                                    </MudItem>
+                                    <MudItem xs="5" class="d-flex align-items-start">
+                                        <MudText Style="padding-left: 16px">@item.Description</MudText>
+                                    </MudItem>
+                                    <MudItem xs="2" class="d-flex justify-content-center align-items-lg-stretch">
+                                        @if (item.Actions.Contains(0))
+                                        {
+                                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Secondary" Style="height: 32px; width: 32px; padding: 8px" OnClick="@(()=>EditAddButtonLayoutPage(item))" />
+                                        }
+                                        @if (item.Actions.Contains(1))
+                                        {
+                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Style="height: 32px; width: 32px; padding: 8px" OnClick="@(()=>OnDeleteOfButtonLayoutItem(item))" />
+                                        }
+                                    </MudItem>
+                                </MudGrid>
+                                <MudDivider />
+                            </MudItem>
+                        }
+                    </MudGrid>
+                }
+                else
+                {
+                    <MudGrid Spacing="2">
+                        @foreach (var item in buttonConfigurationListing.ButtonLayoutListing)
+                        {
+                            <MudItem xs="12" sm="12" md="6" lg="6" xl="6">
+                                <div style="border-color: #5E77912E; border-radius: 4px; border-width: 2px; height: 500px; overflow:hidden; padding: 8px;">
+
+                                    <MudGrid>
+                                        <MudItem xs="4" class="d-flex justify-content-start align-items-center">
+                                            <MudStack Row="false" Spacing="0" Style="padding-left:12px;">
+                                                <MudText Style="font-size: 16px; font-weight:500; color: #313d38">@item.ButtonLayoutName</MudText>
+                                                <MudText Style="font-size: 12px; font-weight:400; color: #4E6379">@AppStrings.ButtonLayoutNameHint</MudText>
+                                            </MudStack>
+                                        </MudItem>
+                                        <MudItem xs="4" class="d-flex justify-content-center align-items-center">
+                                            <MudStack Row="false" Spacing="0">
+                                                <MudText Style="font-size: 16px; font-weight:500; color: #313d38">@item.Description</MudText>
+                                                <MudText Style="font-size: 12px; font-weight:400; color: #4E6379">@AppStrings.Description</MudText>
+                                            </MudStack>
+                                        </MudItem>
+                                        <MudItem xs="4" class="d-flex justify-content-end align-items-center">
+                                            <MudStack Row="true" Spacing="0">
+                                                @if (item.Actions.Contains(0))
+                                                {
+                                                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Large" Color="Color.Secondary" OnClick="@(()=>EditAddButtonLayoutPage(item))" />
+                                                }
+                                                @if (item.Actions.Contains(1))
+                                                {
+                                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Large" Color="Color.Error" OnClick="@(()=>OnDeleteOfButtonLayoutItem(item))" />
+                                                }
+                                            </MudStack>
+                                        </MudItem>
+                                    </MudGrid>
+                                    <div style="background-color: #5E77912E; height: 2px; margin-bottom: 32px;" />
+                                    <div style="overflow:auto;">
+                                        @for(int i = 1; i <= item.ButtonLayoutScreenOverview.Rows; i++)
+                                        {
+                                            <MudStack Row="true" Spacing="0" >
+                                                @for (int j = 1; j <= item.ButtonLayoutScreenOverview.Columns; j++)
+                                                {
+                                                    <div style="width: 100px; height: 75px; background-color: #5E77912E; margin: 4px;" />
+                                                }
+                                            </MudStack>
+                                            <MudFlexBreak />
+                                        }
+                                    </div>
+                                </div>
+                            </MudItem>
+                        }
+                    </MudGrid>
+                }
+            </div>
+        </MudLayout>
+    </MudHidden>
+
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+        <MudLayout Style="background-color: #F9F9F9">
+            <AppBarComponent IsShowMenu="false" AppBarTitle="Settings" />
+            <div style="background-color: #FFFFFF; padding: 16px; border-radius: 4px;">
+                <MudStack Row="true" Justify="Justify.SpaceBetween" Style="align-items: center; margin-bottom: 6px" Spacing="2">
+                    <MudText Class="screen-title-style">Button Layouts</MudText>
+                    <MudSpacer />
+                    <MudButton OnClick="@OpenAddButtonLayoutPage" Id="green-colored-button-style">+ Add Button Layout</MudButton>
+                </MudStack>
+                <MudDivider Style="margin-bottom: 16px; height: 2px" />
+
+                <div style="overflow-y: auto;">
+
+                    @foreach (var layoutItem in buttonConfigurationListing.ButtonLayoutListing)
+                    {
+                        <div class="gray-border-block-style">
+
+                            <MudText Class="value-heading-style">@AppStrings.ButtonLayoutNameHint</MudText>
+                            <MudText Class="value-style">@layoutItem.ButtonLayoutName</MudText>
+                            <div style="height: 16px" />
+                            <MudText Class="value-heading-style">@AppStrings.Description</MudText>
+                            <MudText Class="value-style">@layoutItem.Description</MudText>
+                            <MudDivider Style="margin-top: 8px; margin-bottom: 10px; height: 2px" />
+                            <MudStack Row="true" Spacing="2">
+                                @if (layoutItem.Actions.Contains(0))
+                                {
+                                    <MudButton FullWidth="true" Class="colored-border-white-back-button" StartIcon="@Icons.Material.Outlined.Edit" IconColor="Color.Secondary">@AppStrings.Edit</MudButton>
+                                }
+                                @if (layoutItem.Actions.Contains(1))
+                                {
+                                    <MudButton FullWidth="true" Class="gray-colored-back-button" StartIcon="@Icons.Material.Outlined.Delete" IconColor="Color.Primary" OnClick="@(()=>OnDeleteOfButtonLayoutItem(layoutItem))">@AppStrings.Delete</MudButton>
+                                }
+                            </MudStack>
+                        </div>
+                    }
+                </div>
+            </div>
+        </MudLayout>
+    </MudHidden>
+
+</MudBreakpointProvider>
+
+
+

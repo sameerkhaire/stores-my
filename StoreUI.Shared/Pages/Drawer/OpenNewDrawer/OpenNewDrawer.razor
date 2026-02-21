@@ -1,0 +1,282 @@
+@attribute [Route(Routes.Drawers.OpenNewDrawer)]
+
+@using StoreUI.Pages.Components.Common
+@using StoreUI.Pages.Pages.HeaderManagement
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using Strings = StoresUI.Shared.Resources.Strings
+@using StoreUI.Pages.Pages.Drawer.Denomination
+@using StoreUI.Pages.Pages.CommonComponents
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+
+    .calculator-tabs-style {
+        border-color: @AppColors.LighterGray;
+        border-radius: 2px;
+        border-width: 1px;
+        padding: 3px;
+        margin-left: auto;
+        align-items: stretch;
+        width: 150px;
+    }
+
+        .calculator-tabs-style.xs {
+            width: 108px;
+        }
+
+    .calculator-button-style {
+        border-radius: 2px;
+        color: @AppColors.HintGray;
+        padding: 10px 24px;
+    }
+
+        .calculator-button-style.active {
+            background-color: @AppColors.SecondaryGreenHighTranparent;
+            color: @AppColors.SecondaryGreen;
+        }
+
+        .calculator-button-style.xs {
+            padding: 6px 14px;
+        }
+
+            .calculator-button-style.xs.active {
+                background-color: @AppColors.SecondaryGreenHighTranparent;
+                color: @AppColors.SecondaryGreen;
+            }
+
+
+    .center-vertical {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        align-self: center;
+        padding: 24px 0;
+    }
+
+    .title-style {
+        font-size: 20px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+        .title-style.xs {
+            font-size: 16px;
+        }
+
+    .mud-input.mud-disabled {
+        color: @AppColors.TextColor;
+        background-color: @AppColors.BackgroundGrey;
+        border-color: @AppColors.BorderColor;
+    }
+
+    .drawer-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+        margin: 8px 0;
+    }
+
+    .positive-green-enabled-button.xs {
+        padding: 8px;
+    }
+
+    .negative-gray-enabled-button.xs {
+        padding: 8px;
+    }
+
+    .drawer-date-chip-style {
+        background-color: @AppColors.BackgroundGrey;
+        font-weight: 600;
+        font-size: 12px;
+        color: @AppColors.TextColor;
+    }
+
+    ::-webkit-scrollbar {
+        width: 3px !important;
+        scroll-behavior: smooth !important;
+    }
+
+    .screen-background {
+        padding: 0;
+        background-color: @AppColors.ScreenBackgroundGray;
+    }
+
+    .open-new-drawer-white-background-bordered-card {
+        background-color: @AppColors.White;
+        border-width: 1px;
+        border-color: @AppColors.LighterGray;
+        border-radius: 4px;
+        padding: 12px;
+    }
+
+    .open-new-drawer-container {
+        padding: 24px;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding: 0;
+        margin: 0;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
+    }
+</style>
+
+<MudBreakpointProvider OnBreakpointChanged="OnBreakPointChanged">
+    <MudStack Spacing="0"
+              Row="false"
+              Class="screen-background"
+              StretchItems="StretchItems.End">
+
+        <div class="open-new-drawer-container">
+            <MudGrid Spacing="0" Style="overflow-y:auto; scroll-behavior: smooth; scroll-margin: 16px;">
+
+                <!-- Left Side Spacer -->
+                <MudItem xs="0"
+                         sm="@GetSmSizeForSides()"
+                         md="@GetMdSizeForSides()"
+                         lg="GetLgSizeForSides()" />
+
+                <MudItem xs="12"
+                         sm="@GetSmSizeForContent()"
+                         md="@GetMdSizeForContent()"
+                         lg="GetLgSizeForContent()">
+
+                    <div class="open-new-drawer-white-background-bordered-card">
+                        <MudGrid Spacing="1">
+
+                            <!-- Title -->
+                            <MudItem xs="7" sm="7">
+                                <MudStack Justify="Justify.Center"
+                                          Spacing="0"
+                                          AlignItems="AlignItems.Start">
+                                    <MudText Class="@TitleLabelClass">
+                                        <StoreIconButton Icon="@Icons.Material.Rounded.ArrowBack"
+                                                         Size="Size.Small"
+                                                         AriaLabel="@Strings.GoBack"
+                                                         Color="Color.Secondary"
+                                                         OnClick="@Cancel" /> @Title
+                                    </MudText>
+                                    @if (ShowDrawerDate)
+                                    {
+                                        <MudChip T="string"
+                                                 Class="drawer-date-chip-style"
+                                                 Text="@DrawerDate.ToString("MM/dd/yyyy")" />
+                                    }
+                                </MudStack>
+                            </MudItem>
+
+                            <!-- Calculator Tabs -->
+                            <MudItem xs="5" sm="5">
+                                <MudPaper Class="@CalculatorTabClass"
+                                          Outlined="true">
+                                    <MudStack Row="true"
+                                              Spacing="1"
+                                              Justify="Justify.Center"
+                                              StretchItems="StretchItems.All"
+                                              AlignItems="AlignItems.Stretch">
+
+                                        <!-- Simple Calculator button -->
+                                        <MudTooltip Text="@Strings.SimpleCalculator"
+                                                    ShowOnFocus="false"
+                                                    ShowOnHover="@(CurrentBreakpoint > Breakpoint.Xs)">
+                                            <StoreIconButton Icon="@AppIcons.Outlined.Calculator"
+                                                             Size="Size.Small"
+                                                             AriaLabel="@Strings.SimpleCalculator"
+                                                             Class="@SimpleCalculatorTabButtonClass"
+                                                             OnClick="@(() => ToggleCalculatorView(CalculatorViewMode.Simple))" />
+                                        </MudTooltip>
+
+                                        <MudTooltip Text="@Strings.DetailedCalculator"
+                                                    ShowOnFocus="false"
+                                                    ShowOnHover="@(CurrentBreakpoint > Breakpoint.Xs)">
+                                            <StoreIconButton Icon="@AppIcons.Outlined.Table"
+                                                             Size="Size.Small"
+                                                             AriaLabel="@Strings.DetailedCalculator"
+                                                             Class="@DetailCalculatorTabButtonClass"
+                                                             OnClick="@(() => ToggleCalculatorView(CalculatorViewMode.Detailed))" />
+                                        </MudTooltip>
+
+                                    </MudStack>
+                                </MudPaper>
+                            </MudItem>
+
+                            <!-- Divider -->
+                            <MudItem xs="12">
+                                <div class="drawer-divider-style"></div>
+                            </MudItem>
+
+                            <!-- Denomination Calculator -->
+                            <MudItem xs="12"
+                                     Class="mb-2">
+                                @if (ViewMode == CalculatorViewMode.Simple)
+                                {
+                                    <SimpleCalculator OnAmountChanged="@OnSimpleAmountChanged"
+                                                      Locations="@AvailableLocations"
+                                                      @bind-SelectedLocation="@SelectedLocation"
+                                                      Events="@AvailableEvents"
+                                                      @bind-SelectedEvent="@SelectedEvent"
+                                                      HasLocationError="@HasLocationError" />
+                                }
+                                else
+                                {
+                                    <DetailedCalculator OnAmountChanged="@OnDenominationAmountChanged"
+                                                        Locations="@AvailableLocations"
+                                                        @bind-SelectedLocation="@SelectedLocation"
+                                                        Events="@AvailableEvents"
+                                                        @bind-SelectedEvent="@SelectedEvent"
+                                                        HasLocationError="@HasLocationError" />
+                                }
+                            </MudItem>
+
+                            <!-- Blank view-->
+                            @if (ViewMode == CalculatorViewMode.Detailed)
+                            {
+                                <MudHidden Breakpoint="Breakpoint.Xs">
+                                    <MudItem sm="6" />
+                                </MudHidden>
+                            }
+
+                            <!-- Cancel Button -->
+                            <MudItem xs="6"
+                                     sm="@DrawerActionButtonSmBreakPoint">
+                                <StoreButton DropShadow="false"
+                                             FullWidth="true"
+                                             AriaLabel="@Strings.Cancel"
+                                             Color="Color.Tertiary"
+                                             OnClick="@Cancel">
+                                    @Strings.Cancel
+                                </StoreButton>
+                            </MudItem>
+
+                            <!-- Open Drawer Button -->
+                            <MudItem xs="6"
+                                     sm="@DrawerActionButtonSmBreakPoint">
+                                <StoreButton DropShadow="false"
+                                             FullWidth="true"
+                                             AriaLabel="@Strings.Cancel"
+                                             Color="Color.Primary"
+                                             OnClick="@OpenDrawer">
+                                    @Strings.OpenDrawer
+                                </StoreButton>
+                            </MudItem>
+                        </MudGrid>
+                    </div>
+                </MudItem>
+
+                <!-- Right Side Spacer -->
+                <MudItem xs="0"
+                         sm="@GetSmSizeForSides()"
+                         md="@GetMdSizeForSides()"
+                         lg="GetLgSizeForSides()" />
+            </MudGrid>
+        </div>
+    </MudStack>
+    <LoaderComponent IsFullPageLoader="true"
+                     IsLoading="@IsLoading" />
+</MudBreakpointProvider>

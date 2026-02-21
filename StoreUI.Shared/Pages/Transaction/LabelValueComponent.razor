@@ -1,0 +1,66 @@
+@* 
+    LabelValueComponent.razor
+
+    This Blazor component displays a label and a value in a stacked layout using MudBlazor's MudStack.
+    - The label and value can be provided as plain text or via custom templates.
+    - Styling is applied for label and value using CSS classes.
+    - The component supports vertical or horizontal stacking via the Row parameter.
+    - ContainerClass allows custom CSS classes for the stack container.
+
+    Parameters (to be defined in code-behind or @code block):
+    - string Label: The label text to display.
+    - string Value: The value text to display.
+    - RenderFragment? LabelTemplate: Optional custom template for the label.
+    - RenderFragment? ValueTemplate: Optional custom template for the value.
+    - bool Row: If true, items are arranged horizontally; otherwise, vertically.
+    - string? ContainerClass: Optional CSS class for the container.
+
+    Dependencies:
+    - MudBlazor components (MudStack, MudText)
+    - AppColors static class for color values
+*@
+
+<style>
+    /* Label text styling */
+    .label-style {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.GreyColor;
+        text-wrap: wrap;
+        white-space: normal;
+    }
+
+    /* Value text styling */
+    .value-style {
+        font-size: 14px;
+        text-wrap: wrap;
+        font-weight: 400;
+        white-space: normal;
+        color: @AppColors.TextColor;
+    }
+</style>
+
+<MudStack Row="@Row"
+          Spacing="0"
+          Class="@ContainerClass">
+
+    <!-- Render label: use template if provided, otherwise plain text -->
+    @if (LabelTemplate != null)
+    {
+        @LabelTemplate.Invoke(Label)
+    }
+    else
+    {
+        <MudText Class="label-style">@Label</MudText>
+    }
+
+    <!-- Render value: use template if provided, otherwise plain text -->
+    @if (ValueTemplate != null)
+    {
+        @ValueTemplate.Invoke(Value)
+    }
+    else
+    {
+        <MudText Class="value-style">@Value</MudText>
+    }
+</MudStack>

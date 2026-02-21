@@ -1,0 +1,182 @@
+﻿@using Common.Utility.Models.Tenant
+@using StoreInterface.Models.Common
+@using StoreInterface.Models.Tenant
+@using System.Text.RegularExpressions
+@using StoresUI.Shared.Utils
+@using StoresUI.Shared.Validations
+@using StoresUI.Shared.Validator.Tenant
+
+<style>
+    .item-container-style {
+        border-width: 1px;
+        border-radius: 4px;
+        padding: 16px 16px 16px 16px;
+        border-color: @AppColors.BorderColor;
+    }
+
+    .div-divider-style {
+        height: 2px;
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .title {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .mud-switch {
+        justify-content: end;
+        margin: 0px !important;
+        margin-inline: 0px !important;
+        vertical-align: top !important;
+    }
+</style>
+
+<MudStack Spacing="0">
+    <div class="div-divider-style mt-2" />
+    <MudGrid Spacing="0">
+        <MudItem sm="1" md="2" lg="3" />
+        <MudItem sm="10" md="8" lg="6">
+            <Column Spacing="6" Class="pt-9 pb-4">
+                <MudPaper Outlined
+                          Elevation="0"
+                          Class="item-container-style">
+
+                    <MudGrid Spacing="0">
+                        @* Title *@
+                        <MudItem xs="10" Class="d-flex align-center">
+                            <Row Spacing="2" AlignItems="AlignItems.Center">
+                                <MudIcon Icon="@AppIcons.Outlined.GeneralInfo" Color="Color.Secondary" Size="Size.Small" />
+                                <MudText Class="title">@Strings.GeneralInformation</MudText>
+                            </Row>
+                        </MudItem>
+
+                        @* Switch *@
+                        <MudItem xs="2" Class="d-flex justify-end align-center">
+                            <MudText Class="title mr-4" Style="font-weight: 500">@Strings.Status</MudText>
+                            <StoreSwitch T="bool"
+                                         @bind-Value="GeneralInfo.Active"
+                                         ThumbIcon="@(GeneralInfo.Active ? AppIcons.Outlined.Check : null)" />
+                        </MudItem>
+
+                        @* Horizontal Diviver *@
+                        <MudItem xs="12">
+                            <div class="div-divider-style my-4" />
+                        </MudItem>
+
+                        @* Tenant Name *@
+                        <MudItem xs="6">
+                            <LabeledInputTextField Class="pr-2"
+                                                   MaxLength="50"
+                                                   IsRequired="true"
+                                                   Label="@Strings.TenantName"
+                                                   @bind-Text="GeneralInfo.Name"
+                                                   ErrorText="@GeneralInfo.NameErrorText"
+                                                   Placeholder="@Strings.EnterTenantName" />
+                        </MudItem>
+
+                        @* Subdomain *@
+                        <MudItem xs="6">
+                            <LabeledSubdomainInput Class="pl-2"
+                                                   MaxLength="48"
+                                                   IsRequired=" true"
+                                                   Label="@Strings.Subdomain"
+                                                   @bind-Text="GeneralInfo.SubDomain"
+                                                   Placeholder="@Strings.EnterSubdomain"
+                                                   ErrorText="@GeneralInfo.SubDomainErrorText" />
+                        </MudItem>
+
+                        @* Description *@
+                        <MudItem xs="12">
+                            <LabeledInputTextField Lines="3"
+                                                   Class="pt-4"
+                                                   MaxLength="250"
+                                                   Label="@Strings.Description"
+                                                   @bind-Text="GeneralInfo.Description"
+                                                   Placeholder="@Strings.EnterDescription" />
+                        </MudItem>
+                    </MudGrid>
+                </MudPaper>
+                @if (ActionBar != null)
+                {
+                    @ActionBar
+                }
+                @if (IsNewTenantCreation)
+                {
+                    <Row Class="info-component-style">
+                        <MudIcon Size="Size.Small"
+                                 Icon="@Icons.Material.Outlined.Info" />
+                        <Column Spacing="1">
+                            <MudText Class="info-component-title">@Strings.CreateSampleTenantInfoTitle</MudText>
+                            <MudText Class="info-component-message">@Strings.CreateSampleTenantInfoMessage</MudText>
+                            <Row AlignItems="@AlignItems.Center" Spacing="4">
+                                <StoreSwitch T="bool"
+                                             Class="py-4"
+                                             @bind-Value="@GeneralInfo.CopySampleTenantData"
+                                             ThumbIcon="@(GeneralInfo.CopySampleTenantData ? AppIcons.Outlined.Check : null)" />
+                                <MudText Class="info-component-switchLabel">@Strings.CopySamplePOSData</MudText>
+                            </Row>
+                        </Column>
+                    </Row>
+                }
+            </Column>
+        </MudItem>
+        <MudItem sm="1" md="2" lg="3" />
+    </MudGrid>
+</MudStack>
+
+@code {
+    /// <summary>
+    /// Boolean flag indicating whether the tenant is being created (true) or edited (false).
+    /// </summary>
+    [Parameter] public bool IsNewTenantCreation { get; set; }
+
+    /// <summary>
+    /// Optional action bar fragment to render below the general info form.
+    /// </summary>
+    [Parameter] public RenderFragment? ActionBar { get; set; }
+
+    /// <summary>
+    /// The general information model for the tenant.
+    /// </summary>
+    [Parameter] public GeneralInfoModel GeneralInfo { get; set; } = new();
+
+    /// <summary>
+    /// Validates the general information form fields.
+    /// </summary>
+    /// <returns>True if the form is valid; otherwise, false.</returns>
+    public async Task<bool> Validate()
+    {
+        GeneralInfo.NameErrorText = string.Empty;
+        GeneralInfo.SubDomainErrorText = string.Empty;
+
+        GeneralInfoModelValidator validator = new(UniqueTenantName);
+        var validationResult = await (validator.ValidateAsync(GeneralInfo));
+        if (validationResult.Errors.Any())
+        {
+            GeneralInfo.NameErrorText = validationResult.GetErrorForProperty(nameof(GeneralInfoModel.Name));
+            GeneralInfo.SubDomainErrorText = validationResult.GetErrorForProperty(nameof(GeneralInfoModel.SubDomain));
+        }
+        return validationResult.IsValid;
+    }
+
+    /// <summary>
+    /// Checks if the provided tenant name is unique, excluding the current tenant if editing.
+    /// </summary>
+    /// <param name="tenantName">The tenant name to check for uniqueness.</param>
+    /// <returns>True if the tenant name is unique; otherwise, false.</returns>
+    private async Task<bool> UniqueTenantName(string tenantName)
+    {
+        // Check whether we have Tenant with same name or not
+        var tenantNameResponseWrapper = await TerminalData.DataApi
+            .TenantSearch(new() { IncludeInactive = true, SearchBy = $"\"{GeneralInfo.Name}\"" });
+
+        // Filter out the current record if user is editing the record, since server returns all the records
+        var filteredDashboardLayoutConfigs = tenantNameResponseWrapper.Data?
+            .Where(tenantInfo => tenantInfo.TenantId != GeneralInfo.TenantId)
+            .ToList() ?? new();
+
+        return filteredDashboardLayoutConfigs.Count == 0;
+    }
+}

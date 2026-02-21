@@ -1,0 +1,51 @@
+﻿@inherits BaseWidgetComponent
+
+<style>
+    .mud-item-center-style {
+        max-width: fit-content;
+        margin-inline: auto;
+    }
+
+    .root-text-widget-style {
+        padding: 8px;
+    }
+
+    .ql-align-center {
+        text-align: center !important;
+    }
+
+    .ql-align-right {
+        text-align: right !important;
+    }
+
+    .ql-align-justify {
+        text-align: justify-all !important;
+    }
+
+</style>
+
+<MudStack Row
+          Spacing="2"
+          Style="@GetWidgetWidth()"
+          AlignItems="AlignItems.Start"
+          Justify="Justify.SpaceBetween"
+          StretchItems="StretchItems.Start">
+    
+    <!-- Text view -->
+    <div id="@DivId"
+         @ref="contentHtml"
+         class="root-text-widget-style"></div>
+
+    <!-- Add Settings Icon If User Have the Permission -->
+    @if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.DashboardEdit]))
+    {
+        <MudIconButton Icon="@AppIcons.Outlined.Settings" OnClick="@ToggleWidgetConfiguration"/>
+    }
+
+</MudStack>
+
+<script>
+    function setInnerHTML(elementId, html) {
+        document.getElementById(elementId).innerHTML = html;
+    }
+</script>

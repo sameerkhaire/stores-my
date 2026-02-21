@@ -1,0 +1,313 @@
+﻿@using System.Text.RegularExpressions
+@using Common.Utility.Models
+@using StoreInterface.Models.Color
+@using StoreUI.Pages.Components.Common.StoreHierarchySelector
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoreInterface.Models.Location
+
+<style>
+    .background-blur-class {
+        backdrop-filter: blur(5px);
+    }
+
+    .dialog-content {
+        height: 500px;
+        overflow-y: auto;
+        padding-right: 8px;
+        scrollbar-width: none;
+    }
+
+    .dialog-buttons {
+        position: sticky;
+        bottom: 0;
+        background-color: @AppColors.White;
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    #delete-button-style {
+        text-transform: none;
+        padding-left: 28px;
+        padding-right: 28px;
+        padding-top: 1px;
+        padding-bottom: 1px;
+        font-weight: 500;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 45px;
+        background-color: #D92D2017;
+        border-color: #D92D20;
+        color: #D92D20;
+        margin-bottom: 5px;
+        border-width: 1px;
+    }
+
+    #colored-border-white-back-button {
+        text-transform: none;
+        padding-left: 28px;
+        padding-right: 28px;
+        padding-top: 1px;
+        padding-bottom: 1px;
+        font-weight: 700;
+        font-size: 20px;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 45px;
+        background-color: @AppColors.White;
+        border-radius: 4px;
+        border-width: 2px;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.SecondaryGreen;
+    }
+
+    #disabled-colored-border-button {
+        text-transform: none;
+        padding-left: 28px;
+        padding-right: 28px;
+        padding-top: 1px;
+        padding-bottom: 1px;
+        font-weight: 700;
+        font-size: 20px;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        opacity: 0.5;
+        height: 45px;
+        background-color: @AppColors.White;
+        border-radius: 4px;
+        border-width: 2px;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.SecondaryGreen;
+    }
+
+    #disabled-colored-back-button {
+        text-transform: none;
+        padding-left: 28px;
+        padding-right: 28px;
+        padding-top: 1px;
+        padding-bottom: 1px;
+        font-weight: 500;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 45px;
+        opacity: 0.5;
+        background-color: @AppColors.SecondaryGreenHighTranparent;
+        border-color: @AppColors.SecondaryGreenHighTranparent;
+        color: @AppColors.SecondaryGreenLowTranparent;
+    }
+
+    .text-label-style {
+        font-size: 20px;
+        margin-top: 12px;
+        font-weight: 500;
+    }
+
+    .required:after {
+        content: "*";
+        color: red; /* Change color as needed */
+        margin-left: 4px; /* Space between text and asterisk */
+    }
+
+    .color-hint-for-dropdown-style {
+        width: 24px;
+        height: 24px;
+        border-radius: 4px;
+        border-color: #929292;
+        border-width: 2px;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding-left: 0px !important;
+        padding-right: 0px !important;
+    }
+</style>
+
+<MudDialog Style="width: 400px">
+    <DialogContent>
+        <MudStack Row="false" Class="justify-content-center; align-content-center px-4" Spacing="1">
+
+            <MudStack Row="true">
+                <MudText Style="font-size: 20px; margin-top: 8px; font-weight: 700">Button Designer</MudText>
+                <MudSpacer />
+            </MudStack>
+            <div class="div-divider-style" />
+
+            <MudText Class="text-label-style">@AppStrings.ButtonType</MudText>
+            <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense"
+                       @bind-Value="@SelectedButtonType">
+                @foreach (var item in mButtonTypeList!)
+                {
+                    <MudSelectItem Class="field-text-style" Value="@item">@item</MudSelectItem>
+                }
+            </MudSelect>
+            @switch (SelectedButtonTypeId)
+            {
+                case 0:
+                    <MudText Class="text-label-style required">@Strings.Categories</MudText>
+                    <MudSelect Variant="Variant.Outlined"
+                               MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                               MultiSelection="true"
+                               Margin="Margin.Dense"
+                               Error="@IsErrorToSelectCategory"
+                               ErrorText="@Strings.CategorySelectionMissing"
+                               @bind-Value="SelectedCategory"
+                               @bind-SelectedValues="SelectedCategoryOptions"
+                               Immediate="true"
+                               T="string"
+                               Placeholder="@Strings.SelectCategoryPlaceHolder"
+                               AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                        @foreach (var state in mCategoryList)
+                        {
+                            <MudSelectItem T="string" Value="@state">@state</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudText Class="text-label-style">@Labels.Location_s</MudText>
+                    <StoreHierarchySelector TItem="LocationModel"
+                                    TKey="string"
+                                            Placeholder="@LocationPlaceholder"
+                                    AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                                    Items="@AvailableLocations"
+                                    SelectionMode="SelectionMode.MultiSelection"
+                                    SelectedValues="@SelectedLocations"
+                                    MultiSelectionValueMode="@MultiSelectionReturnMode.ParentsOnly"
+                                    SelectedValuesChanged="@((list) => OnChangeOfSelectedValues(list.ToList()))"
+                                    KeySelector="x => x.LocationId"
+                                    ChildrenSelector="x => x.Children"
+                                    TextSelector="x => x.Name"
+                                    AutoExpand />
+                    <MudText Class="text-label-style required">@Strings.Item</MudText>
+                    <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                               Variant="Variant.Outlined"
+                               Margin="Margin.Dense"
+                               Error="@IsErrorToSelectItem"
+                               ErrorText="@Strings.ItemSelectionMissing"
+                               Placeholder="@Strings.SelectItemPlaceHolder"
+                               @bind-Value="@SelectedItem">
+                        @foreach (var item in CategoryItemList!)
+                        {
+                            <MudSelectItem Class="field-text-style" Value="@item">@item</MudSelectItem>
+                        }
+                    </MudSelect>
+                    break;
+                case 1:
+                    <MudText Class="text-label-style required">@AppStrings.NavigationTarget</MudText>
+                    <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                               Variant="Variant.Outlined"
+                               Margin="Margin.Dense"
+                               Error="@IsNaviagationTargetNotSelected"
+                               ErrorText="@Strings.SelectNavigationTarget"
+                               Placeholder="@AppStrings.SelectNavigationTargetPlaceHolder"
+                               @bind-Value="@SelectedNavigationTarget">
+                        @foreach (var item in mNavigationTargetList!)
+                        {
+                            <MudSelectItem Class="field-text-style" Value="@item">@item</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudText Class="text-label-style required">@AppStrings.NavigationName</MudText>
+                    <MudTextField @ref="NavigationNameTextField"
+                                  @onclick="FocusNavigationName"
+                                  Margin="Margin.Dense"
+                                  Error="@IsErrorToSelectNavigationName"
+                                  ErrorText="@GetValidationMsgForTextField()"
+                                  Immediate="true" @bind-Value="@NavigationName"
+                                  Placeholder="@AppStrings.NavigationNamePlaceHolder"
+                                  Variant="Variant.Outlined"
+                                  MaxLength="50" />
+                    break;
+                case 2:
+                    <MudText Class="text-label-style required">@AppStrings.ActionName</MudText>
+                    <MudTextField Error="@IsErrorToSelectActionName"
+                                  ErrorText="@GetValidationMsgForTextField()"
+                                  Margin="Margin.Dense"
+                                  Immediate="true" @bind-Value="@ActionName"
+                                  Placeholder="@AppStrings.ActionNamePlaceHolder"
+                                  Variant="Variant.Outlined"
+                                  MaxLength="50" />
+                    break;
+            }
+            @if (SelectedButtonTypeId != -1)
+            {
+                <MudText Class="text-label-style">@Strings.ButtonColor</MudText>
+                <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                           Margin="Margin.Dense"
+                           Variant="Variant.Outlined"
+                           T="ColorModel"
+                           @bind-Value="@SelectedButtonColor">
+                    @foreach (var item in DefaultButtonConfiguration.Colors!)
+                    {
+                        <MudSelectItem Value="@item">
+                            <MudStack Row="true" Justify="Justify.Center" AlignItems="AlignItems.Center">
+                                <MudText Style="margin-top:-2px;">@item.Name</MudText>
+                                <MudSpacer />
+                                <div class="color-hint-for-dropdown-style" style="@($"background-color:{item.Value}; margin-top:-4px;")" Elevation="1" Square="true" />
+                            </MudStack>
+                        </MudSelectItem>
+                    }
+                </MudSelect>
+                <MudText Class="text-label-style">@Strings.TextColor</MudText>
+                <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense"
+                           T="ColorModel"
+                           @bind-Value="@SelectedTextColor">
+                    @foreach (var item in DefaultButtonConfiguration.Colors!)
+                    {
+                        <MudSelectItem Value="@item">
+                            <MudStack Row="true" Justify="Justify.Center" AlignItems="AlignItems.Center">
+                                <MudText Style="margin-top:-2px;">@item.Name</MudText>
+                                <MudSpacer />
+                                <div class="color-hint-for-dropdown-style" style="@($"background-color:{item.Value}; margin-top:-4px;")" Elevation="1" Square="true" />
+                            </MudStack>
+                        </MudSelectItem>
+                    }
+                </MudSelect>
+                @if (SelectedButtonTypeId == 0)
+                {
+                    <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Row="true" Spacing="0">
+                        <MudText Class="text-label-style required">@AppStrings.ShowOnButton</MudText>
+                        <MudSpacer />
+                        <MudIconButton OnClick="(() => ShowAdditionalInfoTip(Strings.HintTitle, Strings.ShowOnButtonHint, Strings.Ok, string.Empty))" Icon="@Icons.Material.Rounded.ErrorOutline" Class="info_icon mr-2 mt-4" Color="Color.Secondary" Size="Size.Small" />
+                    </MudStack>
+                    <MudSelect Variant="Variant.Outlined"
+                               MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                               MultiSelection="true"
+                               Margin="Margin.Dense"
+                               Error="@IsErrorToSelectShowOnButton"
+                               ErrorText="@Strings.InvalidButtonConfiguration"
+                               @bind-Value="SelectedShowOnButtons"
+                               @bind-SelectedValues="SelectedShowOnButtonOptions"
+                               Immediate="true"
+                               T="string"
+                               Placeholder="@Strings.SelectCategoryPlaceHolder"
+                               AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                        @foreach (var model in ShowOnButtonList)
+                        {
+                            <MudSelectItem T="string" Value="@model.Title">@model.Title</MudSelectItem>
+                        }
+                    </MudSelect>
+                }
+            }
+
+            @if (IsDeletedButtonVisible)
+            {
+                <MudButton Class="error-red-enabled-button mt-2" FullWidth="true"
+                           OnClick="@(()=>OnClickOfDialogButton(@DELETE))">@Strings.Reset</MudButton>
+            }
+            
+            <MudGrid Spacing="2" Row="true" Class="mb-2 mt-1">
+                <MudItem xs="6">
+                    <MudButton Class="positive-green-enabled-button" Style="height: 38px;" FullWidth="true" OnClick="@(() => OnClickOfSaveButton(@SAVE))">@Strings.Save</MudButton>
+                </MudItem>
+                <MudItem xs="6">
+                    <MudButton Class="negative-gray-enabled-button" Style="height: 38px;" OnClick="@OnClickOfCancelButton" FullWidth="true">@Strings.Cancel</MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudStack>
+    </DialogContent>
+</MudDialog>

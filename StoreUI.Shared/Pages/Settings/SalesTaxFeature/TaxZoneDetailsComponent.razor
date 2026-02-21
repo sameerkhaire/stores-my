@@ -1,0 +1,346 @@
+@using StoreData.Data.Trans
+@using StoreInterface.Models.Common
+@using StoreInterface.Models.Info
+@using StoreInterface.Models.TaxZone
+@using StoreInterface.Models.Tenant
+@using System.ComponentModel.DataAnnotations
+@using StoreInterface.Enums
+<style>
+
+
+    .title {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .mud-switch {
+        justify-content: end;
+        margin: 0px !important;
+        margin-inline: 0px !important;
+        vertical-align: top !important;
+    }
+
+    .label {
+        font-size: 12px;
+        font-weight: bold;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .text-field {
+        font-size: 16px;
+        font-weight: normal;
+        color: @AppColors.TextColor;
+    }
+
+        .text-field input,
+        .text-field textarea {
+            margin: 0px !important;
+            padding: 8px 12px !important;
+        }
+
+            .text-field input::placeholder,
+            .text-field textarea::placeholder {
+                font-size: 16px;
+                font-weight: normal;
+                opacity: 1 !important;
+                color: @AppColors.Black_64_visible !important;
+            }
+
+    .text-label-style {
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .input-text-style {
+        font-size: 16px;
+        color: #000000A3;
+    }
+
+    .required:after {
+        content: "*";
+        color: red; /* Change color as needed */
+        margin-left: 4px; /* Space between text and asterisk */
+    }
+
+    .mud-input-control.no-margin {
+        margin: 0 !important;
+    }
+
+</style>
+
+<MudStack Spacing="0">
+    <MudGrid Spacing="0">
+        <MudItem sm="1" md="2" lg="3" />
+        <MudItem sm="10" md="8" lg="6">
+            <MudStack Spacing="6">
+                <MudPaper Elevation="0"
+                          Outlined="false"
+                          >
+
+                    <MudGrid Spacing="0">
+
+
+                        @* First Name *@
+                        <MudItem xs="12">
+
+                            <MudText Class="text-label-style required">@Strings.Name</MudText>
+                            <MudTextField Lines="1"
+                                          MaxLines="1"
+                                          MaxLength="50"
+                                          Margin="Margin.Dense"
+                                          Class="input-text-style"
+                                          Error="@IsErrorForProperName"
+                                          ErrorText="@NameFieldValidationMessage"
+                                          Variant="Variant.Outlined"
+                                          @bind-Value="TaxZoneCreateUpdateRequest.Name"
+                                          Placeholder="@Strings.EnterNamePlaceholder" />
+
+                           
+                        </MudItem>
+
+                        @* Last Name *@
+                        <MudItem xs="12">
+
+
+                            <MudText Class="text-label-style mt-2">@Strings.Description</MudText>
+                            <MudTextField Lines="3"
+                                          MaxLines="5"
+                                          MaxLength="250"
+                                          Margin="Margin.Dense"
+                                          Class="input-text-style"
+                                          Variant="Variant.Outlined"
+                                          @bind-Value="TaxZoneCreateUpdateRequest.Description"
+                                          Placeholder="@Strings.EnterDescription"/>
+                        </MudItem>
+
+                      
+                        @* Country *@
+                        <MudItem xs="12">
+
+                            <MudText Class="text-label-style mt-2">@Strings.CarryOutStatus</MudText>
+                            <MudAutocomplete T="CarryOutOption"
+                                             Value="@_selectedCarryOutOption"
+                                             ValueChanged="OnCarryOutChanged"
+                                             SearchFunc="SearchCarryOutModes"
+                                             ToStringFunc="@(x => x?.Display ?? string.Empty)"
+                                             Placeholder="@Strings.SelectCarryOutStatus"
+                                             AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                             Variant="Variant.Outlined"
+                                             Disabled="@TaxZoneCreateUpdateRequest.Default"
+                                             Margin="Margin.Dense"
+                                             Immediate="true"
+                                             ResetValueOnEmptyText="true" />
+
+                        </MudItem>
+                        @* Address Line 2 *@
+                        <MudItem xs="12">
+
+                            <MudText Class="text-label-style mt-2">@Strings.RuleOrder</MudText>
+                            <MudNumericField Lines="1"
+                                             Min="0"
+                                             MaxLength="6"
+                                             T="int"
+                                             Disabled="@TaxZoneCreateUpdateRequest.Default"
+                                             Margin="Margin.Dense"
+                                             HideSpinButtons="true"
+                                          @bind-Value="TaxZoneCreateUpdateRequest.Priority"
+                                          Class="input-text-style"
+                                          Variant="Variant.Outlined"
+                                          Placeholder="@Strings.RuleOrderPlaceHolder" />
+                        </MudItem>
+
+                    </MudGrid>
+                </MudPaper>
+                @if (ActionBar != null)
+                {
+                    @ActionBar
+                }
+            </MudStack>
+        </MudItem>
+        <MudItem sm="1" md="2" lg="3" />
+    </MudGrid>
+</MudStack>
+
+@code {
+    /// <summary>
+    /// Optional action bar fragment to display below the address form.
+    /// </summary>
+    [Parameter] public RenderFragment? ActionBar { get; set; }
+
+    [Parameter] public bool ValidationAttempted { get; set; }
+
+    /// <summary>
+    /// The address model bound to the form fields.
+    /// </summary>
+    [Parameter, Required] public TaxZoneCreateUpdateRequest TaxZoneCreateUpdateRequest { get; set; } = new();
+
+    /// <summary>
+    /// This param is used for validation for the field of Name.
+    ///
+    /// This flag will trigger if field is empty or contains invalid
+    /// characters except - _ : ; ' “ . ( )
+    /// </summary>
+    private bool IsErrorForProperName = false;
+
+    /// <summary>
+    /// This param is bound with the field's Error Text to be shown
+    /// in case respective validation flag is trigger.
+    ///
+    /// Upon setting of flag IsErrorForProperName to true will make the
+    /// text set in this param visible as error text on the field of Name.
+    /// </summary>
+    private string NameFieldValidationMessage = string.Empty;
+
+    /// <summary>
+    /// Validates the address form. Always returns true (placeholder for future validation logic).
+    /// </summary>
+    /// <returns>True if the form is valid; otherwise, false.</returns>
+    /// <summary>
+    /// Validates all non-deleted rates. Used by parent on Save.
+    /// </summary>
+    public bool Validate()
+    {
+        var isNameEmpty = string.IsNullOrWhiteSpace(TaxZoneCreateUpdateRequest.Name);
+
+        if(isNameEmpty)
+        {
+            IsErrorForProperName = true;
+            NameFieldValidationMessage = string.Format(Strings.PleaseEnter, Strings.Name);
+            InvokeAsync(StateHasChanged);
+        } else
+        {
+            IsErrorForProperName = false;
+            NameFieldValidationMessage = String.Empty;
+        }
+
+        return !isNameEmpty;
+
+
+    }
+
+    private static readonly List<CarryOutOption> _carryOutOptions = new()
+{
+    new() { Mode = CarryOutMode.Both,     Display = Strings.Both },
+    new() { Mode = CarryOutMode.CarryOut, Display = Strings.CarryOut },
+    new() { Mode = CarryOutMode.EatIn,    Display = Strings.EatIn },
+};
+
+    private CarryOutOption? _selectedCarryOutOption;
+
+    /// <summary>
+    /// Initializes the component and sets the selected CarryOutOption based on the TaxZoneCreateUpdateRequest.
+    /// </summary>
+    protected override void OnInitialized()
+    {
+        _selectedCarryOutOption = _carryOutOptions
+            .FirstOrDefault(x => x.Mode == TaxZoneCreateUpdateRequest.CarryOutStatus)
+            ?? _carryOutOptions[0];
+    }
+
+    /// <summary>
+    /// Handles parameter updates and applies validation if needed.
+    /// </summary>
+    protected override void OnParametersSet()
+    {
+        _selectedCarryOutOption = _carryOutOptions
+        .FirstOrDefault(x => x.Mode == TaxZoneCreateUpdateRequest.CarryOutStatus)
+        ?? _carryOutOptions[0];
+
+        if (ValidationAttempted)
+            ApplyNameValidation();
+    }
+
+    /// <summary>
+    /// Searches for CarryOutMode options matching the given input text.
+    /// </summary>
+    private Task<IEnumerable<CarryOutOption>> SearchCarryOutModes(string text, CancellationToken token)
+    {
+        text = text?.Trim() ?? string.Empty;
+
+        if (_selectedCarryOutOption != null &&
+            string.Equals(text, _selectedCarryOutOption.Display, StringComparison.InvariantCultureIgnoreCase))
+        {
+            text = string.Empty;
+        }
+
+        var list = string.IsNullOrWhiteSpace(text)
+            ? _carryOutOptions.ToList()
+            : _carryOutOptions
+                .Where(x => x.Display.Contains(text, StringComparison.InvariantCultureIgnoreCase))
+                .ToList();
+
+        if (_selectedCarryOutOption != null)
+        {
+            var idx = list.FindIndex(x => x.Mode == _selectedCarryOutOption.Mode);
+            if (idx > 0)
+            {
+                var item = list[idx];
+                list.RemoveAt(idx);
+                list.Insert(0, item);
+            }
+        }
+
+        return Task.FromResult<IEnumerable<CarryOutOption>>(list);
+    }
+
+    /// <summary>
+    /// Handles changes to the selected CarryOutOption.
+    /// </summary>
+    private void OnCarryOutChanged(CarryOutOption? option)
+    {
+        _selectedCarryOutOption = option;
+        if (option != null)
+            TaxZoneCreateUpdateRequest.CarryOutStatus = option.Mode;
+    }
+
+    /// <summary>
+    /// Applies validation to the Name field.
+    /// </summary>
+    private void ApplyNameValidation()
+    {
+        var isNameEmpty = string.IsNullOrWhiteSpace(TaxZoneCreateUpdateRequest.Name);
+
+        IsErrorForProperName = isNameEmpty;
+        NameFieldValidationMessage = isNameEmpty
+            ? string.Format(Strings.PleaseEnter, Strings.Name)
+            : string.Empty;
+    }
+
+    /// <summary>
+    /// Converts a CarryOutMode enum value to its display string.
+    /// </summary>
+    private static string CarryOutModeToDisplay(CarryOutMode mode) => mode switch
+    {
+        CarryOutMode.CarryOut => Strings.CarryOut,
+        CarryOutMode.EatIn => Strings.EatIn,
+        CarryOutMode.Both => Strings.Both,
+        _ => mode.ToString()
+    };
+
+    /// <summary>
+    /// Initializes the component asynchronously.
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+
+        await base.OnInitializedAsync();
+    }
+
+
+    /// <summary>
+    /// All possible CarryOutMode values.
+    /// </summary>
+    private static readonly CarryOutMode[] _allModes = Enum.GetValues<CarryOutMode>();
+
+
+    /// <summary>
+    /// Searches for CarryOutMode values matching the given input string.
+    /// </summary>
+    /// 
+    private sealed class CarryOutOption
+    {
+        public CarryOutMode Mode { get; init; }
+        public string Display { get; init; } = "";
+    }
+}

@@ -1,0 +1,51 @@
+﻿@* 
+SingleItemLocationComponent
+
+Purpose:
+    This Blazor/Razor component renders the "single item locations" UI section for small viewports.
+    It composes two child components:
+      - `AddItemLocationFieldsComponent` : UI for selecting/creating a new location and invoking an add action.
+      - `AddedItemLocationsComponent`    : UI for listing locations already assigned to the current item.
+
+Responsive behavior:
+    - Wrapped in `MudBreakpointProvider` and `MudHidden Breakpoint="Breakpoint.SmAndUp" Invert`:
+      this file shows the contained UI only on small viewports (mobile / extra-small). Larger-screen
+      layouts are expected to be implemented elsewhere (e.g. a desktop-specific layout component).
+
+Expected parameters (informational; declared where this component is used or in a code-behind):
+    - `LocationModelList` : IEnumerable<TLocation> (recommended: `IEnumerable<LocationModel>`)
+        A collection of available locations that the user can pick from when adding a new item location.
+    - `ItemLocationList` : IEnumerable<TItemLocation> (recommended: `IEnumerable<ItemLocationModel>`)
+        A collection representing locations already assigned to the current item. Rendered by `AddedItemLocationsComponent`.
+    - `IsReadOnly` : bool
+        When true, UI controls that mutate data (add/remove/edit) should be disabled or hidden.
+    - `OnClickOfAddLocation` : EventCallback<TLocation> or `Action<TLocation>` (recommended: `EventCallback<LocationModel>`)
+        Invoked when the user requests adding a new location. The payload should include the selected location (or a DTO).
+
+Styling:
+    - The `white-back` CSS class applies `background-color: StoreColors.White`.
+    - Card padding uses the `pa-4` utility class (MudBlazor spacing).
+*@
+
+@using MudBlazor
+@using StoreUI.Pages.Resources
+
+<style>
+    .white-back {
+        background-color: @StoreColors.White;
+    }
+</style>
+
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert>
+        <OutlinedCard Class="white-back pa-4">
+            <AddItemLocationFieldsComponent LocationsList="@LocationModelList"
+                                            IsReadOnly="@IsReadOnly"
+                                            OnClickOfAdd="@OnClickOfAddLocation" />
+            <AddedItemLocationsComponent ItemLocationsList="@ItemLocationList"
+                                         OnChangeOfLocations="@OnChangeOfLocations"
+                                         OnClickOfDeleteLocation="@OnClickOfDeleteLocation"
+                                         IsReadOnly="@IsReadOnly" />
+        </OutlinedCard>
+    </MudHidden>
+</MudBreakpointProvider>

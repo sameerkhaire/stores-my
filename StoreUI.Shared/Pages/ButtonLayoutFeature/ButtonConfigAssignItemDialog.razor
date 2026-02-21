@@ -1,0 +1,179 @@
+﻿@using Common.Utility.Models
+@using StoreInterface.Models.Color
+@using StoreUI.Pages.Components.Common.StoreHierarchySelector
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoreInterface.Models.Location
+
+<style>
+
+    .dialog-title-text-style {
+        font-size: 20px;
+        font-weight: 700;
+    }
+ 
+    .field-title-text-style {
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding-left: 0px;
+        padding-right: 0px;
+        overflow-y: auto !important;
+    }
+
+    .required:after {
+        content: "*";
+        color: red; /* Change color as needed */
+        margin-left: 4px; /* Space between text and asterisk */
+    }
+
+    .color-hint-for-dropdown-style {
+        width: 24px;
+        height: 24px;
+        border-radius: 4px;
+        border-color: #929292;
+        border-width: 2px;
+    }
+
+</style>
+<MudDialog Style="width: 400px">
+    <DialogContent>
+        <MudGrid Spacing="0" Class="px-4 py-3" Style="overflow-y: auto;">
+            <MudItem xs="12">
+                <MudText Class="dialog-title-text-style">@Strings.AssignItems</MudText>
+            </MudItem>
+            <MudItem xs="12" Class="mt-1">
+                <div style="height: 1px; background-color: @AppColors.LighterGray;" />
+            </MudItem>
+            <MudItem xs="12" Class="mt-5">
+                <MudText Class="field-title-text-style required">@Strings.Categories</MudText>
+                <MudSelect Variant="Variant.Outlined"
+                           MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                           MultiSelection="true"
+                           Margin="Margin.Dense"
+                           Error="@IsErrorToSelectCategory"
+                           ErrorText="@Strings.CategorySelectionMissing"
+                           @bind-Value="SelectedCategory"
+                           @bind-SelectedValues="SelectedCategoryOptions"
+                           Immediate="true"
+                           T="string"
+                           Placeholder="@Strings.SelectCategoryPlaceHolder"
+                           AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                    @foreach (var text in CategoryTitleList)
+                    {
+                        <MudSelectItem T="string" Value="@text">@text</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12">
+                <MudText Class="text-label-style">@Labels.Location_s</MudText>
+                    <StoreHierarchySelector TItem="LocationModel"
+                                    TKey="string"
+                                        Placeholder="@LocationPlaceholder"
+                                    AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                                    Items="@AvailableLocations"
+                                    SelectionMode="SelectionMode.MultiSelection"
+                                    SelectedValues="@SelectedLocations"
+                                    MultiSelectionValueMode="@MultiSelectionReturnMode.ParentsOnly"
+                                    SelectedValuesChanged="@((list) => OnChangeOfSelectedValues(list.ToList()))"
+                                    KeySelector="x => x.LocationId"
+                                    ChildrenSelector="x => x.Children"
+                                    TextSelector="x => x.Name"
+                                    AutoExpand />
+            </MudItem>
+            <MudItem xs="12" Class="mt-5">
+                <MudText Class="field-title-text-style required">@Strings.Items</MudText>
+                <MudSelect Variant="Variant.Outlined"
+                           MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                           MultiSelection="true"
+                           Margin="Margin.Dense"
+                           Error="@IsErrorToSelectItems"
+                           ErrorText="@ItemDropdownValidationMsg"
+                           @bind-Value="SelectedItems"
+                           @bind-SelectedValues="SelectedItemsOptions"
+                           Immediate="true"
+                           T="string"
+                           Placeholder="@Strings.SelectItemPlaceHolder"
+                           AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                    @foreach (var text in ItemsTitleList)
+                    {
+                        <MudSelectItem T="string" Disabled="@ShouldDisableItem(text)" Value="@text">@text</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" Class="mt-5">
+                <MudText Class="field-title-text-style">@Strings.ButtonColor</MudText>
+                <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense"
+                           T="ColorModel"
+                           @bind-Value="@SelectedButtonColor">
+                    @foreach (var item in DefaultButtonConfig.Colors)
+                    {
+                        <MudSelectItem Value="@item">
+                            <MudStack Row="true" Justify="Justify.Center" AlignItems="AlignItems.Center">
+                                <MudText Style="margin-top:-2px;">@item.Name</MudText>
+                                <MudSpacer />
+                                <div class="color-hint-for-dropdown-style" style="@($"background-color:{item.Value}; margin-top:-4px;")" Elevation="1" Square="true" />
+                            </MudStack>
+                        </MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" Class="mt-5">
+                <MudText Class="field-title-text-style">@Strings.TextColor</MudText>
+                <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense"
+                           T="ColorModel"
+                           @bind-Value="@SelectedTextColor">
+                    @foreach (var item in DefaultButtonConfig.Colors)
+                    {
+                        <MudSelectItem Value="@item">
+                            <MudStack Row="true" Justify="Justify.Center" AlignItems="AlignItems.Center">
+                                <MudText Style="margin-top:-2px;">@item.Name</MudText>
+                                <MudSpacer />
+                                <div class="color-hint-for-dropdown-style" style="@($"background-color:{item.Value}; margin-top:-4px;")" Elevation="1" Square="true" />
+                            </MudStack>
+                        </MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" Class="mt-5">
+                <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Row="true" Spacing="0">
+                    <MudText Class="field-title-text-style">@AppStrings.ShowOnButton</MudText>
+                    <MudSpacer />
+                    <MudIconButton OnClick="(()=>ShowAdditionalInfoTip(Strings.HintTitle,Strings.ShowOnButtonHint,Strings.Ok,string.Empty))" Icon="@Icons.Material.Rounded.ErrorOutline" Class="info_icon mr-2" Color="Color.Secondary" Size="Size.Small" />
+                </MudStack>
+                <MudSelect Variant="Variant.Outlined"
+                           MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                           MultiSelection="true"
+                           Margin="Margin.Dense"
+                           Error="@IsErrorToSelectShowOnButton"
+                           ErrorText="@Strings.InvalidButtonConfiguration"
+                           @bind-Value="SelectedShowOnButtons"
+                           @bind-SelectedValues="SelectedShowOnButtonOptions"
+                           Immediate="true"
+                           T="string"
+                           Placeholder="@Strings.SelectCategoryPlaceHolder"
+                           AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                    @foreach (var model in ShowOnButtonList)
+                    {
+                        <MudSelectItem T="string" Value="@model.Title">@model.Title</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" Class="mt-9 mb-1">
+                <MudStack Row>
+                    <MudButton Class="positive-green-enabled-button" FullWidth="true" OnClick="@OnClickOfAssignItemSaveButton">@AppStrings.Save</MudButton>
+                    <MudButton Class="negative-gray-enabled-button" OnClick="@OnClickOfAssignItemCancelButton" FullWidth="true">@AppStrings.Cancel</MudButton>
+                </MudStack>
+            </MudItem>
+        </MudGrid>   
+        
+        <StoreUI.Pages.Pages.CommonComponents.LoaderComponent IsLoading="@IsLoading" />
+
+    </DialogContent>
+</MudDialog>

@@ -1,0 +1,110 @@
+﻿@attribute [Route(Routes.Auth.DomainNotFound)]
+
+@inherits StoreUI.Pages.Pages.Base.NonAuthPageBase
+<style>
+
+    .main-container{
+        width:100%;
+        align-items:center;
+        place-content:center;
+        padding:10px;
+        overflow-y:auto;
+    }
+
+    .support-info-container-style {
+        background-color: @AppColors.ScreenBackgroundGray;
+        border-color: @AppColors.BorderColor;
+        border-radius: 4px;
+        border-width: 1px;
+        padding: 16px;
+        margin-top:20px;
+    }
+
+    .support-info-title-style {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.GreyColor;
+    }
+
+    .support-info-label-style {
+        font-size: 14px;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+    .message-style{
+        font-size: 16px;
+        text-align: center;
+        font-weight: 600;
+    }
+</style>
+    <div style="height:100vh;width:100%;place-content:center">
+        <MudStack Class="main-container">
+            <MudStack Style="width:600px; gap:70px;"
+                      Justify="Justify.Center"
+                      AlignItems="AlignItems.Center">
+                <MudImage Src="@AppIcons.ImageAssets.StoreWebLogoPath"
+                          Fluid="true"
+                          Width="178"
+                          Height="70"
+                          ObjectFit="@ObjectFit.Cover"
+                          ObjectPosition="ObjectPosition.Center" />
+                <MudStack Justify="Justify.Center"
+                          AlignItems="AlignItems.Center"
+                          Style="gap:15px;">
+                    <MudImage Src="@AppIcons.ImageAssets.DomainNotFound"
+                              Fluid="true"
+                              Width="350"
+                              Height="250"
+                              ObjectFit="@ObjectFit.Cover"
+                              ObjectPosition="ObjectPosition.Center" />
+                    <MudStack Row="true" Spacing="1" Style="align-items:center">
+                        <MudIcon Icon="@Icons.Material.Filled.Block"
+                                 Style="@($"color:{AppColors.Red01}")"
+                                 Size="Size.Large" />
+                        <MudText Style="@($"color:{AppColors.Red01};font-size:32px;font-weight:bold;")">@Strings.InvalidDomainTryAgain</MudText>
+                    </MudStack>
+
+                    <MudText Class="message-style">
+                        @Strings.DomainNotExistMessage
+                    </MudText>
+                    <MudPaper Outlined="true"
+                              Class="support-info-container-style">
+
+                        <MudStack Spacing="1" Row="true">
+                            <MudIcon Icon="@Icons.Material.Outlined.Headphones" Size="Size.Small"></MudIcon>
+                            <MudText Class="support-info-label-style" Style="font-weight:600;">@Strings.SupportInfo</MudText>
+                        </MudStack>
+                        <MudStack Row="true"
+                                  Spacing="5"
+                                  Style="margin-top:20px;"
+                                  AlignItems="AlignItems.Center">
+
+                            <!-- Contact No -->
+                            <MudStack Spacing="1">
+                                <MudStack Spacing="1" Row="true">
+                                    <MudIcon Icon="@Icons.Material.Outlined.Call" Size="Size.Small" Style="@($"color:{AppColors.GreyColor}")"></MudIcon>
+                                    <MudText Class="support-info-title-style">@Strings.Contact</MudText>
+                                </MudStack>
+                                <MudText Class="support-info-label-style" Style="text-decoration:underline;">@Strings.StoreSupportContactNumber</MudText>
+                            </MudStack>
+
+                            <!-- Email -->
+                            <MudStack Spacing="1">
+                                <MudStack Spacing="1" Row="true">
+                                    <MudIcon Icon="@Icons.Material.Outlined.Email" Size="Size.Small" Style="@($"color:{AppColors.GreyColor}")"></MudIcon>
+                                    <MudText Class="support-info-title-style">@Strings.Email</MudText>
+                                </MudStack>
+                                <MudText Class="support-info-label-style" Style="text-decoration:underline;">@Strings.StoreSupportEmail</MudText>
+                            </MudStack>
+                        </MudStack>
+                    </MudPaper>
+                </MudStack>
+            </MudStack>
+        </MudStack>
+    </div>
+
+@code{
+    protected override async Task OnInitializedAsync()
+    {
+        // Added this method here to avoid re initialization of the base class logic, hence kept empty.
+    }
+}

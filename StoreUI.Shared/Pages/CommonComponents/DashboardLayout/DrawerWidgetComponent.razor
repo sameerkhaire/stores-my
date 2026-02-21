@@ -1,0 +1,274 @@
+@using System.Globalization
+@using Common.Utility.Extensions
+@using StoreInterface.Models.Event
+@using StoreInterface.Models.Location
+@using StoresUI.Shared.Utils
+
+@inherits BaseWidgetComponent
+
+<style>
+
+    .drawer-widget-container {
+        position: relative;
+        height: 100%;
+        width: 100%;
+        padding: 8px;
+    }
+
+    .drawer-error-container {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px;
+    }
+
+    .drawer-title-text-style {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .drawer-status-chip-style {
+        background-color: @AppColors.BackgroundGrey;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .drawer-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+    }
+
+    .drawer-date-label-style {
+        font-weight: 400;
+        font-size: 12px;
+        color: @AppColors.TextColor;
+    }
+
+    .payment-method-container-style {
+        padding: 8px;
+        border-radius: 4px;
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .payment-method-label-style {
+        font-weight: 400;
+        font-size: 12px;
+        color: @AppColors.TextColor;
+    }
+
+    .retry-button-style {
+        text-transform: none;
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .drawer-widget-location-event-container {
+        background-color: @AppColors.HigherGray !important;
+        border-color: @AppColors.LighterGray !important;
+        border-width: 1px !important;
+        border-radius: 16px;
+        height: 32px;
+        padding: 0 12px;
+    }
+
+    .drawer-widget-location-event-icon {
+        fill: @AppColors.DarkTextColor !important;
+    }
+
+    .drawer-widget-location-event-text {
+        color: @AppColors.DarkTextColor;
+        font-size: 12px;
+        font-weight: 400;
+        max-lines: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+        .drawer-widget-location-event-text.placeholder {
+            color: @AppColors.Black_64_visible;
+        }
+
+</style>
+
+<div class="drawer-widget-container">
+
+    @if (HasDrawerError)
+    {
+        <!-- Error Content -->
+        <MudPaper Elevation="0"
+                  Class="drawer-error-container">
+            <MudStack Row="false"
+                      Spacing="1"
+                      AlignItems="AlignItems.Stretch"
+                      Justify="Justify.Center">
+                <MudText Class="drawer-title-text-style"
+                         Style="text-align: center">
+                    Drawer Error!
+                </MudText>
+                <MudText Class="drawer-status-label-style"
+                         Style="text-align: center">@DrawerErrorMessage</MudText>
+                <MudButton Variant="Variant.Text"
+                           Class="retry-button-style"
+                           OnClick="@OnRefresh">@Strings.Retry</MudButton>
+            </MudStack>
+        </MudPaper>
+    }
+    else
+    {
+        <!-- Drawer Widget Content -->
+        <MudGrid Spacing="2">
+
+            <!-- Header -->
+            <MudItem xs="12">
+                <MudStack Row="true"
+                          Spacing="2"
+                          AlignItems="AlignItems.Center"
+                          Wrap="Wrap.Wrap">
+                    <MudText Class="drawer-title-text-style">@Strings.Drawers</MudText>
+
+                    <MudText Class="drawer-date-label-style">@DrawerData.DrawerDate.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture)</MudText>
+
+                    <MudSpacer />
+
+                    <MudChip T="string"
+                             Class="drawer-status-chip-style flex-shrink-0"
+                             Variant="Variant.Filled"
+                             OnClick="@OnDrawerAction">
+                        @DrawerStatusText
+                    </MudChip>
+
+                    <!-- Drawer Icon -->
+                    <MudIconButton Icon="@AppIcons.Outlined.Inbox"
+                                   Size="Size.Medium"
+                                   OnClick="OpenDrawerHardware"
+                                   Disabled="@(!IsCashDrawerConnected)"
+                                   Style="color: #13181D" />
+                </MudStack>
+            </MudItem>
+
+            <!-- Divider -->
+            <MudItem xs="12">
+                <div class="drawer-divider-style"></div>
+            </MudItem>
+
+            <!-- Location and Event -->
+            @if (ShowLocationEvent)
+            {
+                <MudItem xs="12">
+                    <MudStack Row="false"
+                              Spacing="1"
+                              AlignItems="AlignItems.Start"
+                              Justify="Justify.FlexStart">
+
+                        <!-- Location -->
+                        <MudMenu MaxHeight="300"
+                                 Class="align-self-start">
+                            <ActivatorContent>
+                                <MudStack Class="drawer-widget-location-event-container"
+                                          Row="true"
+                                          Spacing="1"
+                                          AlignItems="AlignItems.Center">
+
+                                    <MudIcon Icon="@AppIcons.Outlined.Location"
+                                             Size="Size.Small"
+                                             Class="drawer-widget-location-event-icon" />
+
+                                    <MudText Class="@LocationTextClass">@LocationText</MudText>
+
+                                    @if (!HasLocationSelection)
+                                    {
+                                        <MudIcon Icon="@AppIcons.Outlined.ChevronDown"
+                                                 Size="Size.Small"
+                                                 Class="drawer-widget-location-event-icon" />
+                                    }
+
+                                </MudStack>
+                            </ActivatorContent>
+                            <ChildContent>
+                                @foreach (var location in AvailableLocations)
+                                {
+                                    <MudMenuItem T="LocationModel"
+                                                 OnClick="@(() => OnLocationSelection(location))">
+                                        @location.Name
+                                    </MudMenuItem>
+                                }
+                            </ChildContent>
+                        </MudMenu>
+
+                        <!-- Event -->
+                        <MudMenu MaxHeight="300"
+                                 Disabled="@(!HasEvents)"
+                                 Class="align-self-start">
+                            <ActivatorContent>
+                                <MudStack Class="drawer-widget-location-event-container"
+                                          Row="true"
+                                          Spacing="1"
+                                          AlignItems="AlignItems.Center">
+
+                                    <MudIcon Icon="@AppIcons.Outlined.Map"
+                                             Size="Size.Small"
+                                             Class="drawer-widget-location-event-icon" />
+
+                                    <MudText Class="@EventTextClass">@EventText</MudText>
+
+                                    @if (HasEvents)
+                                    {
+                                        <MudIcon Icon="@AppIcons.Outlined.ChevronDown"
+                                                 Size="Size.Small"
+                                                 Class="drawer-widget-location-event-icon" />
+                                    }
+
+                                </MudStack>
+                            </ActivatorContent>
+                            <ChildContent>
+                                @foreach (var events in AvailableEvents)
+                                {
+                                    <MudMenuItem T="EventModel"
+                                                 OnClick="@(() => OnEventSelection(events))">
+                                        @events.Name
+                                    </MudMenuItem>
+                                }
+                            </ChildContent>
+                        </MudMenu>
+
+                    </MudStack>
+                </MudItem>
+            }
+
+            <!-- Payment Method -->
+            <MudItem xs="12">
+                <MudStack Row="true"
+                          Spacing="2"
+                          AlignItems="AlignItems.Stretch"
+                          Wrap="Wrap.Wrap">
+
+                    @foreach (var methods in DrawerPreCloseData.TotalAmounts.OrderBy(x => x.PaymentMethod.ToString()))
+                    {
+                        <MudStack Row="false"
+                                  Justify="Justify.FlexStart"
+                                  Spacing="1"
+                                  Class="payment-method-container-style">
+                            <MudText Class="payment-method-label-style">@methods.PaymentMethod.ToPascalSplit()</MudText>
+                            <MudText Class="payment-method-label-style">@methods.Amount.FormatCurrency()</MudText>
+                        </MudStack>
+                    }
+
+                </MudStack>
+            </MudItem>
+
+            <MudItem xs="12">
+                <MudSpacer />
+            </MudItem>
+
+        </MudGrid>
+    }
+
+    @if (IsLoading)
+    {
+        <LoaderComponent MarginTopPercentage="0" />
+    }
+</div>

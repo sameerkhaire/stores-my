@@ -1,0 +1,210 @@
+@using MudBlazor
+
+<style>
+    .quick-filter-chip {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 16px;
+        font-weight: 400;
+        user-select: none;
+        border: 1px solid transparent;
+    }
+
+        .quick-filter-chip.unselected {
+            background-color: @AppColors.White;
+            border-width: 1px;
+            font-weight: 400;
+            color: #282D30;
+            border-color: var(--light-gray-color);
+        }
+
+        .quick-filter-chip.selected {
+            border-width: 1px;
+            font-weight: 400;
+            color: var(--green-color);
+            border-color: var(--green-color);
+            background-color: var(--green-background-color);
+        }
+
+    .modifier-title {
+        color: #1F2830;
+        font-size: var(--Typography-Sizes-font-size-200, 14px);
+        font-style: normal;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .chip-inner {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .bold {
+        font-weight: 700;
+    }
+
+    .price-badge {
+        font-size: .80rem;
+        padding: 2px 6px;
+        color: #13181D;
+        font-weight: 600;
+        border-radius: 9999px;
+        background-color: rgba(94, 119, 145, 0.09);
+    }
+</style>
+
+<div class="mb-2">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+        <MudText Class="modifier-title">@Group.Name</MudText>
+        @if (Group.Required)
+        {
+            <MudText Class="bold" Color="Color.Error">*</MudText>
+        }
+        @if (ShowSelectionCounter && Group.SelectionLimit is int lim && lim > 0)
+        {
+            <MudText Typo="Typo.caption" Class="text-secondary">@($"({_selected.Count}/{lim} selected)")</MudText>
+        }
+    </MudStack>
+
+    <MudChipSet T="string" MultiSelection="@(Group.Type == ModifierType.Multi)">
+        @foreach (var opt in Group.Options)
+        {
+            var selected = _selected.Contains(opt.OptionId);
+            var atLimit = LimitReached && !selected;   @* unlimited when lim <= 0 *@
+
+            <MudChip T="string"
+                     Class=@($"quick-filter-chip {(selected ? "selected" : "unselected")}")
+                     Selected="selected"
+                     Disabled="@atLimit"
+                     OnClick="() => Toggle(opt.OptionId)">
+                <div class="chip-inner">
+                    @if (opt.IsDefault)
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.StarBorder"
+                                 Style="max-height:16px; max-width:16px"
+                                 Size="Size.Small" />
+                    }
+                    <span>@opt.Label</span>
+                    <span class="price-badge">@MoneyFmt.ShowImpact(opt.PriceImpact)</span>
+                </div>
+            </MudChip>
+        }
+    </MudChipSet>
+</div>
+
+@code {
+    [Parameter] public ModifierGroupDto Group { get; set; } = default!;
+    [Parameter] public SelectionDto Selection { get; set; } = default!;
+    [Parameter] public EventCallback<SelectionDto> OnSelectionChanged { get; set; }
+    [Parameter] public bool ShowSelectionCounter { get; set; } = false;
+    [Parameter] public bool ShowLimitReachedMessage { get; set; } = true;
+
+    private HashSet<string> _selected = new(StringComparer.Ordinal);
+    private bool _suppressEmit;
+
+    /// <summary>
+    /// Indicates whether the multiselect group has reached its selection limit.
+    /// A non-positive limit (null or 0) is treated as “unlimited”.
+    /// </summary>
+    private bool LimitReached
+        => Group.Type == ModifierType.Multi
+           && Group.SelectionLimit is int lim
+           && lim > 0
+           && _selected.Count >= lim;
+
+    /// <summary>
+    /// Lifecycle: initialize local selection by mirroring the parent-provided
+    /// <see cref="Selection"/> without emitting changes upstream.
+    /// </summary>
+    protected override void OnInitialized()
+    {
+        SyncFromParent();            // ?? no self-seeding of defaults here
+    }
+
+    /// <summary>
+    /// Lifecycle: keep local selection in sync with <see cref="Selection"/> on
+    /// parameter updates. Suppresses emissions during sync to avoid loops.
+    /// </summary>
+    protected override void OnParametersSet()
+    {
+        SyncFromParent();            // stays in lockstep with parent
+    }
+
+    /// <summary>
+    /// Synchronizes local chip selection from the parent <see cref="Selection"/>.
+    /// Suppresses outbound events during the sync. Does not invent defaults.
+    /// </summary>
+    private void SyncFromParent()
+    {
+        var incoming = new HashSet<string>(
+            (Selection?.OptionIds ?? new List<string>())
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Select(id => id.Trim()),
+            StringComparer.Ordinal
+        );
+
+        if (!_selected.SetEquals(incoming))
+        {
+            _suppressEmit = true;
+            _selected = incoming;
+
+            // Safety: trim locally if parent sent more than limit (shouldn't happen,
+            // parent enforces; but keep guard to avoid UI enabling past limit)
+            if (Group.Type == ModifierType.Multi && Group.SelectionLimit is int lim && lim > 0 && _selected.Count > lim)
+            {
+                _selected = _selected.Take(lim).ToHashSet(StringComparer.Ordinal);
+            }
+
+            _suppressEmit = false;
+        }
+    }
+
+    /// <summary>
+    /// Handles user toggling a chip. Single groups are deselectable; multi groups
+    /// enforce the selection limit only when &gt; 0. Emits the updated selection
+    /// to the parent.
+    /// </summary>
+    /// <param name="id">Option id being toggled.</param>
+    private void Toggle(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return;
+
+        if (Group.Type == ModifierType.Single)
+        {
+            // Deselectable single: clicking the same chip again clears it
+            if (_selected.Contains(id)) _selected.Clear();
+            else { _selected.Clear(); _selected.Add(id); }
+        }
+        else
+        {
+            if (_selected.Contains(id)) _selected.Remove(id);
+            else
+            {
+                var lim = Group.SelectionLimit ?? 0;
+                if (lim <= 0 || _selected.Count < lim) _selected.Add(id);  // unlimited when lim <= 0
+            }
+        }
+
+        Emit();
+    }
+
+    /// <summary>
+    /// Emits the current chip selection to the parent via
+    /// <see cref="OnSelectionChanged"/>.
+    /// </summary>
+    private void Emit()
+    {
+        if (_suppressEmit) return;
+
+        OnSelectionChanged.InvokeAsync(new SelectionDto
+        {
+            GroupId = Group.GroupId,
+            Type = Group.Type,
+            OptionIds = _selected.ToList()
+        });
+    }
+}

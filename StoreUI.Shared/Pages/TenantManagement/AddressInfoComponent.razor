@@ -1,0 +1,524 @@
+﻿@using StoreInterface.Models.Common
+@using StoreInterface.Models.Info
+@using StoreInterface.Models.Tenant
+@using System.ComponentModel.DataAnnotations
+<style>
+    .item-container-style {
+        padding: 16px;
+        border-width: 1px;
+        border-radius: 4px;
+        border-color: @AppColors.BorderColor;
+    }
+
+    .div-divider-style {
+        height: 2px;
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .title {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .mud-switch {
+        justify-content: end;
+        margin: 0px !important;
+        margin-inline: 0px !important;
+        vertical-align: top !important;
+    }
+
+    .label {
+        font-size: 12px;
+        font-weight: bold;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .text-field {
+        font-size: 16px;
+        font-weight: normal;
+        color: @AppColors.TextColor;
+    }
+
+        .text-field input,
+        .text-field textarea {
+            margin: 0px !important;
+            padding: 8px 12px !important;
+        }
+
+            .text-field input::placeholder,
+            .text-field textarea::placeholder {
+                font-size: 16px;
+                font-weight: normal;
+                opacity: 1 !important;
+                color: @AppColors.Black_64_visible !important;
+            }
+
+    .required:after {
+        content: "*";
+        color: red;
+        margin-left: 2px;
+    }
+
+    .mud-input-control.no-margin {
+        margin: 0 !important;
+    }
+</style>
+
+<MudStack Spacing="0">
+    <div class="div-divider-style mt-2" />
+    <MudGrid Spacing="0">
+        <MudItem sm="1" md="2" lg="3" />
+        <MudItem sm="10" md="8" lg="6">
+            <MudStack Spacing="6" Class="pt-9 pb-4">
+                <MudPaper Elevation="0"
+                          Outlined="true"
+                          Class="item-container-style">
+
+                    <MudGrid Spacing="0">
+                        @* Title *@
+                        <MudItem xs="12" Class="d-flex align-center">
+                            <MudStack Row Spacing="2" AlignItems="AlignItems.Center">
+                                <MudIcon Icon="@AppIcons.Outlined.AddressInfo" Color="Color.Secondary" Size="Size.Small" />
+                                <MudText Class="title">@Strings.AddressInformation</MudText>
+                            </MudStack>
+                        </MudItem>
+
+                        @* Horizontal Diviver *@
+                        <MudItem xs="12">
+                            <div class="div-divider-style my-4" />
+                        </MudItem>
+
+                        @* First Name *@
+                        <MudItem xs="6">
+                            <LabeledInputTextField Class="pr-2"
+                                                   MaxLength="50"
+                                                   Label="@Strings.FirstName"
+                                                   @bind-Text="Address.FirstName"
+                                                   Placeholder="@Strings.EnterFirstName" />
+                        </MudItem>
+
+                        @* Last Name *@
+                        <MudItem xs="6">
+                            <LabeledInputTextField Class="pl-2"
+                                                   MaxLength="50"
+                                                   Label="@Strings.LastName"
+                                                   @bind-Text="Address.LastName"
+                                                   Placeholder="@Strings.EnterLastName" />
+                        </MudItem>
+
+                        @* Company Name *@
+                        <MudItem xs="12">
+                            <LabeledInputTextField Class="mt-4"
+                                                   MaxLength="128"
+                                                   Label="@Strings.CompanyName"
+                                                   @bind-Text="Address.CompanyName"
+                                                   Placeholder="@Strings.EnterCompanyName" />
+                        </MudItem>
+
+
+                        @* Address Line 1 *@
+                        <MudItem xs="12">
+                            <LabeledInputTextField Class="mt-4"
+                                                   MaxLength="255"
+                                                   Label="@Strings.AddressLine1"
+                                                   @bind-Text="Address.Address1"
+                                                   Placeholder="@Strings.EnterAddressLine1" />
+                        </MudItem>
+
+                        @* Address Line 2 *@
+                        <MudItem xs="12">
+                            <LabeledInputTextField Class="mt-4"
+                                                   MaxLength="255"
+                                                   Label="@Strings.AddressLine2"
+                                                   @bind-Text="Address.Address2"
+                                                   Placeholder="@Strings.EnterAddressLine2" />
+                        </MudItem>
+
+                        @* Country *@
+                        <MudItem xs="12">
+
+                            <MudText Typo="Typo.body2" Class="label mt-4">@Strings.Country</MudText>
+                            <MudAutocomplete T="string"
+                                             Placeholder="@Strings.SelectCountry"
+                                             AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                             Variant="Variant.Outlined"
+                                             Margin="Margin.Dense"
+                                             Immediate="true"
+                                             MaxItems="100"
+                                             @bind-Value="SelectedCountryName"
+                                             SearchFunc="@SearchCountry"
+                                             ResetValueOnEmptyText="true" />
+
+                        </MudItem>
+
+                        @* Company Name *@
+                        <MudItem xs="4">
+                            <LabeledInputTextField MaxLength="64"
+                                                   Class="mt-4 pr-2"
+                                                   Label="@Strings.City"
+                                                   @bind-Text="Address.City"
+                                                   Placeholder="@Strings.EnterCity" />
+                        </MudItem>
+
+                        @* Address Line 1 *@
+                        <MudItem xs="4">
+                            <MudText Typo="Typo.body2" Class="label mt-4 mb-1 pl-2 pr-2">@Strings.State</MudText>
+                            <MudAutocomplete T="string"
+                                             Placeholder="@Strings.EnterState"
+                                             AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                             Variant="Variant.Outlined"
+                                             Margin="Margin.Dense"
+                                             Immediate="true"
+                                             Class="no-margin text-field"
+                                             MaxItems="100"
+                                             @bind-Value="SelectedStateName"
+                                             SearchFunc="@SearchState"
+                                             ResetValueOnEmptyText="true" />
+
+                        </MudItem>
+
+                        @* Address Line 2 *@
+                        <MudItem xs="4">
+                            @if (IsBrowser)
+                            {
+                                <LabeledInputTextField MaxLength="10"
+                                                       Class="mt-4 pl-2"
+                                                       Label="@Strings.PostalCode"
+                                                       Mask="@(new RegexMask(AppStrings.AllowNumberAndDashPattern))"
+                                                       @bind-Text="Address.PostalCode"
+                                                       Placeholder="@Strings.EnterPostalCode" />
+                            } else
+                            {
+                                <LabeledInputTextField MaxLength="10"
+                                                       Class="mt-4 pl-2"
+                                                       Label="@Strings.PostalCode"
+                                                       CustomInputMode="InputMode.numeric"
+                                                       @bind-Text="Address.PostalCode"
+                                                       Placeholder="@Strings.EnterPostalCode" />
+                            }
+                        </MudItem>
+
+                    </MudGrid>
+                </MudPaper>
+                @if (ActionBar != null)
+                {
+                    @ActionBar
+                }
+            </MudStack>
+        </MudItem>
+        <MudItem sm="1" md="2" lg="3" />
+    </MudGrid>
+</MudStack>
+
+@code {
+    /// <summary>
+    /// Optional action bar fragment to display below the address form.
+    /// </summary>
+    [Parameter] public RenderFragment? ActionBar { get; set; }
+
+    /// <summary>
+    /// The currently selected country.
+    /// </summary>
+    [Parameter] public CountryModel? SelectedCountry { get; set; }
+
+    /// <summary>
+    /// The currently selected country.
+    /// </summary>
+    [Parameter] public StateModel? SelectedState { get; set; }
+
+    /// <summary>
+    /// Event callback triggered when the selected country changes.
+    /// </summary>
+    [Parameter] public EventCallback<CountryModel?> SelectedCountryChanged { get; set; }
+
+    /// <summary>
+    /// Event callback triggered when the selected country changes.
+    /// </summary>
+    [Parameter] public EventCallback<StateModel?> SelectedStateChanged { get; set; }
+    /// <summary>
+    /// The list of available countries to select from.
+    /// </summary>
+    [Parameter] public List<CountryModel> Countries { get; set; } = new();
+
+    /// <summary>
+    /// The address model bound to the form fields.
+    /// </summary>
+    [Parameter, Required] public AddressModel Address { get; set; } = new();
+
+    /// <summary>
+    /// Validates the address form. Always returns true (placeholder for future validation logic).
+    /// </summary>
+    /// <returns>True if the form is valid; otherwise, false.</returns>
+    public bool Validate() => true;
+
+    /// <summary>
+    /// Gets the list of available states.
+    /// </summary>
+    [Parameter]
+    public List<StateModel> States { get; set; } = new();
+
+    /// <summary>
+    /// Indicates if the current environment is a browser (WebAssembly).
+    /// </summary>
+    private bool IsBrowser => OperatingSystem.IsBrowser();
+
+    /// <summary>
+    /// The actual text entered in the abbreviation input field. Defaults to an empty string
+    /// </summary>
+
+
+    /// <summary>
+    /// Gets or sets the name of the selected country.
+    /// </summary>
+    private string selectedCountryName = string.Empty;
+    public string SelectedCountryName
+    {
+        get
+        {
+            return selectedCountryName;
+        }
+        set
+        {
+            selectedCountryName = value;
+            var selectedCountry = Countries.FirstOrDefault(Item => Item.Name == value);
+            if (selectedCountry != null)
+            {
+                Address.Country = selectedCountry.Alpha2 ?? string.Empty;
+                SelectedCountry = selectedCountry;
+                _ = FetchStateCodes(selectedCountry.Alpha2 ?? string.Empty);
+            }
+        }
+    }
+
+
+    /// <summary>
+    /// Fetches state/province codes for the specified country and updates the local state list.
+    /// </summary>
+    /// <param name="countryCode">
+    /// The ISO country code (e.g., <c>US</c>, <c>CA</c>) used to request state data.
+    /// </param>
+    /// <returns>
+    /// A task that represents the asynchronous operation of fetching and updating state codes.
+    /// </returns>
+    /// <remarks>
+    /// If the request is successful, the <see cref="States"/> collection is cleared and repopulated
+    /// from the API response. If <see cref="selectedStateName"/> is not empty, this method attempts
+    /// to find a matching state by name and updates <see cref="Address.State"/> with its abbreviation.
+    /// If no matching state is found, both <see cref="Address.State"/> and <see cref="selectedStateName"/>
+    /// are reset to empty strings.
+    /// </remarks>
+    private async Task FetchStateCodes(string countryCode)
+    {
+
+        var responseWrapper = await TerminalData.DataApi.StateGet(new StoreInterface.Models.Info.StateRequest() { CountryCode = countryCode });
+        if (responseWrapper.IsSuccess && responseWrapper.Data != null)
+        {
+            States.Clear();
+            States.AddRange(responseWrapper.Data);
+            if (!string.IsNullOrEmpty(selectedStateName))
+            {
+                var state = States.FirstOrDefault(Item => Item.Name == selectedStateName);
+                if (state != null)
+                {
+                    Address.State = state.Abbreviation ?? string.Empty;
+                    SelectedState = state;
+                    _ = SelectedStateChanged.InvokeAsync(state);
+                }
+                else
+                {
+                    Address.State = string.Empty;
+                    selectedStateName = string.Empty;
+                    SelectedState = null;
+                    _ = SelectedStateChanged.InvokeAsync(null);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Searches the list of states by name and returns a list of matching state names.
+    /// </summary>
+    /// <param name="value">
+    /// The search text to match against state names.
+    /// If <c>null</c> or empty, all state names are returned.
+    /// </param>
+    /// <param name="token">
+    /// A <see cref="CancellationToken"/> that can be used to observe cancellation.
+    /// Currently not used inside this method.
+    /// </param>
+    /// <returns>
+    /// A task representing the asynchronous operation, containing a sequence of state names:
+    /// <list type="bullet">
+    /// <item>
+    /// <description>
+    /// If <paramref name="value"/> is <c>null</c> or empty, all state names.
+    /// </description>
+    /// </item>
+    /// <item>
+    /// <description>
+    /// If an exact match exists, all state names with the matched value moved to the first position.
+    /// </description>
+    /// </item>
+    /// <item>
+    /// <description>
+    /// Otherwise, only state names that contain <paramref name="value"/> (case-insensitive).
+    /// </description>
+    /// </item>
+    /// </list>
+    /// </returns>
+    private async Task<IEnumerable<string>> SearchState(string value, CancellationToken token)
+    {
+        var statesNameList = States.Select(item => item.Name ?? string.Empty).ToList();
+        if (string.IsNullOrEmpty(value))
+        {
+            return statesNameList;
+        }
+        if (statesNameList.Contains(value))
+        {
+            statesNameList.Remove(value);
+            statesNameList.Insert(0, value);
+            return statesNameList;
+        }
+        var filteredState = States.Select(item => item.Name ?? string.Empty).ToList().Where(x => x.Contains(value, StringComparison.InvariantCultureIgnoreCase)).ToList();
+        return filteredState;
+    }
+
+    /// <summary>
+    /// Gets or sets the name of the selected state.
+    /// </summary>
+    private string selectedStateName = string.Empty;
+    public string SelectedStateName
+    {
+        get
+        {
+            return selectedStateName;
+        }
+        set
+        {
+            selectedStateName = value;
+            var selectedState = States.FirstOrDefault(Item => Item.Name == value);
+            if (selectedState != null)
+            {
+                Address.State = selectedState.Abbreviation ?? string.Empty;
+                SelectedState = selectedState;
+                _ = SelectedStateChanged.InvokeAsync(selectedState);
+
+            }
+        }
+    }
+
+    /// <summary>
+    /// Searches the list of countries by name and returns a list of matching country names.
+    /// </summary>
+    /// <param name="value">
+    /// The search text to match against country names.
+    /// If <c>null</c> or empty, all country names are returned.
+    /// </param>
+    /// <param name="token">
+    /// A <see cref="CancellationToken"/> that can be used to observe cancellation.
+    /// Currently not used inside this method.
+    /// </param>
+    /// <returns>
+    /// A task representing the asynchronous operation, containing a sequence of country names:
+    /// <list type="bullet">
+    /// <item>
+    /// <description>
+    /// If <paramref name="value"/> is <c>null</c> or empty, all country names.
+    /// </description>
+    /// </item>
+    /// <item>
+    /// <description>
+    /// If an exact match exists, all country names with the matched value moved to the first position.
+    /// </description>
+    /// </item>
+    /// <item>
+    /// <description>
+    /// Otherwise, only country names that contain <paramref name="value"/> (case-insensitive).
+    /// </description>
+    /// </item>
+    /// </list>
+    /// </returns>
+    private async Task<IEnumerable<string>> SearchCountry(string value, CancellationToken token)
+    {
+        var countriesNameList = Countries.Select(item => item.Name ?? string.Empty).ToList();
+        if (string.IsNullOrEmpty(value))
+        {
+            return countriesNameList;
+        }
+        if (countriesNameList.Contains(value))
+        {
+            countriesNameList.Remove(value);
+            countriesNameList.Insert(0, value);
+            return countriesNameList;
+        }
+        var filteredCountry = Countries.Select(item => item.Name ?? string.Empty).ToList().Where(x => x.Contains(value, StringComparison.InvariantCultureIgnoreCase)).ToList();
+        return filteredCountry;
+    }
+
+    /// <summary>
+    /// Validates a US ZIP code (5-digit or ZIP+4 format).
+    /// </summary>
+    /// <param name="zip">
+    /// The ZIP code to validate. If <c>null</c>, empty, or whitespace,
+    /// the value is treated as valid and no error message is returned.
+    /// </param>
+    /// <returns>
+    /// <c>null</c> if the ZIP code is valid or not provided; otherwise,
+    /// an error message describing the expected format
+    /// (<c>12345</c> or <c>12345-6789</c>).
+    /// </returns>
+    private string? ValidateZip(string zip)
+    {
+        if (string.IsNullOrWhiteSpace(zip))
+            return null;
+
+        // US ZIP or ZIP+4
+        var regex = new System.Text.RegularExpressions.Regex(@"^\d{5}(-\d{4})?$");
+
+        if (!regex.IsMatch(zip))
+            return "Enter a valid ZIP code (12345 or 12345-6789)";
+
+        return null; // null/empty means valid
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var country = Countries.FirstOrDefault(item => item == SelectedCountry);
+
+        if (country != null)
+        {
+            await FetchStateCodes(country.Alpha2 ?? string.Empty);
+
+            if (Address.State != null)
+            {
+                var state = States.FirstOrDefault(item => item.Abbreviation == Address.State);
+
+                if (state != null)
+                {
+                    selectedStateName = state.Name ?? string.Empty;
+                }
+                else
+                {
+                    Address.State = string.Empty;
+                    selectedStateName = string.Empty;
+                    SelectedState = null;
+                    _ = SelectedStateChanged.InvokeAsync(null);
+                }
+            }
+
+            selectedCountryName = country.Name ?? string.Empty;
+            SelectedCountry = country;
+        }
+        else
+        {
+            Address.State = string.Empty;
+            Address.Country = string.Empty;
+            SelectedCountry = null;
+            SelectedState = null;
+            _ = SelectedStateChanged.InvokeAsync(null);
+        }
+
+        await base.OnInitializedAsync();
+    }
+}

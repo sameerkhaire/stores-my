@@ -1,0 +1,16 @@
+@using StoreUI.Pages.Navigation
+@using StoresUI.Shared.Resources
+
+<div @onclick="@OnNavMenuButtonClick">
+    <MudNavLink ActiveClass="nav-activation-style" Href="@Href">
+        <MudText Class="nav-drawer-text-style">@Title</MudText>
+    </MudNavLink>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnNavMenuButtonClick { get; set; }
+
+    [Parameter] public string Title { get; set; } = string.Empty;
+
+    [Parameter] public string Href { get; set; } = string.Empty;
+}

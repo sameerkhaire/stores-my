@@ -1,0 +1,581 @@
+@using MudBlazor.Utilities
+@using StoresUI.Shared
+
+<style>
+    .step-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        flex: 1;
+        min-width: 100px;
+        text-align: center;
+    }
+
+    /* Label below icon */
+    .step-label {
+        margin-top: 8px;
+        white-space: normal;
+        max-width: 200px;
+        color: @AppColors.TextColor;
+        font-size: 14px;
+        font-weight: 700;
+        text-wrap: wrap;
+    }
+
+    .step-label.disabled {
+        color: @AppColors.DisabledTextColor;
+    }
+
+    /* Circle icon */
+    .step-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 50% !important;
+        background-color: #aaa;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        z-index: 1;
+        position: relative;
+        transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .step-icon.completed {
+        background-color: @AppColors.SecondaryDarkGreenColor;
+        border: 2px solid @AppColors.SecondaryDarkGreenBorderColor;
+        color: @AppColors.White;
+    }
+
+    .step-icon.active {
+        background-color: @AppColors.BlueColorTransparent;
+        border: 2px solid @AppColors.InformationBlueBorder;
+        color: @AppColors.TextColor;
+    }
+
+    .step-icon.error {
+        background-color: @AppColors.RustyRed;
+        border: 2px solid @AppColors.Red;
+        color: @AppColors.Red;
+    }
+
+    .step-icon.disabled {
+        color: @AppColors.DisabledTextColor;
+        background-color: @AppColors.HigherGray;
+        border: 2px solid @AppColors.LighterGray;
+    }
+
+    .step-icon.default {
+        background-color: @AppColors.HigherGray;
+        border: 2px solid @AppColors.LighterGray;
+        color: @AppColors.TextColor;
+    }
+
+    /* Connector line */
+    .step-item.with-connector::before {
+        top: 24px; /* half of icon height */
+        z-index: 0;
+        content: '';
+        height: 2px;
+        position: absolute;
+        right: calc(50% + 24px + 6px); /* icon center + radius + 6px padding */
+        width: calc(100% - 48px - 12px); /* leave space before next icon */
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .step-item.with-connector.completed::before {
+        background-color: @AppColors.SecondaryDarkGreenColor;
+    }
+
+    .step-item.with-connector.active::before {
+        background-color: @AppColors.InformationBlueBorder;
+    }
+
+    .step-item.with-connector.error::before {
+        background-color: @AppColors.Red;
+    }
+
+    /* Vertical */
+
+    /* Vertical Step */
+    .step-item.vertical {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+    }
+
+    .step-item.vertical.flex-start {
+        align-items: flex-start;
+        padding-top: 0;
+        margin-top: 0;
+    }
+
+    /* Vertical Label */
+    .step-item.vertical .step-label {
+        margin-left: 8px;
+        margin-top: 0;
+        text-align: left;
+    }
+
+    /* Only apply vertical centering of label when in flex-start mode */
+    .step-item.vertical.flex-start .step-label-wrapper {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+    }
+
+    .step-item.vertical.flex-start .step-label {
+        margin-left: 8px;
+        margin-top: 6px;
+        text-align: left;
+    }
+    
+    /* Vertical connector line */
+    .step-item.vertical.with-connector::before {
+        content: '';
+        position: absolute;
+        top: calc(-1 * (50% - 30px));
+        left: 24px; /* align with the center of the icon */
+        width: 2px; /* thickness of the line */
+        background-color: @AppColors.BackgroundGrey;
+        height: calc(100% - 48px - 12px); /* leave space before the next icon */
+        z-index: 0;
+    }
+
+    .step-item.vertical.with-connector.flex-start::before {
+        content: '';
+        position: absolute;
+        top: calc(-1 * (100% - 54px));
+        left: 24px; /* align with the center of the icon */
+        width: 2px; /* thickness of the line */
+        height: calc(100% - 48px - 12px); /* leave space before the next icon */
+        z-index: 0;
+    }
+
+    .step-item.vertical.with-connector.completed::before,
+    .step-item.vertical.with-connector.flex-start.completed::before {
+        background-color: @AppColors.SecondaryDarkGreenColor;
+    }
+
+    .step-item.vertical.with-connector.active::before,
+    .step-item.vertical.with-connector.flex-start.active::before {
+        background-color: @AppColors.InformationBlueBorder;
+    }
+
+    .step-item.vertical.with-connector.error::before,
+    .step-item.vertical.with-connector.flex-start.error::before {
+        background-color: @AppColors.Red;
+    }
+
+    .step-icon-wrapper {
+        cursor: pointer;
+    }
+
+        .step-icon-wrapper.disable {
+            cursor: not-allowed;
+        }
+
+</style>
+
+<div class="@StepItemClass">
+    <div class="@StepIconWrapperClass" @onclick="OnStepClick">
+        <div class="@StepIconClass">
+            @if (Completed)
+            {
+                <MudIcon Icon="@(Icons.Material.Filled.Check)"/>
+            }
+            else if (WizardStepTemplate != null)
+            {
+                @WizardStepTemplate
+            }
+            else
+            {
+                @(StepIndex + 1)
+            }
+        </div>
+    </div>
+    <div class="step-label-wrapper">
+        <div class="step-label @(Disabled ? "disabled" : "")">@Title</div>
+    </div>
+</div>
+
+@code {
+    #region Fields
+
+    private bool _disposed;
+    private bool _canClick = true;
+
+    #endregion
+
+    #region Properties
+
+    [CascadingParameter] public StoreStepper? Parent { get; set; }
+
+    /// <summary>
+    /// The title of this step.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to <c>empty</c>.
+    /// </remarks>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The child content to be rendered inside the step.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Whether this step is the current one being displayed.
+    /// </summary>
+    public bool IsActive => Parent?.ActiveStep == this;
+
+    /// <summary>
+    /// Whether the user can skip this step.
+    /// </summary>
+    /// <remarks>
+    /// Avoid directly setting this property; use <see cref="SetSkippableAsync"/> instead.
+    /// </remarks>
+    [Parameter]
+    public bool Skippable { get; set; }
+
+    /// <summary>
+    /// Occurs when <see cref="Skippable"/> has changed.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> SkippableChanged { get; set; }
+
+    /// <summary>
+    /// Whether this step is completed.
+    /// </summary>
+    /// <remarks>
+    ///
+    /// Avoid directly setting this property; use <see cref="SetCompletedAsync"/> instead.
+    /// </remarks>
+    [Parameter]
+    public bool Completed { get; set; }
+
+    /// <summary>
+    /// Occurs when <see cref="Completed"/> has changed.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> CompletedChanged { get; set; }
+
+    /// <summary>
+    /// Prevents this step from being selected.
+    /// </summary>
+    /// <remarks>
+    /// Avoid directly setting this property; use <see cref="SetDisabledAsync"/> instead.
+    /// </remarks>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Occurs when <see cref="Disabled"/> has changed.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> DisabledChanged { get; set; }
+
+    /// <summary>
+    /// Whether this step has an error.
+    /// </summary>
+    /// <remarks>
+    /// Avoid directly setting this property; use <see cref="SetHasErrorAsync"/> instead.
+    /// </remarks>
+    [Parameter]
+    public bool HasError { get; set; }
+
+    /// <summary>
+    /// Occurs when <see cref="HasError"/> has changed.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> HasErrorChanged { get; set; }
+
+    /// <summary>
+    /// Gets or sets the order of this step within the stepper.
+    /// </summary>
+    /// <remarks>
+    /// In some cases, the order of the steps may not match the order in which they are rendered.
+    /// Use this property to explicitly specify the order of the step within the stepper.
+    /// Not so reliable
+    /// </remarks>
+    [Parameter]
+    public int Order { get; set; }
+
+    /// <summary>
+    /// Template used to display content inside the rounded circular border of the step.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? WizardStepTemplate { get; set; }
+
+    /// <summary>
+    /// Gets the index of this step within the parent stepper.
+    /// </summary>
+    /// <remarks>
+    /// Returns <c>-1</c> if the parent is not set.
+    /// </remarks>
+    private int StepIndex => Parent?.GetStepIndex(this) ?? -1;
+
+    /// <summary>
+    /// Gets a value indicating whether the stepper is in vertical orientation.
+    /// </summary>
+    private bool Vertical => Parent?.Vertical ?? false;
+
+    private bool ShowConnector => Parent != null && Parent.GetStepIndex(this) != 0;
+
+    private string StepItemClass =>
+        new CssBuilder("step-item")
+            .AddClass("vertical", Vertical)
+            .AddClass("completed", Completed)
+            .AddClass("with-connector", ShowConnector)
+            .AddClass("error", HasError && !Completed)
+            .AddClass("flex-start", !Parent?.Centered ?? true)
+            .AddClass("active", IsActive && !Completed && !HasError)
+            .ToString();
+
+    private string StepIconClass =>
+        new CssBuilder("step-icon")
+            .AddClass("completed", Completed)
+            .AddClass("error", HasError && !Completed)
+            .AddClass("active", IsActive && !Completed && !HasError)
+            .AddClass("disabled", Disabled && !Completed && !HasError && !IsActive)
+            .AddClass("default", !Completed && !HasError && !IsActive && !Disabled)
+            .ToString();
+
+    private string StepIconWrapperClass =>
+        new CssBuilder("step-icon-wrapper")
+            .AddClass("disable", !_canClick)
+            .ToString();
+
+    #endregion
+
+    #region Commands
+
+    private async Task OnStepClick()
+    {
+        // Evaluate can-click asynchronously (supports sync or async parent delegates)
+        var canClick = await EvaluateCanClickAsync();
+
+        if (Disabled || !canClick)
+            return;
+
+        if (Parent?.OnStepClick != null && Parent.OnStepClick.HasDelegate)
+        {
+            await Parent.OnStepClick.InvokeAsync(this);
+        }
+    }
+
+    #endregion
+
+    private async Task RefreshParent()
+    {
+        if (Parent is not null)
+        {
+            await Parent!.RefreshAsync();
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Parent?.RegisterStep(this);
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        await UpdateCanClickAsync();
+    }
+
+    /// <summary>
+    /// Tries to evaluate the parent-provided CanClickStep delegate in a way that supports:
+    /// - sync: Func<StepItem, bool>
+    /// - async: Func<StepItem, Task<bool>> or Func<StepItem, ValueTask&lt;bool&gt;>
+    /// Falls back to true when no delegate is provided.
+    /// </summary>
+    private async Task<bool> EvaluateCanClickAsync()
+    {
+        if (Parent?.CanClickStep == null)
+            return true;
+
+        var del = Parent.CanClickStep as Delegate;
+        if (del == null)
+            return true;
+
+        try
+        {
+            var result = del.DynamicInvoke(this);
+            switch (result)
+            {
+                case Task<bool> tb:
+                    return await tb;
+                case ValueTask<bool> vtb:
+                    return await vtb;
+                case bool b:
+                    return b;
+                case Task t:
+                    await t;
+                    return true;
+                default:
+                    return true;
+            }
+        }
+        catch
+        {
+            // If the delegate invocation fails, disallow clicking to be safe.
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Asynchronously evaluates the parent-provided <c>CanClickStep</c> delegate and updates the component's clickability state.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> that completes when evaluation and any necessary UI update have finished.</returns>
+    private async Task UpdateCanClickAsync()
+    {
+        var newValue = await EvaluateCanClickAsync();
+        if (newValue != _canClick)
+        {
+            _canClick = newValue;
+            // Re-render to reflect class change
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <see cref="Completed"/> parameter, and optionally refreshes the parent <see cref="StoreStepper"/>.
+    /// </summary>
+    public async Task SetCompletedAsync(bool value, bool refreshParent = true)
+    {
+        Completed = value;
+
+        if (CompletedChanged.HasDelegate)
+            await CompletedChanged.InvokeAsync(value);
+
+        if (refreshParent)
+            await RefreshParent();
+    }
+
+    /// <summary>
+    /// Sets the <see cref="HasError"/> parameter, and optionally refreshes the parent <see cref="StoreStepper"/>.
+    /// </summary>
+    public async Task SetHasErrorAsync(bool value, bool refreshParent = true)
+    {
+        HasError = value;
+
+        if (HasErrorChanged.HasDelegate)
+            await HasErrorChanged.InvokeAsync(value);
+
+        if (refreshParent)
+            await RefreshParent();
+    }
+
+    /// <summary>
+    /// Sets the <see cref="Disabled"/> parameter, and optionally refreshes the parent <see cref="StoreStepper"/>.
+    /// </summary>
+    public async Task SetDisabledAsync(bool value, bool refreshParent = true)
+    {
+        Disabled = value;
+
+        if (DisabledChanged.HasDelegate)
+            await DisabledChanged.InvokeAsync(value);
+
+        if (refreshParent)
+            await RefreshParent();
+    }
+
+    /// <summary>
+    /// Sets the <see cref="Skippable"/> parameter, and optionally refreshes the parent <see cref="StoreStepper"/>.
+    /// </summary>
+    public async Task SetSkippableAsync(bool value, bool refreshParent = true)
+    {
+        Skippable = value;
+
+        if (SkippableChanged.HasDelegate)
+            await SkippableChanged.InvokeAsync(value);
+
+        if (refreshParent)
+            await RefreshParent();
+    }
+
+    /// <summary>
+    /// Releases resources used by this component.
+    /// </summary>
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed)
+            return;
+
+        _disposed = true;
+        var p = Parent;
+        if (p is not null)
+            await p.RemoveStepAsync(this);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether this step is located before the active step.
+    /// </summary>
+    /// <remarks>
+    /// Behavior and edge cases:
+    /// - Returns <c>false</c> if <see cref="Parent"/> is <c>null</c> because the step cannot be compared.
+    /// - Finds the index of the step in the parent that currently has <see cref="IsActive"/> == <c>true</c>.
+    ///   - If there is no active step (<c>activeStepIndex &lt; 0</c>), returns <c>false</c>.
+    /// - If this step is not registered with the parent (<c>GetStepIndex(this) &lt; 0</c>), returns <c>false</c>.
+    /// - Otherwise, returns <c>true</c> when this step's index is strictly less than the active step's index.
+    ///
+    /// Examples:
+    /// - If the active step index is 2 and this step's index is 0 or 1, this property returns <c>true</c>.
+    /// - If no active step exists, this property returns <c>false</c>.
+    /// </remarks>
+    public bool IsBeforeActiveStep
+    {
+        get
+        {
+            if (Parent is null)
+                return false;
+
+            // Index of the active step with IsActive == true, or -1 if none.
+            var activeStepIndex = Parent.Steps.FindIndex(s => s.IsActive);
+            if (activeStepIndex < 0)
+                return false; // no active step
+
+            var myIndex = Parent.GetStepIndex(this);
+            if (myIndex < 0)
+                return false; // this step is not registered
+
+            return myIndex < activeStepIndex;
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether this step is located before the first step that currently has an error.
+    /// </summary>
+    /// <remarks>
+    /// This property:
+    /// - Returns <c>false</c> when <c>Parent</c> is <c>null</c>, when the step is not registered with the parent,
+    ///   or when no step in the parent has <see cref="HasError"/> set to <c>true</c>.
+    /// - Otherwise, returns <c>true</c> if this step's index is strictly less than the index of the first errored step.
+    /// </remarks>
+    public bool IsBeforeErrorStep
+    {
+        get
+        {
+            if (Parent is null)
+                return false;
+
+            // Index of the first step with HasError == true, or -1 if none.
+            var firstErrorIndex = Parent.Steps.FindIndex(s => s.HasError);
+            if (firstErrorIndex < 0)
+                return true; // no error steps
+
+            var myIndex = Parent.GetStepIndex(this);
+            if (myIndex < 0)
+                return false; // this step is not registered
+
+            return myIndex < firstErrorIndex;
+        }
+    }
+}

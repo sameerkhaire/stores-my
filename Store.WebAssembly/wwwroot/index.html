@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>i3Store</title>
+    <base href="/" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/app-loading.css" />
+    <link rel="stylesheet" href="css/store-theme.css" />
+    <link rel="stylesheet" href="css/store-button-styles.css?v=7.8" />
+    <link rel="stylesheet" href="css/print.css?v=1.0" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link href="Store.WebAssembly.styles.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/custom-app.css" />
+    <link rel="stylesheet" href="css/app-override.css" />
+    <link rel="stylesheet" href="css/animation.css" />
+    <link rel="stylesheet" href="css/transactions.css?v=1.0" />
+    <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
+    <link href="_content/StoreUI.Pages/css/Store.css" rel="stylesheet" />
+    <link href="_content/StoreUI.Pages/css/mud-fast-dialog.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- Add this to your index.html or _Host.cshtml -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill/dist/quill.core.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill/dist/quill.bubble.css" />
+
+    <!-- Load performance monitoring first to capture metrics from the very beginning -->
+    <script src="js/PerformanceMonitor.js?v=1.0"></script>
+</head>
+
+<body>
+    <div id="app" style="height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <img src="_content/StoreUI.Pages/Images/storeweblogo.png" class="app-logo" width="180" height="72">
+        <div role="progressbar"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-live="polite"
+             class="app-loading-progress"
+             style="margin-top: 16px;">
+            <div class="progress-linear-bars">
+                <div class="progress-linear-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>
+    <script>
+        // Prevent JSInterop exceptions if mud brazor is not ready
+        window.cachePaymentTokens ||= function () { return false; };
+    </script>
+    <script src="_content/StoreUI.Pages/js/IframeEvent.js?v=3.2"></script>
+    <script src="_content/StoreUI.Pages/js/Moby.js?v=3.2"></script>
+    <script src="_content/StoreUI.Pages/js/payment-overlay.js?v=3.2"></script>
+    <script src="_framework/blazor.webassembly.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.0/dist/JsBarcode.all.min.js"></script>
+    <script src="js/barcode.js?v=1.0"></script>
+    <script src="js/camera.js?v=2.1"></script>
+    <script src="js/download.js?"></script>
+    <script src="js/print.js?v=1.0"></script>
+    <script src="js/CommonScript.js"></script>
+
+    <!-- Print related scripts -->
+    <script type="module" src="js/print/functions.js?v=1.0"></script>
+    <script type="module" src="js/print/browser.js?v=1.1"></script>
+    <script type="module" src="js/print/modal.js?v=1.0"></script>
+    <script type="module" src="js/print/prints.js?v=1.1"></script>
+    <script type="module" src="js/print/html.js?v=1.0"></script>
+    <script type="module" src="js/print/image.js?v=1.0"></script>
+    <script type="module" src="js/print/init.js?v=1.1"></script>
+    <script type="module" src="js/print/json.js?v=1.0"></script>
+    <script type="module" src="js/print/pdf.js?v=1.0"></script>
+    <script type="module" src="js/print/raw-html.js?v=1.1"></script>
+    <script type="module" src="js/print/screen.js?v=1.1"></script>
+
+    <!--MudBlazor Start-->
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+
+    <!--PowerBi-->
+    <script src="https://cdn.jsdelivr.net/npm/powerbi-client@2.19.1/dist/powerbi.min.js"></script>
+
+    <script src="js/PowerBIReport.js?v=1.5"></script>
+
+
+    <!--Script to assign --blazor-load-percentage variable to aria-valuenow property-->
+    <script>
+        const progressEl = document.querySelector('.app-loading-progress');
+        const progressBar = document.querySelector('.progress-linear-bar');
+
+        const updateAriaValue = () => {
+            const style = getComputedStyle(document.documentElement);
+            const percentage = style.getPropertyValue('--blazor-load-percentage').trim();
+
+            if (percentage && progressEl && progressBar) {
+                const numericValue = parseFloat(percentage); // Convert to percentage if needed
+                progressEl.setAttribute('aria-valuenow', numericValue.toFixed(0)); // Round to nearest integer
+
+                const translateXValue = (numericValue - 100) + '%'; // Calculate translateX value
+                progressBar.style.transform = `translateX(${translateXValue})`; // Set transform property
+            }
+        };
+
+        // Use MutationObserver to detect changes in the style attribute
+        const observer = new MutationObserver(() => {
+            updateAriaValue();
+        });
+
+        // Observe changes to the style attribute of the root element
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+
+        // Initial update
+        updateAriaValue();
+
+        // Initialize performance monitoring when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.initPerformanceMonitoring) {
+                window.initPerformanceMonitoring();
+                console.log('Performance monitoring initialized for WebAssembly');
+            }
+        });
+    </script>
+</body>
+
+</html>

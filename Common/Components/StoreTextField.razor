@@ -1,0 +1,45 @@
+﻿<style>
+    .required-asterisk {
+        color: red;
+        margin-left: 2px;
+    }
+
+    .text-field-label {
+        font-size: 10px; /* Set text field label size to 10px */
+    }
+
+    .mud-input {
+        font-size: 10px; /* Set MudTextField input size to 10px */
+        padding: 2px; /* Reduce padding to decrease height */
+    }
+
+    .custom-text-field {
+        height: 30px; /* Set a custom height for the text field */
+        margin-top: 5px; /* Optional: Add a little spacing on top */
+    }
+</style>
+
+@if (!string.IsNullOrEmpty(TopLabel))
+{
+    if (IsCompulsary == false)
+    {
+        <MudText Typo="Typo.subtitle1" class="semi-bold-text text-field-label">@TopLabel</MudText>
+    }
+    else
+    {
+        <MudText Typo="Typo.subtitle1" class="semi-bold-text text-field-label">@TopLabel<span class="required-asterisk">*</span></MudText>
+    }
+}
+
+<MudTextField @bind-Value="@Value"
+              Label="@Label"
+              Variant="@Variant"
+              Margin="@Margin"
+              Class="text-field-label custom-text-field"       
+              Disabled="@Disabled"
+              Style="height:30px;"
+              @bind-Error="@IsError"
+              @bind-ErrorText="@ErrorMessage"
+              RequiredError="@RequiredMessage"
+              Validation="@Validation"
+              Lines="@Lines"/>

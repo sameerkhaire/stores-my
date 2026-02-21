@@ -1,0 +1,44 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <NullabilityInfoContextSupport>true</NullabilityInfoContextSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<PackageReference Include="TextCopy" Version="6.2.1" />
+	<PackageReference Include="MudBlazor" Version="7.8.0" />
+	<PackageReference Include="ZXingBlazor" Version="1.1.5" />
+    <PackageReference Include="Heron.MudCalendar" Version="2.0.3" />
+	<PackageReference Include="MudExRichTextEditor" Version="1.0.9" />
+    <PackageReference Include="Blazored.LocalStorage" Version="4.5.0" />
+	<PackageReference Include="Blazored.SessionStorage" Version="2.4.0" />
+	<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.8.0" />
+	<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.20" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="8.0.15" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StoreUI.Shared\StoreUI.Pages.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Services\BlePrinterService.cs">
+      <ExcludeFromCurrentConfiguration>true</ExcludeFromCurrentConfiguration>
+    </Compile>
+    <Compile Update="Services\BlePrinterService.cs">
+      <ExcludeFromCurrentConfiguration>true</ExcludeFromCurrentConfiguration>
+    </Compile>
+    <Compile Update="Services\BlePrinterService.cs">
+      <ExcludeFromCurrentConfiguration>true</ExcludeFromCurrentConfiguration>
+    </Compile>
+    <Compile Update="Services\CardReaderService.cs">
+      <ExcludeFromCurrentConfiguration>true</ExcludeFromCurrentConfiguration>
+    </Compile>
+  </ItemGroup>
+
+</Project>

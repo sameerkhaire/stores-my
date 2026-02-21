@@ -1,0 +1,64 @@
+﻿@using MudBlazor
+@using StoreUI.Pages.Components.Tabs
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoreUI.Pages.Pages.CommonComponents.Dialog
+<style>
+    .store-tab-style {
+        min-height: 42px !important;
+        height: 42px !important;
+    }
+</style>
+<StoreDialog>
+
+    <HeaderContent>
+        <MudStack Row Class="d-flex" Style="align-items:center;">
+            <MudImage Alt="@Labels.DiscountTag" Src="@AppStrings.DiscountIconPath" Height="16" Width="16" />
+            <MudText Class="font-16-weight-700 mr-2">@DiscountDetails.Name</MudText>
+            <MudText Class="@(DiscountApi.GetStatusStyle(DiscountDetails))">@DiscountApi.GetStatusOfDiscount(DiscountDetails)</MudText>
+            <MudSpacer />
+            <StoreIconButton AriaLabel="@Buttons.Close" Icon="@Icons.Material.Rounded.Close" Size="Size.Small" OnClick="@OnClickOfClose" />
+        </MudStack>
+    </HeaderContent>
+
+    <DialogContent>
+        <div style="height: 360px;">
+            <StoreTabs Class="store-tab-style" BadgeClass="font-12-weight-700">
+
+                <!-- Discount information -->
+                <TabItem Title="@Strings.DiscountInformation">
+                    <StoresDiscountInformationTabView Class="@DiscountInfoBoxStyle" DiscountApi="@DiscountApi" DiscountDetail="@DiscountDetails" />
+                </TabItem>
+
+                <!-- Promocodes section -->
+                <TabItem BadgeData="@(DiscountDetails.Codes.Count.ToString())" Title="@Strings.Promocodes" ShowDivider="false">
+                    <StoresPromocodesTabView DiscountApi="@DiscountApi" DiscountDetail="@DiscountDetails" />
+                </TabItem>
+
+            </StoreTabs>
+        </div>
+        @if (IsLoading)
+        {
+            <LoaderComponent MarginTopPercentage="0" />
+        }
+    </DialogContent>
+
+    <DialogActions>
+        <MudStack Row Spacing="2" Class="justify-content-end d-flex">
+            @if (DiscountApi.HasPermission(Permission.DiscountEdit))
+            {
+                <StoreButton AriaLabel="@Buttons.Edit"  Class="positive-green-enabled-button px-5" OnClick="@OnClickOfEditDiscount">
+                    <MudImage Alt="@Buttons.Edit" Src="@AppStrings.EditWhiteIconPath" Height="16" Width="16" Class="mr-2" />
+                    @Strings.Edit
+                </StoreButton>
+            }
+            @if (DiscountApi.HasPermission(Permission.DiscountDelete))
+            {
+                <StoreButton AriaLabel="@Buttons.Delete" Class="error-red-enabled-button px-5" OnClick="@OnClickOfDeleteDiscount">
+                    <MudImage Alt="@Buttons.Delete" Src="@AppStrings.DeleteIconPath" Height="16" Width="16" Class="mr-2" />
+                    @Strings.Delete
+                </StoreButton>
+            }
+        </MudStack>
+    </DialogActions>
+
+</StoreDialog>

@@ -1,0 +1,263 @@
+﻿@* 
+COMPONENT: DeviceComponent
+PURPOSE: Renders a compact card for a single device, displaying identifying information,
+connection state, and device-specific controls within a MudBlazor-based UI.
+
+STRUCTURE:
+- Header: Device name and delete button
+- Connection method chip
+- First divider (margin varies by device type)
+- Conditional defaul printer toggle and second divider
+- Footer: State chip, progress indicator, and connect/disconnect actions
+
+PARAMETERS:
+- Device: Required model containing name, type, state, and configuration
+- OnConnect: Callback when user initiates device connection
+- OnDisconnect: Callback when user initiates device disconnection
+- OnDelete: Callback when user deletes the device
+- OnDefaultChanged: Callback when user toggles default printer status
+
+STYLING: Uses MudBlazor Row/Column layouts and CssBuilder for computed styles.
+State-dependent styling and button visibility manage the UI based on device connection status.
+*@
+
+@using System.ComponentModel.DataAnnotations
+@using MudBlazor.Utilities
+@using StoresUI.Shared.Extensions
+@using StoresUI.Shared.Models.DeviceConfig
+
+<OutlinedCard Class="pa-4">
+
+    <Column AlignItems="@AlignItems.Start" Spacing="0">
+
+        @* Header: device name and connection method chip *@
+        <Row AlignItems="@AlignItems.Center" Justify="@Justify.SpaceBetween" Style="width: 100%" Spacing="2">
+
+            <MudText Typo="@Typo.body1" Class="bold">@Device.Name</MudText>
+
+            <MudIconButton Size="@Size.Small"
+                           Color="@Color.Error"
+                           OnClick="@OnDeleteDevice"
+                           Icon="@AppIcons.Outlined.Delete"
+                           Disabled="@(Device.Connected || Device.Connecting)"
+                           Ripple="@(!(Device.Connected || Device.Connecting))" />
+
+        </Row>
+        
+        <MudChip T="string" Color="@Color.Default" Size="@Size.Small" Class="device-config">@Device.ConnectionMethod.GetResourceText()</MudChip>
+
+        @* First dividing line whose margin classes depend on device type *@
+        <MudDivider Class="@FirstDividerStyleClass" />
+
+        @* Receipt printer specific controls: mark as default toggle and a second divider *@
+        @if (Device.IsReceiptPrinter)
+        {
+            @* Default Printer Toggle *@
+            <MudCheckBox T="bool"
+                         Class="device-config"
+                         Value="@Device.Default"
+                         Color="@Color.Primary"
+                         Label="@Labels.SetAsDefault"
+                         UncheckedColor="@Color.Default"
+                         ValueChanged="@DefaultToggleChanged" />
+
+            <MudDivider Class="@SecondDividerStyleClass" />
+        }
+
+        @* Footer row: state chip and conditional connect/disconnect buttons *@
+        <Row AlignItems="@AlignItems.Center" Justify="@Justify.SpaceBetween" Style="width: 100%">
+
+            <MudChip T="ConnectionState"
+                     Class="device-config"
+                     Value="@Device.State"
+                     Color="@(Device.Connected ? Color.Primary : Color.Secondary)"
+                     Icon="@(Device.Connected ? AppIcons.Outlined.Check : AppIcons.Outlined.AlertOnly)">
+                @Device.State.GetResourceText()
+            </MudChip>
+            
+            @if (Device.Connecting || Device.Disconnecting)
+            {
+                <MudProgressCircular Indeterminate Size="@Size.Small" Color="@Color.Primary" />
+            }
+
+            @if (Device.Connected)
+            {
+                <MudButton Size="@Size.Small"
+                           Color="Color.Tertiary"
+                           Variant="Variant.Filled"
+                           OnClick="@OnDisconnectDevice"
+                           Ripple="@(OnDisconnect != null)"
+                           Disabled="@(OnDisconnect == null)">
+                    @Buttons.Disconnect
+                </MudButton>
+            }
+            
+            @if (Device.Disconnected)
+            {
+                <MudButton Size="@Size.Small"
+                           Color="Color.Primary"
+                           Variant="Variant.Filled"
+                           OnClick="@OnConnectDevice"
+                           Ripple="@(OnConnect != null)"
+                           Disabled="@(OnConnect == null)">
+                    @Buttons.Connect
+                </MudButton>
+            }
+
+        </Row>
+
+    </Column>
+
+</OutlinedCard>
+
+@code {
+    /// <summary>
+    /// Gets or sets the device to render.
+    /// 
+    /// This required parameter receives a Device instance that supplies all display data
+    /// (Name, ConnectionMethod, State) and UI control flags (IsReceiptPrinter, Connected,
+    /// Disconnected, Connecting, Disconnecting, Default). A new default Device instance
+    /// is created if no value is provided.
+    /// 
+    /// Default: new Device()
+    /// </summary>
+    [Parameter, Required]
+    public Device Device { get; set; } = new();
+    
+    /// <summary>
+    /// Gets or sets the optional callback invoked when the user clicks the delete button.
+    /// 
+    /// The callback is triggered with the current Device instance as its parameter.
+    /// The delete button is disabled while the device is connected or connecting.
+    /// If this parameter is null, the delete button remains disabled.
+    /// </summary>
+    [Parameter]
+    public EventCallback<Device>? OnDelete { get; set; }
+
+    /// <summary>
+    /// Gets or sets the optional callback invoked when the user clicks the connect button.
+    /// 
+    /// The callback is triggered with the current Device instance as its parameter.
+    /// The connect button appears only when the device is in a disconnected state.
+    /// If this parameter is null, the connect button is disabled.
+    /// </summary>
+    [Parameter]
+    public EventCallback<Device>? OnConnect { get; set; }
+
+    /// <summary>
+    /// Gets or sets the optional callback invoked when the user toggles the default printer checkbox.
+    /// 
+    /// The callback is triggered after the Device.Default property is updated.
+    /// This parameter is only relevant for receipt printer devices.
+    /// </summary>
+    [Parameter]
+    public EventCallback<Device>? OnDefaultChanged { get; set; }
+
+    /// <summary>
+    /// Gets or sets the optional callback invoked when the user clicks the disconnect button.
+    /// 
+    /// The callback is triggered with the current Device instance as its parameter.
+    /// The disconnect button appears only when the device is connected.
+    /// If this parameter is null, the disconnect button is disabled.
+    /// </summary>
+    [Parameter]
+    public EventCallback<Device>? OnDisconnect { get; set; }
+
+    /// <summary>
+    /// Backing field for FirstDividerStyleClass to cache computed CSS classes.
+    /// </summary>
+    private string _firstDividerStyleClass = string.Empty;
+
+    /// <summary>
+    /// Gets the computed CSS classes for the first divider element.
+    /// 
+    /// Uses CssBuilder to conditionally apply margin classes based on device type:
+    /// - For non-receipt-printer devices: "mt-3 mb-4"
+    /// - For receipt printer devices: "mt-3 mb-1"
+    /// 
+    /// The result is computed once and cached in the backing field to avoid
+    /// recomputation on subsequent renders.
+    /// </summary>
+    private string FirstDividerStyleClass
+    {
+        get
+        {
+            if (_firstDividerStyleClass == string.Empty)
+            {
+                _firstDividerStyleClass = new CssBuilder()
+                    .AddClass("mt-3 mb-4", Device.Type != DeviceType.ReceiptPrinter)
+                    .AddClass("mt-3 mb-1", Device.Type == DeviceType.ReceiptPrinter)
+                    .ToString();
+            }
+            return _firstDividerStyleClass;
+        }
+    }
+
+    /// <summary>
+    /// Backing field for SecondDividerStyleClass to cache computed CSS classes.
+    /// </summary>
+    private string _secondDividerStyleClass = string.Empty;
+
+    /// <summary>
+    /// Gets the computed CSS classes for the second divider element (receipt printer only).
+    /// 
+    /// Uses CssBuilder to conditionally apply margin classes based on device type:
+    /// - For non-receipt-printer devices: "my-4"
+    /// - For receipt printer devices: "mt-1 mb-4"
+    /// 
+    /// The result is computed once and cached in the backing field. This divider
+    /// is only rendered when Device.IsReceiptPrinter is true.
+    /// </summary>
+    private string SecondDividerStyleClass
+    {
+        get
+        {
+            if (_secondDividerStyleClass == string.Empty)
+            {
+                _secondDividerStyleClass = new CssBuilder()
+                    .AddClass("my-4", Device.Type != DeviceType.ReceiptPrinter)
+                    .AddClass("mt-1 mb-4", Device.Type == DeviceType.ReceiptPrinter)
+                    .ToString();
+            }
+            return _secondDividerStyleClass;
+        }
+    }
+
+    /// <summary>
+    /// Handles the delete button click event.
+    /// 
+    /// Invokes the OnDelete callback asynchronously with the current Device instance.
+    /// The callback is triggered without awaiting the result to keep the event handler synchronous.
+    /// </summary>
+    private void OnDeleteDevice() => OnDelete?.InvokeAsync(Device);
+
+    /// <summary>
+    /// Handles the connect button click event.
+    /// 
+    /// Invokes the OnConnect callback asynchronously with the current Device instance.
+    /// The callback is triggered without awaiting the result to keep the event handler synchronous.
+    /// </summary>
+    private void OnConnectDevice() => OnConnect?.InvokeAsync(Device);
+
+    /// <summary>
+    /// Handles the disconnect button click event.
+    /// 
+    /// Invokes the OnDisconnect callback asynchronously with the current Device instance.
+    /// The callback is triggered without awaiting the result to keep the event handler synchronous.
+    /// </summary>
+    private void OnDisconnectDevice() => OnDisconnect?.InvokeAsync(Device);
+
+    /// <summary>
+    /// Handles the default printer checkbox value change event.
+    /// 
+    /// Updates the Device.Default property with the new isDefault value, then invokes
+    /// the OnDefaultChanged callback asynchronously with the updated Device instance.
+    /// This method is only triggered for receipt printer devices.
+    /// </summary>
+    /// <param name="isDefault">The new value of the default printer checkbox.</param>
+    private void DefaultToggleChanged(bool isDefault)
+    {
+        Device.Default = isDefault;
+        OnDefaultChanged?.InvokeAsync(Device);
+    }
+}

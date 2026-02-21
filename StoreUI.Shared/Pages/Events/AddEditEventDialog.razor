@@ -1,0 +1,262 @@
+﻿@using StoreInterface.Models.Location
+@using StoreUI.Pages.Components.Common.StoreHierarchySelector
+@using StoreUI.Pages.Pages.CommonComponents.Dialog
+
+<style>
+    .event-dialog-icon {
+        fill: var(--muted-gray-color) !important;
+        margin-top: 42px;
+    }
+
+    .event-dialog-label {
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        color: var(--text-black) !important;
+    }
+
+</style>
+
+<StoreDialog IsLoading="@IsLoading">
+
+    <!--Header -->
+    <HeaderContent>
+        <MudStack Row="false"
+                  AlignItems="AlignItems.Stretch"
+                  Justify="Justify.Center">
+            <MudText Class="font-18-weight-700">@Title</MudText>
+        </MudStack>
+    </HeaderContent>
+
+    <!-- BodyContent -->
+    <DialogContent>
+        <MudStack Row="false"
+                  AlignItems="AlignItems.Stretch"
+                  Spacing="5">
+
+            <!-- Event Name -->
+            <MudStack Row="false"
+                      Spacing="1">
+                <MudText Class="event-dialog-label required">@Strings.Name</MudText>
+                <MudTextField T="string"
+                              @bind-Text="@(_editEvent.Name)"
+                              Immediate="true"
+                              Error="@(HasNameError)"
+                              ErrorText="@NameErrorText"
+                              MaxLength="50"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Placeholder="@Strings.EnterEventName" />
+            </MudStack>
+
+            <!-- Description -->
+            <MudStack Row="false"
+                      Spacing="1">
+                <MudText Class="event-dialog-label">@Strings.Description</MudText>
+                <MudTextField T="string"
+                              @bind-Text="@(_editEvent.Description)"
+                              Immediate="true"
+                              MaxLength="250"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Placeholder="@Strings.EnterDescription" />
+            </MudStack>
+
+            <!-- Tags -->
+            <LabeledChipInput MaxLength="25"
+                              Label="@Strings.Tags"
+                              ErrorText="@TagErrorText"
+                              @bind-Values="@(SelectedTags)"
+                              LabelClass="event-dialog-label"
+                              Placeholder="@Strings.EnterTags"
+                              ValidationPredicate="@OnTagValidation" />
+
+            <!-- Location -->
+            <MudStack Row="false"
+                      Spacing="1">
+                <MudText Class="@LocationLabelClass">@Strings.SelectLocations</MudText>
+                <StoreHierarchySelector TItem="LocationModel"
+                                        TKey="string"
+                                        Placeholder="@LocationPlaceholder"
+                                        Error="@(HasLocationError)"
+                                        ErrorText="@LocationErrorText"
+                                        AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                                        Items="@AvailableLocations"
+                                        SelectionMode="SelectionMode.MultiSelection"
+                                        @bind-SelectedValues="@SelectedLocations"
+                                        KeySelector="x => x.LocationId"
+                                        ParentIdSelector="x => x.ParentId"
+                                        TextSelector="x => x.Name"
+                                        AutoExpand />
+            </MudStack>
+
+            <!-- Event Date -->
+            <MudStack Row="true"
+                      AlignItems="AlignItems.Start"
+                      Spacing="2">
+
+                <!-- Start Date -->
+                <MudStack Row="false"
+                          Spacing="1"
+                          Class="flex-grow-1">
+                    <MudText Class="event-dialog-label">@Strings.StartDate</MudText>
+                    <MudDatePicker Date="@(_editEvent.StartDate)"
+                                   DateChanged="@OnStartDateChanged"
+                                   AutoClose="@false"
+                                   Adornment="Adornment.Start"
+                                   AdornmentIcon="@AppIcons.Outlined.Calendar"
+                                   DateFormat="MM/dd/yyyy"
+                                   Placeholder="MM/DD/YYYY"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense"
+                                   PickerVariant="PickerVariant.Dialog"
+                                   Error="@HasStartDateError"
+                                   ErrorText="@StartDateErrorText"
+                                   Clearable="true" />
+                </MudStack>
+
+                <MudIcon Icon="@AppIcons.Outlined.ArrowRight"
+                         Size="Size.Small"
+                         Class="event-dialog-icon" />
+
+                <!-- End Date -->
+                <MudStack Row="false"
+                          Spacing="1"
+                          Class="flex-grow-1">
+                    <MudText Class="event-dialog-label">@Strings.EndDate</MudText>
+                    <MudDatePicker Date="@(_editEvent.EndDate)"
+                                   DateChanged="@OnEndDateChanged"
+                                   AutoClose="@false"
+                                   Adornment="Adornment.Start"
+                                   AdornmentIcon="@AppIcons.Outlined.Calendar"
+                                   DateFormat="MM/dd/yyyy"
+                                   Placeholder="MM/DD/YYYY"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense"
+                                   PickerVariant="PickerVariant.Dialog"
+                                   Error="@HasEndDateError"
+                                   ErrorText="@EndDateErrorText"
+                                   Clearable="true" />
+                </MudStack>
+            </MudStack>
+
+            <!-- Event Start Time -->
+            <MudStack Row="true"
+                      AlignItems="AlignItems.Start"
+                      Spacing="2">
+
+                <MudStack Row="false"
+                          Spacing="1"
+                          Class="flex-grow-1">
+                    <MudText Class="event-dialog-label">@Strings.StartTime</MudText>
+                    <MudTimePicker AmPm="true"
+                                   Clearable="true"
+                                   AutoClose="false"
+                                   Margin="Margin.Dense"
+                                   TimeFormat="hh:mm tt"
+                                   Variant="Variant.Outlined"
+                                   Adornment="Adornment.Start"
+                                   Placeholder="@Strings.SelectTime"
+                                   PickerVariant="PickerVariant.Dialog"
+                                   AdornmentIcon="@AppIcons.Outlined.Clock"
+                                   TimeChanged="@OnEventStartHoursChanged"
+                                   Error="@HasEventStartTimeError"
+                                   Time="@(_eventStartTime)"
+                                   ErrorText="@EventStartTimeErrorText" />
+                </MudStack>
+
+                <MudIcon Icon="@AppIcons.Outlined.ArrowRight"
+                         Size="Size.Small"
+                         Class="event-dialog-icon" />
+
+                <!-- Event End Time -->
+                <MudStack Row="false"
+                          Spacing="1"
+                          Class="flex-grow-1">
+                    <MudText Class="event-dialog-label">@Strings.EndTime</MudText>
+                    <MudTimePicker AmPm="true"
+                                   Clearable="true"
+                                   AutoClose="false"
+                                   Margin="Margin.Dense"
+                                   TimeFormat="hh:mm tt"
+                                   Variant="Variant.Outlined"
+                                   Adornment="Adornment.Start"
+                                   Placeholder="@Strings.SelectTime"
+                                   PickerVariant="PickerVariant.Dialog"
+                                   AdornmentIcon="@AppIcons.Outlined.Clock"
+                                   TimeChanged="@OnEventEndHoursChanged"
+                                   Error="@HasEventEndTimeError"
+                                   Time="@(_eventEndTime)"
+                                   ErrorText="@EventEndTimeErrorText" />
+                </MudStack>
+            </MudStack>
+
+            <!-- Event Daily Hours -->
+            <MudStack Row="true"
+                      AlignItems="AlignItems.Start"
+                      Spacing="2">
+
+                <!-- Start Hours -->
+                <MudStack Row="false"
+                          Spacing="1"
+                          Class="flex-grow-1">
+                    <MudText Class="event-dialog-label">@Strings.DailyHours</MudText>
+                    <MudTimePicker AmPm="@true"
+                                   Clearable="true"
+                                   AutoClose="@false"
+                                   Margin="Margin.Dense"
+                                   TimeFormat="hh:mm tt"
+                                   Error="@HasStartTimeError"
+                                   Variant="Variant.Outlined"
+                                   Adornment="Adornment.Start"
+                                   ErrorText="@StartTimeErrorText"
+                                   Placeholder="@Strings.SelectTime"
+                                   TimeChanged="@OnStartHoursChanged"
+                                   PickerVariant="PickerVariant.Dialog"
+                                   AdornmentIcon="@AppIcons.Outlined.Clock"
+                                   Time="@(_editEvent.StartTime?.ToTimeSpan())" />
+                </MudStack>
+
+                <MudIcon Icon="@AppIcons.Outlined.ArrowRight"
+                         Size="Size.Small"
+                         Class="event-dialog-icon" />
+
+                <!-- End Hours -->
+                <MudTimePicker AmPm="@true"
+                               Clearable="true"
+                               AutoClose="@false"
+                               Class="flex-grow-1"
+                               Margin="Margin.Dense"
+                               TimeFormat="hh:mm tt"
+                               Style="margin-top: 25px"
+                               Error="@(HasEndTimeError)"
+                               Variant="Variant.Outlined"
+                               Adornment="Adornment.Start"
+                               ErrorText="@EndTimeErrorText"
+                               TimeChanged="@OnEndHoursChanged"
+                               Placeholder="@Strings.SelectTime"
+                               PickerVariant="PickerVariant.Dialog"
+                               AdornmentIcon="@AppIcons.Outlined.Clock"
+                               Time="@(_editEvent.EndTime?.ToTimeSpan())" />
+            </MudStack>
+
+        </MudStack>
+    </DialogContent>
+
+    <!-- Dialog Actions -->
+    <DialogActions>
+        <MudStack Row="true"
+                  StretchItems="StretchItems.All"
+                  Spacing="4">
+
+            <!-- Save Button -->
+            <StoreButton AriaLabel="@Strings.Save"
+                         Color="Color.Primary"
+                         OnClick="@OnSaveEvent">@Strings.Save</StoreButton>
+
+            <!-- Cancel Button -->
+            <StoreButton AriaLabel="@Strings.Cancel"
+                         Color="Color.Tertiary"
+                         OnClick="@Cancel">@Strings.Cancel</StoreButton>
+        </MudStack>
+    </DialogActions>
+</StoreDialog>

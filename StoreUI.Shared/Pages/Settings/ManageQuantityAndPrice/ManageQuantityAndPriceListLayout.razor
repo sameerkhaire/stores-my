@@ -1,0 +1,405 @@
+﻿@attribute [Route(Routes.NavRoutes.ManageQuantityAndPrice)]
+
+@using Common.Utility.Models.Inventory.Item
+@using MudBlazor
+@using StoreInterface.Models.Item;
+@using StoresUI.Shared.Utils
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+    .date-text-color {
+        color: @AppColors.HintGray;
+    }
+
+    .mud-icon-button:disabled {
+        color: #ffffff00 !important;
+    }
+
+    .items-table-header-style {
+        background-color: @AppColors.NegativeButtonBackGray;
+        color: @AppColors.PrimaryGray;
+    }
+
+    .wrap-text {
+        width: fit-content !important;
+        white-space: nowrap;
+    }
+
+    .col-width{
+        min-width: 200px !important;
+        width: 250px !important;
+    }
+
+    .small-col-width{
+        width: 50px !important;
+    }
+
+    .sub-table-title-background {
+        background-color: @AppColors.BackgroundDarkerGrey;
+    }
+
+    .padding-left-132{
+        padding-left: 132px;
+    }
+</style>
+
+<MudBreakpointProvider>
+
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert>
+        <MudLayout Class="screen-background-style no-print">
+            <div class="manage-drawer-root">
+            <MudStack Class="screen-white-card-style" Row="false" Spacing="0">
+                <MudText Typo="Typo.h5" Style="font-weight: bold">@Strings.ManageQuantityAndPrice</MudText>
+                <div class="div-divider-style mb-4 mt-2" />
+                <MudGrid Spacing="3">
+                    <MudItem xs="3" Class="mt-4">
+                        <SearchField FullWidth
+                                     Immediate
+                                     Placeholder="@Strings.SearchText"
+                                     Variant="MudBlazor.Variant.Outlined"
+                                     SearchTextChanged="@OnSearchTextChanged"
+                                     IsShowProgressIndicator="@GetIsShowLoader()" />
+                    </MudItem>
+                    <!-- Below code is for future use, as future ticket will have the filter mechanism. DO NOT DELETE THIS CODE. -->
+                    <MudItem xs="3" Class="align-content-end">
+                        @* <MudStack Row="false" Spacing="0" Class="mb-4">
+                            <AutoCompleteMultiSelectChipView IsRequired="false"
+                                                             T="CategoryModel"
+                                                             DisplayFunc="@DisplayFunc"
+                                                             TitleStyle="font-12-weight-700"
+                                                             CompressAfterNumberOfChips="3"
+                                                             PlaceHolderText="@Strings.SelectMultiple"
+                                                             AvailableItems="@(QuantityPriceApi.CategoryList)"
+                                                             Lablevalue="@Strings.Category"
+                                                             SelectedValues="@(QuantityPriceApi.SelectedCategories)"
+                                                             SelectedValuesChanged="@(values => OnChangeOfSelectedCategories(values))" />
+                        </MudStack> *@
+                    </MudItem>
+                    <MudItem xs="6" Class="align-content-center">
+                        <Row Justify="Justify.FlexEnd">
+                            <StoreButton OnClick="@OnClickOfBulkAdjust"
+                                         AriaLabel="@Strings.BulkChange"
+                                         Disabled="@(!IsAnyItemSelected())"
+                                         Variant="MudBlazor.Variant.Outlined">@Strings.BulkChange</StoreButton>
+                        </Row>
+                    </MudItem>
+                </MudGrid>
+                @if (QuantityPriceApi.ItemListing.Count > 0)
+                {
+                    <MudDataGrid Dense
+                                 ReadOnly
+                                 Height="65vh"
+                                 MultiSelection
+                                 SelectOnRowClick="false"
+                                 SortMode="@SortMode.None"
+                                 Items="@QuantityPriceApi.ItemListing"
+                                 HeaderClass="items-table-header-style"
+                                 SelectedItemsChanged="@((HashSet<ItemInfo> items) => OnSelectedItemsChanged(items))">
+                        <Columns>
+                            <HierarchyColumn T="ItemInfo" Class="small-col-width" ButtonDisabledFunc="@(item => item.ItemAttributes == null || item.ItemAttributes.Count == 0)" OpenIcon="@Icons.Material.Filled.KeyboardArrowUp" ClosedIcon="@Icons.Material.Filled.KeyboardArrowDown" />
+
+                            <TemplateColumn HeaderClass="font-16-weight-700 py-3" CellClass="small-col-width">
+                                <HeaderTemplate>
+                                    <MudCheckBox @bind-Value="AllItemsSelection" TriState="false" T="bool?" />
+                                </HeaderTemplate>
+                                <CellTemplate>
+                                    <MudCheckBox Value="@GetRowSelectionValue(context.Item)" ValueChanged="@(isSelected => OnRowCheckValueChange(isSelected, context.Item))" T="bool" />
+                                </CellTemplate>
+                            </TemplateColumn>
+
+                            <TemplateColumn HeaderClass="font-16-weight-700 py-3" CellClass="col-width" Title="@Strings.ItemNameSku">
+                                <CellTemplate>
+                                    @if ((context?.Item.Sku != null) && !(context?.Item.Sku.Equals(string.Empty) == true))
+                                    {
+                                        <MudStack Row="false" Spacing="1">
+                                            <MudText Class="font-14-weight-400">@context?.Item.Name</MudText>
+                                            <MudText Class="font-12-weight-400 date-text-color">@context?.Item.Sku</MudText>
+                                        </MudStack>
+                                    }
+                                    else
+                                    {
+                                        <MudText Class="font-14-weight-400 py-3">@context?.Item.Name</MudText>
+                                    }
+                                </CellTemplate>
+                            </TemplateColumn>
+
+                            <TemplateColumn HeaderClass="font-16-weight-700 py-3" CellClass="col-width" Title="@Strings.Category">
+                                <CellTemplate>
+                                    <MudText Class="font-12-weight-600 black-text-gray-color wrap-text">@QuantityPriceApi.GetCategoryName(context?.Item.CategoryId)</MudText>
+                                </CellTemplate>
+                            </TemplateColumn>
+
+                            <TemplateColumn HeaderClass="font-16-weight-700 py-3" CellClass="col-width" Title="@Strings.CurrentStock">
+                                <CellTemplate>
+                                    @if (QuantityPriceApi.IsQuantityFieldEditable(context.Item))
+                                    {
+                                        <MudNumericField T="int?"
+                                                         Lines="1"
+                                                         FullWidth
+                                                         MaxLength="5"
+                                                         HideSpinButtons
+                                                         Margin="Margin.Dense"
+                                                         Class="font-14-weight-400"
+                                                         Pattern="@AppStrings.AllowedDigitsPattern"
+                                                         Value="@(QuantityPriceApi.GetQuantityData(context.Item) ?? 0)"
+                                                         ValueChanged="@((newValue) => OnQuantityValueChange(context.Item, newValue ?? 0))"
+                                                         Variant="MudBlazor.Variant.Outlined" />
+                                    }
+                                    else
+                                    {
+                                        <MudText Class="font-14-weight-400">@QuantityPriceApi.GetQuantityDataForView(context.Item)</MudText>
+                                    }
+                                </CellTemplate>
+                            </TemplateColumn>
+
+                            <TemplateColumn HeaderClass="font-16-weight-700 py-3" CellClass="col-width" Title="@Strings.UnitPrice">
+                                <CellTemplate>
+                                    @if (context.Item.IsEditModeActive)
+                                    {
+                                        <MudTextField T="decimal"
+                                                      Lines="1"
+                                                      MaxLines="1"
+                                                      title=""
+                                                      Placeholder="@Strings.PricePlaceHolder"
+                                                      Margin="Margin.Dense"
+                                                      Error="@GetErrorFlagForPriceOfItem(context.Item.ItemId)"
+                                                      ErrorText="@Strings.PriceRangeValidationMessage"
+                                                      MaxLength="8"
+                                                      Class="font-14-weight-400"
+                                                      InputType="InputType.Number"
+                                                      Value="@context.Item.Price"
+                                                      ValueChanged="@((newValue) => OnPriceValueChange(context.Item, newValue))"
+                                                      Format="F2"
+                                                      Variant="MudBlazor.Variant.Outlined" />
+                                    }
+                                    else
+                                    {
+                                        <MudText Class="font-14-weight-400">@Utilities.GetPriceRange(context.Item.Price, null)</MudText>
+                                    }
+                                </CellTemplate>
+                            </TemplateColumn>
+
+                            <TemplateColumn HeaderClass="font-16-weight-700 py-3" CellClass="col-width" Title="@Strings.TotalValue">
+                                <CellTemplate>
+                                    <MudText Class="font-14-weight-400">@QuantityPriceApi.GetTotalPriceValueForItem(context.Item)</MudText>
+                                </CellTemplate>
+                            </TemplateColumn>
+
+                            <TemplateColumn HeaderClass="font-16-weight-700 py-3" CellClass="col-width" Title="@Strings.Status">
+                                <CellTemplate>
+                                    <MudText Class="@ItemStatusTextStyle(QuantityPriceApi.IsItemInStock(context.Item))">@QuantityPriceApi.GetItemStatus(context?.Item)</MudText>
+                                </CellTemplate>
+                            </TemplateColumn>
+
+                            @if (TerminalData.DataApi.StoreUser.HasAnyPermissions([Permission.ItemQuantityEdit]))
+                            {
+                                <TemplateColumn HeaderClass="font-16-weight-700 py-3" CellClass="col-width" Title="@Strings.Actions">
+                                    <CellTemplate>
+                                        @if (context.Item.IsEditModeActive)
+                                        {
+                                            <Column Spacing="1">
+                                                <MudTextField T="string"
+                                                              Margin="Margin.Dense"
+                                                              Style="width: 170px;"
+                                                              MaxLines="4"
+                                                              Lines="2"
+                                                              Error="@context.Item.IsErrorForProperReason"
+                                                              ErrorText="@context.Item.ErrorMsgForProperReason"
+                                                              MaxLength="255"
+                                                              Placeholder="@Strings.ReasonMandatory"
+                                                              Variant="MudBlazor.Variant.Outlined"
+                                                              ValueChanged="@((newValue) => OnReasonTextChange(context.Item, newValue))"
+                                                              Class="font-14-weight-400" />
+                                                <Row Spacing="1">
+                                                    <Row AlignItems="@AlignItems.Center">
+                                                        <StoreButton AriaLabel="@Strings.Save"
+                                                                     Variant="@MudBlazor.Variant.Text"
+                                                                     StartIcon="@AppIcons.Outlined.Check"
+                                                                     OnClick="@(() => OnItemDataSaveClick(context.Item))">
+                                                            @Strings.Save
+                                                        </StoreButton>
+                                                    </Row>
+                                                    <MudIconButton Icon="@AppIcons.Outlined.Close" OnClick="@(() => OnClickOfCancelSave(context.Item))" />
+                                                </Row>
+                                            </Column>
+                                        }
+                                        else
+                                        {
+                                            <StoreButton AriaLabel="@Strings.Edit"
+                                                         Variant="@MudBlazor.Variant.Text"
+                                                         StartIcon="@AppIcons.Outlined.Edit"
+                                                         OnClick="@(() => OnItemDataEditClick(context.Item))">
+                                                @Strings.Edit
+                                            </StoreButton>
+
+                                              <StoreIconButton AriaLabel="@Strings.Edit"
+                                                     Color="Color.Primary"
+                                                     Variant="@MudBlazor.Variant.Text"
+                                                     Icon="@AppIcons.Outlined.ChangeLog"
+                                                             OnClick="@(() => OnQuantityAndPriceHistory(context.Item))">
+                                           
+                                        </StoreIconButton>
+                                        } 
+
+                                    </CellTemplate>
+                                </TemplateColumn>
+                            }
+                        </Columns>
+                        <ChildRowContent>
+                            @if (context.Item.ItemAttributes != null)
+                            {
+                                var parentContext = context.Item;
+                                <MudStack Row="false" Spacing="0" Class="mx-n4 my-n1" StretchItems="StretchItems.All">
+                                    <MudText Class="font-14-weight-600 pt-4 pb-1 padding-left-132 sub-table-title-background">@Strings.ItemVariants</MudText>
+                                    <MudDataGrid Dense="true"
+                                                 ReadOnly="true"
+                                                 Elevation="0"
+                                                 Class="sub-table-title-background"
+                                                 Items="@context.Item.ItemAttributes"
+                                                 MultiSelection="true"
+                                                 SelectOnRowClick="false"
+                                                 SortMode="@SortMode.None"
+                                                 SelectedItemsChanged="@((HashSet<ItemAttributeModel> items) => OnSelectedItemAttributesChanged(items))">
+                                        <Columns>
+                                            <HierarchyColumn CellClass="small-col-width" T="ItemAttributeModel" ButtonDisabledFunc="@(item => true)" OpenIcon="@Icons.Material.Filled.KeyboardArrowUp" ClosedIcon="@Icons.Material.Filled.KeyboardArrowDown" />
+                                            <TemplateColumn CellClass="small-col-width">
+                                                <CellTemplate Context="ChildContext">
+                                                    <MudCheckBox Value="@GetAttributeRowSelectionValue(ChildContext.Item)" ValueChanged="@(isSelected => OnAttributeRowCheckValueChange(isSelected, ChildContext.Item))" T="bool" />
+                                                </CellTemplate>
+                                            </TemplateColumn>
+
+                                            <TemplateColumn CellClass="col-width">
+                                                <CellTemplate Context="ChildContext">
+                                                    <MudStack Row="false" Spacing="2">
+                                                        <MudText Class="font-14-weight-400">@GetVariantName(parentContext.Name, ChildContext.Item.Attributes)</MudText>
+                                                        <MudText Class="font-12-weight-400 date-text-color">@ChildContext?.Item.Sku</MudText>
+                                                    </MudStack>
+                                                </CellTemplate>
+                                            </TemplateColumn>
+
+                                            <TemplateColumn CellClass="col-width">
+                                                <CellTemplate Context="ChildContext">
+                                                    <MudText Class="font-12-weight-600 black-text-gray-color wrap-text">@QuantityPriceApi.GetCategoryName(parentContext?.CategoryId)</MudText>
+                                                </CellTemplate>
+                                            </TemplateColumn>
+
+                                            <TemplateColumn CellClass="col-width">
+                                                <CellTemplate Context="ChildContext">
+                                                    @if (context.Item.IsEditModeActive && context.Item.TrackInventory)
+                                                    {
+                                                        <MudNumericField T="int?"
+                                                                         Lines="1"
+                                                                         Margin="Margin.Dense"
+                                                                         MaxLength="5"
+                                                                         HideSpinButtons="true"
+                                                                         FullWidth="true"
+                                                                         Pattern="@AppStrings.AllowedDigitsPattern"
+                                                                         Value="@QuantityPriceApi.GetVariantQuantityData(ChildContext.Item, context.Item.TrackInventory)"
+                                                                         ValueChanged="@((newValue) => OnVariantQuantityValueChange(context.Item, ChildContext.Item, newValue ?? 0))"
+                                                                         Variant="MudBlazor.Variant.Outlined" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <MudText Class="font-14-weight-400">@QuantityPriceApi.GetVariantQuantityDataForView(ChildContext.Item, context.Item.TrackInventory)</MudText>
+                                                    }
+                                                </CellTemplate>
+                                            </TemplateColumn>
+
+                                            <TemplateColumn CellClass="col-width">
+                                                <CellTemplate Context="ChildContext">
+                                                    @if (context.Item.IsEditModeActive)
+                                                    {
+                                                        <MudTextField T="decimal?"
+                                                                      Lines="1"
+                                                                      MaxLines="1"
+                                                                      title=""
+                                                                      Placeholder="@Strings.PricePlaceHolder"
+                                                                      Margin="Margin.Dense"
+                                                                      ErrorText="@Strings.PriceRangeValidationMessage"
+                                                                      Error="@GetErrorFlagForPriceOfItem(ChildContext.Item.ItemId)"
+                                                                      MaxLength="8"
+                                                                      InputType="InputType.Number"
+                                                                      Value="@ChildContext.Item.Price"
+                                                                      ValueChanged="@((newValue) => OnVariantPriceValueChange(context.Item, ChildContext.Item, newValue))"
+                                                                      Format="F2"
+                                                                      Variant="MudBlazor.Variant.Outlined" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <MudText Class="font-14-weight-400">@Utilities.GetPriceRange(ChildContext.Item.Price, null)</MudText>
+                                                    }
+                                                </CellTemplate>
+                                            </TemplateColumn>
+
+                                            <TemplateColumn CellClass="col-width">
+                                                <CellTemplate Context="ChildContext">
+                                                    <MudText Class="font-14-weight-400">@QuantityPriceApi.GetVariantTotalPriceValueForItem(ChildContext.Item, context.Item.Price)</MudText>
+                                                </CellTemplate>
+                                            </TemplateColumn>
+
+                                            <TemplateColumn CellClass="col-width">
+                                                <CellTemplate Context="ChildContext">
+                                                    <MudText Class="@ItemStatusTextStyle(ChildContext.Item.Quantity == null ? true : (ChildContext.Item.Quantity > 0))">@QuantityPriceApi.GetItemVariantStatus(ChildContext?.Item)</MudText>
+                                                </CellTemplate>
+                                            </TemplateColumn>
+
+                                            <TemplateColumn CellClass="col-width">
+                                                <CellTemplate Context="ChildContext">
+                                                    <div />
+                                                </CellTemplate>
+                                            </TemplateColumn>
+
+                                        </Columns>
+
+                                    </MudDataGrid>
+
+                                </MudStack>
+                            }
+                        </ChildRowContent>
+                    </MudDataGrid>
+                    <MudStack Row="false" Spacing="0">
+                        <div class="div-divider-style mb-2" />
+                        <MudPagination ShowPreviousButton="true"
+                                       ShowNextButton="true"
+                                       Style="display:flex;place-content:center;margin:10px 10px 20px 10px;"
+                                       Color="Color.Secondary"
+                                       BoundaryCount="1"
+                                       MiddleCount="3"
+                                       Variant="MudBlazor.Variant.Text"
+                                       Count="NumberOfPages"
+                                       Selected="CurrentPage"
+                                       ShowPageButtons="true"
+                                       SelectedChanged="PageChanged" />
+                    </MudStack>
+                }
+                else
+                {
+                    <Column Class="center-horizontal center-vertical py-10 o-70" Style="height: 70vh">
+                        <MudImage Src="@AppStrings.ItemListIconPath" Height="36" Width="36" />
+                        <MudText Typo="Typo.h5" Style="width: 500px;" Align="Align.Center">@((MarkupString)Strings.NoItemFoundAddFromItems)</MudText>
+                    </Column>
+                }
+
+            </MudStack>
+            @if (IsLoading)
+            {
+                <LoaderComponent IsFullPageLoader="true" />
+            }
+             <!-- Price and Quantity History -->
+                <PriceAndQuantityHistory Open="@_isHistoryOpen"
+                         ItemName="@ItemName"
+                         QuantityAndPriceChangeLogModel="@_qauntityAndPriceHistoryEntries"
+                         IsLoading="@_isHistoryLoading"
+                         OpenChanged="@OnQuantityAndPriceHisotryOpenChanged" />
+            </div>
+        </MudLayout>
+    </MudHidden>
+
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert>
+        <MudLayout Class="screen-background-style no-print">
+            <div class="screen-white-card-style">
+            </div>
+        </MudLayout>
+    </MudHidden>
+
+</MudBreakpointProvider>

@@ -1,0 +1,200 @@
+@using Nextended.Core.Extensions
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+<style>
+
+    .check-table-container-style {
+        box-shadow: none;
+        border-color: @AppColors.BorderColor;
+        border-width: 1px;
+
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;     /* Firefox */
+    }
+
+    /* Hide scrollbar in Chrome, Safari and Opera */
+    .check-table-container-style::-webkit-scrollbar {
+        display: none;
+    }
+
+    .check-table-header-style {
+        border-color: @AppColors.BorderColor;
+        border-width: 1px;
+        background-color: @AppColors.HigherGray;
+    }
+
+    .check-table-header-style.selected {
+        background-color: @AppColors.SecondaryGreen_9;
+    }
+
+    .check-table-selectable-header-style {
+        border-color: @AppColors.BorderColor;
+        border-width: 1px;
+        background-color: @AppColors.LighterGray;
+    }
+
+    .check-header-text-style {
+        font-weight: 700;
+        font-size: 16px;
+        color: @AppColors.TextColor;
+    }
+
+    .check-selectable-header-text-style {
+        font-weight: 700;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+    .check-table-row-style {
+        background-color: @AppColors.HigherGray;
+        border-color: @AppColors.BorderColor;
+        border-width: 1px;
+        border-style: solid;
+        box-sizing: border-box;
+    }
+
+    .check-table-row-style.selected {
+        background-color: @AppColors.SecondaryGreen_9;
+    }
+
+    .check-table-row-text-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+    
+    .check-table-selected-row-style {
+        background-color: @AppColors.SecondaryIntenseGreen;
+    }
+
+    .total-checks-count-chip-style {
+        background-color: @AppColors.BackgroundGrey;
+        font-weight: 600;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+    .selected-checks-count-chip-style {
+        background-color: @AppColors.SecondaryIntenseGreen;
+        font-weight: 600;
+        font-size: 14px;
+        color: @AppColors.White;
+    }
+
+    .selected-checks-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 26px;
+        width: 2px;
+    }
+
+    .deselected-button-style {
+        color:  @AppColors.SecondaryIntenseGreen;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+    }
+    
+    .mud-table-cell {
+        padding: 12px;
+    }
+    
+    .check-table-no-scroll-container-style {
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;     /* Firefox */
+    }
+
+    .check-table-no-scroll-container-style::-webkit-scrollbar {
+        display: none;
+    }
+    
+</style>
+
+
+<MudTable Items="@Checks"
+          MultiSelection="true"
+          SelectedItems="@_selectedChecks"
+          SelectedItemsChanged="OnCheckSelectionChanged"
+          Hover="true"
+          Height="58vh"
+          CustomHeader="true"
+          ContainerClass="check-table-no-scroll-container-style"
+          Class="check-table-container-style"
+          RowClassFunc="RowClassFunc">
+
+    <ColGroup>
+        <col style="width: 48px;"/>
+        <col/>
+        <col/>
+        <col/>
+    </ColGroup>
+
+    <!-- Header -->
+    <HeaderContent>
+        <MudTHeadRow IgnoreCheckbox="true"
+                     Class="@(_selectedChecks.HasValues() ? "check-table-header-style selected" : "check-table-header-style")">
+            <MudTh colspan="4">
+                <MudStack Row="true"
+                          Spacing="0"
+                          AlignItems="AlignItems.Center">
+
+                    <!-- Select Checks -->
+                    @if (SelectedChecks.Any())
+                    {
+                        <MudText Class="check-header-text-style me-1">@Strings.SelectedChecks</MudText>
+                        
+                        <MudChip T="string"
+                                 Class="selected-checks-count-chip-style">
+                            @SelectedChecks.Count</MudChip>
+                        
+                        <div class="selected-checks-divider-style mx-3"></div>
+                        
+                        <MudButton Variant="Variant.Text"
+                                   Class="deselected-button-style"
+                                   OnClick="@DeselectAllChecks">@Strings.DeselectAll</MudButton>
+                    }
+                    else
+                    {
+                        <MudText Class="check-header-text-style">@Strings.SelectCheck</MudText>
+                    }
+                    
+                    <MudSpacer/>
+                    
+                    <!-- Total Checks -->
+                    <MudText Class="check-header-text-style">@Strings.TotalChecks</MudText>
+                    
+                    <MudChip T="string"
+                             Class="total-checks-count-chip-style">@Checks.Count</MudChip>
+                </MudStack>
+            </MudTh>
+        </MudTHeadRow>
+
+        <!-- Selectable Header -->
+        <MudTHeadRow Checkable="true"
+                     Class="check-table-selectable-header-style">
+            <MudTh>
+                <MudText Class="check-selectable-header-text-style">@Strings.CheckNumber</MudText>
+            </MudTh>
+            <MudTh>
+                <MudText Class="check-selectable-header-text-style">@Strings.Name</MudText>
+            </MudTh>
+            <MudTh>
+                <MudText Class="check-selectable-header-text-style">@Strings.Amount</MudText>
+            </MudTh>
+        </MudTHeadRow>
+    </HeaderContent>
+
+    <RowTemplate>
+        <MudTd DataLabel="@Strings.CheckNumber">
+            <MudText Class="check-table-row-text-style">@context.CheckNumber</MudText>
+        </MudTd>
+        
+        <!-- TODO: Need to fetch name from the database -->
+        <MudTd DataLabel="@Strings.Name">
+            <MudText Class="check-table-row-text-style">-</MudText>
+        </MudTd>
+        <MudTd DataLabel="@Strings.Amount">
+            <MudText Class="check-table-row-text-style">@GetFormattedAmount(context)</MudText>
+        </MudTd>
+    </RowTemplate>
+
+</MudTable>

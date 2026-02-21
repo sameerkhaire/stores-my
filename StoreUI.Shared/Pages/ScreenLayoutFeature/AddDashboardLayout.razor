@@ -1,0 +1,632 @@
+﻿@page "/adddashboardlayout"
+@using Common.Utility.Models
+@using Common.Utility.Models.ScreenLayoutModels
+@using StoreUI.Pages.Pages.CommonComponents.DashboardLayout
+@using StoreUI.Pages.Pages.CommonComponents.ScreenLayout
+@using StoresUI.Shared.Resources
+@attribute [StreamRendering]
+@using MudBlazor
+@using StoresUI.Shared
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoresUI.Shared.Utils
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+
+    .root-screen-background {
+        padding: 16px;
+        background-color: @AppColors.ScreenBackgroundGray;
+        height: calc((100vh) - (var(--mud-appbar-height)) - (var(--mud-appbar-height) / 4) + (30px));
+    }
+
+    .white-background-flat-card {
+        height: 100%;
+        padding: 16px;
+        overflow-y: auto;
+        border-radius: 4px;
+        background-color: @AppColors.White;
+    }
+
+    .background-blur-class {
+        backdrop-filter: blur(5px);
+    }
+
+    .required:after {
+        content: "*";
+        color: red; /* Change color as needed */
+        margin-left: 4px; /* Space between text and asterisk */
+        margin-right: 2px;
+    }
+
+    .text-label-style {
+        font-size: 14px;
+        margin-top: 10px;
+        font-weight: 700;
+        font: #1F2830;
+    }
+
+    .side-sheet-title-text-style {
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .title-lable-Text {
+        font-weight: 600;
+        color: #13181D;
+        font-size: 24px;
+        text-align: center;
+        padding-left: 0px;
+        padding-right: 20px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    .webtab-maindiv-style {
+        border-color: @AppColors.BorderColor;
+        border-radius: 4px;
+        border-width: 2px;
+        height: 80vh;
+        width: 100%;
+        padding-bottom: 50px;
+        margin-top: 6px;
+        overflow: auto;
+    }
+
+    .div-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+        margin-bottom: 6px;
+    }
+
+    .right-align {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .can-drop-class {
+        border-color: #00ff00dd;
+        border-width: 3px;
+        elevation: 8px;
+        padding: 8px;
+        z-index: 1;
+    }
+
+    .no-drop-class {
+        border-color: #ff0000dd;
+        border-width: 3px;
+        elevation: 8px;
+        padding: 8px;
+        z-index: 1;
+    }
+
+    .end-sheet-style {
+        background-color: @AppColors.White;
+        border-top-left-radius: 6px;
+        border-bottom-left-radius: 6px;
+    }
+
+    .mud-drop-item {
+        touch-action: none;
+        transform: translate3d(0px, 0px, 0px);
+    }
+
+    .no-widget-found-text-style {
+        color: @AppColors.LighterBlack
+    }
+
+    .no-widget-view-style {
+        justify-items: center;
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        padding-top: 200px;
+    }
+
+    .resizable {
+        resize: both;
+        overflow: auto;
+        border: 1px solid #ddd;
+        padding: 10px;
+        scrollbar-width: none;
+    }
+
+    .slider-block-style {
+        border-color: @AppColors.BorderColor;
+        border-width: 2px;
+        border-radius: 4px;
+    }
+
+    .edit-icon-button-shadow {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .grid-add-widget-icon-style {
+        width: 32px;
+        height: 32px;
+        align-self: center;
+        border-radius: 32px !important
+    }
+</style>
+
+
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+        <MudLayout Class="root-screen-background">
+            <MudBreakpointProvider OnBreakpointChanged="@((breakPoint) => SetHeightAndWidthForCell(breakPoint))" />
+            <div class="white-background-flat-card">
+                @* Title Row *@
+                <MudStack Row="true" Justify="Justify.SpaceBetween" Style="align-items: center; margin-bottom: 16px" Spacing="2">
+                    <MudText Typo="Typo.h5" Class="title-lable-Text">@ScreenTitle</MudText>
+                    <MudSpacer />
+                    <MudButton Class="positive-green-enabled-button" Style="width: 120px;" OnClick="@OnClickOfSaveButton">Save</MudButton>
+                    <MudButton Class="negative-gray-enabled-button" Style="width: 120px;" OnClick="@OnCancelClick">@AppStrings.Cancel</MudButton>
+                </MudStack>
+
+                @* Horizontal Divider *@
+                <div class="div-divider-style" />
+
+                @* Page Content *@
+                <MudGrid Spacing="3">
+                    @* Name Text Field *@
+                    <MudItem sm="4" md="3" lg="2">
+                        <MudStack Row="true" Spacing="2">
+                            <MudText Class="required text-label-style">@Strings.Name</MudText>
+                            <MudTextField Placeholder="@Strings.DashboardLayoutName"
+                                          Margin="Margin.Dense"
+                                          MaxLength="50"
+                                          Error="@IsErrorForProperName"
+                                          ErrorText="@NameFieldValidationMessage"
+                                          @bind-Value="DashboardLayoutDetailModel.Name"
+                                          Variant="Variant.Outlined" />
+                        </MudStack>
+                    </MudItem>
+
+                    @* Description Text Field *@
+                    <MudItem sm="5" md="4" lg="3">
+                        <MudStack Row="true" Spacing="2">
+                            <MudText Class="text-label-style">@AppStrings.Description</MudText>
+                            <MudTextField Placeholder="@Strings.DashboardLayoutDescription"
+                                          Margin="Margin.Dense"
+                                          Error="@IsErrorForProperDescription"
+                                          ErrorText="@DescFieldValidationMessage"
+                                          @bind-Value="DashboardLayoutDetailModel.Description"
+                                          MaxLength="250"
+                                          Variant="Variant.Outlined" />
+                        </MudStack>
+                    </MudItem>
+
+                    @* Button Bar *@
+                    <MudItem sm="12" md="5" lg="7">
+                        <MudStack Spacing="1" Class="right-align" Row="true">
+                            @* Merge Cell Button *@
+                            <MudButton Class="@GetMergeButtonOpacity()" OnClick="@OnClickOfMerge">@Strings.MergeCell</MudButton>
+
+                            @* Unmerge Cell Button *@
+                            <MudButton Class="@GetUnMergeButtonOpacity()" OnClick="@OnClickOfUnMerge">@Strings.UnmergeCells</MudButton>
+
+                            @* Reset Button *@
+                            <MudButton Class="@GetDeleteButtonOpacity()" OnClick="@OnClickOfDelete">@Strings.Reset</MudButton>
+                        </MudStack>
+                    </MudItem>
+                </MudGrid>
+
+                @* Page Content *@
+                <div class="webtab-maindiv-style">
+                    <center>
+                        <MudStack Row="false" Style="justify-content:center;margin-top:16px;">
+                            <MudGrid Spacing="0">
+
+                                @* Screen Size Selection Tabs *@
+                                <MudItem sm="12" Style="justify-items:center;justify-content:center;">
+                                    <ScreenLayoutTabComponent OnSelectionOfTab="@((tabEnum) => OnClickOfTab(tabEnum))" />
+                                </MudItem>
+
+                                @* Copy From Layout Dropdown *@
+                                <MudItem sm="7" Style="justify-items:left;margin-left: 16px;">
+                                    <MudStack Row="true" Spacing="1">
+                                        <MudStack Row="false" Style="width: 200px; justify-content:left" Spacing="0">
+                                            <MudText Class="text-label-style d-flex justify-self-center">@Strings.CopyScreenFrom</MudText>
+                                            <MudSelect Margin="Margin.Dense"
+                                                       Variant="Variant.Outlined"
+                                                       ToStringFunc="@(option => option.Name)"
+                                                       @bind-Value="@SelectedDeviceTypeScreenToCopy"
+                                                       Placeholder="@Strings.CopyScreenFromPlaceHolder"
+                                                       AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                                       T="LayoutCopyOption<DeviceTypeScreenLayoutConfiguration>">
+                                                @foreach (var item in FilteredAvailableDashboardLayoutsToCopyFrom)
+                                                {
+                                                    <MudSelectItem Value="@item">@item.Name</MudSelectItem>
+                                                }
+                                            </MudSelect>
+                                        </MudStack>
+                                        <StoreButton AriaLabel="@Strings.Copy" Variant="Variant.Outlined" Disabled="@(SelectedDeviceTypeScreenToCopy == null)" Class="ma-1 align-self-end" OnClick="@OnClickOfCopyButton">@Strings.Copy</StoreButton>
+                                    </MudStack>
+                                </MudItem>
+
+                                @* Rows & Column Dropdown *@
+                                <MudItem sm="4" lg="4" Style="display:flex;justify-content:flex-end;margin-right: 16px;">
+                                    <MudStack Row="true">
+                                        <MudStack Row="false" Spacing="0" Style="width: 100px">
+                                            <MudText Class="text-label-style" Style="min-width: 15%; width: 100%; justify-self:flex-start; display: flex;">@Strings.Rows</MudText>
+                                            <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                                       Variant="Variant.Outlined"
+                                                       Margin="Margin.Dense"
+                                                       FullWidth="true"
+                                                       Placeholder="@Strings.SelectNavigationTargetPlaceHolder"
+                                                       @bind-Value="@SelectedRows">
+                                                @foreach (var item in RowsAndColumnList)
+                                                {
+                                                    <MudSelectItem Value="@item.ToString()" Style="padding-left: 16px; padding-right: 16px;">@item.ToString()</MudSelectItem>
+                                                }
+                                            </MudSelect>
+                                        </MudStack>
+                                        <MudStack Row="false" Spacing="0" Style="width: 100px;">
+                                            <MudText Class="text-label-style" Style="min-width: 15%; width: 15%">@Strings.Columns</MudText>
+                                            <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                                       Variant="Variant.Outlined"
+                                                       Margin="Margin.Dense"
+                                                       FullWidth="true"
+                                                       Disabled="@(CurrentSelectedDeviceTypeEnum == ScreenLayoutDeviceTypeEnum.Mobile)"
+                                                       Placeholder="@Strings.SelectNavigationTargetPlaceHolder"
+                                                       @bind-Value="@SelectedColumns">
+                                                @foreach (var item in RowsAndColumnList)
+                                                {
+                                                    <MudSelectItem Value="@item.ToString()">@item.ToString()</MudSelectItem>
+                                                }
+                                            </MudSelect>
+                                        </MudStack>
+                                    </MudStack>
+                                </MudItem>
+
+                                @* Height / Width Slider To Update the merge cells Height / Width *@
+                                <MudItem xs="12">
+                                    @if (CurrentSelectedDeviceTypeEnum != ScreenLayoutDeviceTypeEnum.Mobile)
+                                    {
+                                        <MudStack Style="width:400px; justify-content:center;" Class="mt-2" Row Spacing="4">
+                                            @if (DisableHeight == false)
+                                            {
+                                                <MudStack Row="false" StretchItems="StretchItems.End" Class="slider-block-style px-4 py-2" Style="width:100%" Spacing="0">
+                                                    <MudText Typo="Typo.body2">Height</MudText>
+                                                    <MudSlider Style="width:100%" T="double" Size="Size.Small" Disabled="DisableHeight" Immediate="true" @bind-Value="@SliderHeight" Min="@GetMinHeight()" Max="@GetMaxHeight()" Step="0.05" Color="Color.Primary" />
+                                                </MudStack>
+                                            }
+                                            @if (DisableWidth == false)
+                                            {
+                                                <MudStack Row="false" StretchItems="StretchItems.End" Style="width:100%" Class="slider-block-style px-4 py-2" Spacing="0">
+                                                    <MudText Typo="Typo.body2">Width</MudText>
+                                                    <MudSlider Style="width:100%" T="double" Size="Size.Small" Disabled="DisableWidth" Immediate="true" @bind-Value="@SliderWidth" Min="@GetMinWidth()" Max="@GetMaxWidth()" Step="0.05" Color="Color.Primary" />
+                                                </MudStack>
+                                            }
+                                        </MudStack>
+                                    }
+                                </MudItem>
+                            </MudGrid>
+                        </MudStack>
+
+                        @* Dashboard Layout Creating Playground *@
+                        <div @ref="divSection">
+                            <MudDropContainer @ref="DropContainer"
+                                              ItemDropped="ItemUpdated"
+                                              NoDropClass="no-drop-class"
+                                              T="ScreenLayoutDetailsModel"
+                                              CanDropClass="can-drop-class"
+                                              Style="@GetDropContainerStyle()"
+                                              Items="@GetConfigBasedOnCurrentTab().DeviceTabScreenLayoutList"
+                                              Class="d-flex flex-wrap justify-content-center align-content-center mud-drop-item mt-4"
+                                              ItemsSelector="@((item,dropzone) => item.Identifier == dropzone)"
+                                              CanDrop="@( (item,identifier ) => GetWhetherItemCanBeDropped(item, identifier))">
+                                <ChildContent>
+                                    <MudTable Style="@GetTableStyle()" Elevation="0" Class="border-none" RowClass="border-none" Items="@GetConfigBaseDragModelOnCurrentTab()">
+                                        <RowTemplate>
+                                            @for (int i = 0; i < context.Columns.Count; i++)
+                                            {
+                                                var cell = context.Columns[i];
+                                                @* if(cell.Height!=0.0 && cell.Width!=0.0){ *@
+                                                var identifier = $"{@context.Row}{cell.column}";
+                                                <MudTd Style="@GetTdBlockStyle(context.Columns[i])" Class="border-none pa-0" rowspan="@cell.RowSpan" colspan="@cell.ColSpan">
+                                                    <MudDropZone Class="pa-0 mr-1" Style="margin-bottom:4px;" T="ScreenLayoutDetailsModel" Identifier="@(identifier)" />
+                                                </MudTd>
+                                                @* }  else
+                                                {
+                                                    <MudTd Style="height:0px;width:0px;"/>
+                                                } *@
+                                            }
+                                        </RowTemplate>
+                                    </MudTable>
+                                </ChildContent>
+                                <ItemRenderer>
+                                    <div @onclick="(() => UpdateSelectionInList(context))" style="@(GetAddWidgetBlockStyle(context.IsItemSelected, context.Identifier, context))">
+                                        @if (context.WidgetId == 0)
+                                        {
+                                            <MudPaper>
+                                                <MudCard Style="@GetAddWidgetButtonStyle(context.Identifier)" Elevation="0">
+                                                    @if (context.Height >= 150 && context.Width >= 150)
+                                                    {
+                                                        <MudButton Class="mud-button-filled mud-button-filled-primary mud-button-filled-medium-small align-self-center"
+                                                            OnClick="@(() => OnClickOfAddWidget(context))">@GetAddWidgetText(context)</MudButton>
+                                                    }
+                                                    else
+                                                    {
+                                                        <MudIconButton Class="positive-green-enabled-button align-self-center grid-add-widget-icon-style" OnClick="@(() => OnClickOfAddWidget(context))">@GetAddWidgetIconText(context)</MudIconButton>
+                                                    }
+                                                </MudCard>
+                                                <MudCard Style="@GetAddWidgetCheckBoxStyle(context.Identifier)" Elevation="0">
+                                                    <MudCheckBox @onclick="(() => UpdateSelectionInList(context))" @bind-Value="context.IsItemSelected" Size="Size.Small" T="bool" Dense="true" CheckedIcon="@Icons.Material.Filled.RadioButtonChecked" UncheckedIcon="@Icons.Material.Rounded.PanoramaFishEye" Color="Color.Primary" UncheckedColor="Color.Default"></MudCheckBox>
+                                                </MudCard>
+                                            </MudPaper>
+                                        }
+                                        else
+                                        {
+                                            <MudPaper>
+                                                <MudCard Style="@GetAddWidgetButtonStyle(context.Identifier)" Elevation="0">
+
+                                                    @if (context.Height >= 150 && context.Width >= 150)
+                                                    {
+                                                        <MudStack Row="false" Justify="Justify.Center" AlignItems="AlignItems.Center" Spacing="2">
+                                                            <MudText Style="justify-content: center;display: flex; width: 100px;">
+                                                                <MudImage Src="@context.WidgetImage" Width="24" Height="24" Style="margin-right: 4px; align-self:center;" />
+                                                                @context.WidgetName
+                                                            </MudText>
+                                                            @if (context.WidgetId == (int)ScreenLayoutAddWidgetEnum.ItemList)
+                                                            {
+                                                                <MudText Class="px-2" Align="Align.Center" Style="font-size: 12px; color:#78868F; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; word-break: break-word; overflow-wrap: break-word;">
+                                                                    @context.ItemListObj.ButtonLayoutName
+                                                                </MudText>
+                                                            }
+                                                            @if (IsShowEditButton(context.WidgetId))
+                                                            {
+                                                                <MudButton Class="negative-gray-enabled-button" OnClick="@(() => OnClickOfEditWidget(context))" Style="align-content:center;">
+                                                                    @Strings.Edit
+                                                                    <MudImage Src="@AppStrings.EditIconPath" Width="12" Height="12" Class="ml-1" />
+                                                                </MudButton>
+                                                            }
+                                                        </MudStack>
+                                                    }
+                                                    else
+                                                    {
+                                                        <MudStack Row="false" Justify="Justify.Center" AlignItems="AlignItems.Center" Spacing="2">
+
+                                                            @if (IsShowEditButton(context.WidgetId))
+                                                            {
+                                                                <MudIconButton Class="negative-gray-enabled-button" OnClick="@(() => OnClickOfEditWidget(context))" Style="align-content:center;justify-content:center; height: 35px; width: 35px; display: flex; flex-wrap:wrap;">
+                                                                    <MudImage Src="@context.WidgetImage" Width="24" Height="24" Style="align-self:center; display:flex;" />
+                                                                </MudIconButton>
+                                                            }
+                                                            else
+                                                            {
+                                                                <MudIconButton Class="negative-gray-enabled-button" Ripple="false" Style="align-content:center;justify-content:center; height: 35px; width: 35px; display: flex; flex-wrap:wrap;">
+                                                                    <MudImage Src="@context.WidgetImage" Width="24" Height="24" Style="align-self:center; display:flex;" />
+                                                                </MudIconButton>
+                                                            }
+                                                        </MudStack>
+                                                    }
+                                                </MudCard>
+                                                <MudCard Style="@GetAddWidgetCheckBoxStyle(context.Identifier)" Elevation="0">
+                                                    <MudCheckBox @onclick="(() => UpdateSelectionInList(context))" @bind-Value="context.IsItemSelected" Size="Size.Small" T="bool" Dense="true" CheckedIcon="@Icons.Material.Filled.RadioButtonChecked" UncheckedIcon="@Icons.Material.Rounded.PanoramaFishEye" Color="Color.Primary" UncheckedColor="Color.Default"></MudCheckBox>
+                                                </MudCard>
+                                            </MudPaper>
+                                        }
+                                    </div>
+                                </ItemRenderer>
+                            </MudDropContainer>
+                        </div>
+                    </center>
+                </div>
+            </div>
+
+            @* Add Widget Side Drawer *@
+            <MudDrawer @bind-Open="IsSideDrawerOpen" Height="100%" Width="@WidthOfSideSheet" Anchor="Anchor.End" Elevation="1" Variant="DrawerVariant.Temporary" Class="mud-drawer-End end-sheet-style">
+                <MudDrawerContainer>
+                    <MudStack Row="false" Class="pl-4 pr-4 pt-6 pb-4" Style="padding-top: 8px;" Spacing="0">
+                        <MudGrid Spacing="1" Style="align-items:center">
+                            <MudItem xs="11">
+                                <MudText Class="side-sheet-title-text-style">@Strings.AddWidget</MudText>
+                            </MudItem>
+                            <MudItem xs="1" Style="align-items: start;">
+                                <MudIconButton Icon="@Icons.Material.Filled.Close" Style="height:32px; width: 32px;" Size="Size.Small" OnClick="@OnClickOfCloseAddWidget" />
+                            </MudItem>
+                        </MudGrid>
+                        <div class="div-divider-style mt-2 mb-2" />
+                        <MudTextField @bind-Value="SearchWidgetText" Immediate="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Variant="Variant.Outlined" Margin="Margin.Dense" Placeholder="@Strings.SearchWidget" Class="mb-3" Style="background-color:#FBFBFD" />
+                        @if (AddWidgetModelsList.Count > 0)
+                        {
+                            @foreach (var item in AddWidgetModelsList)
+                            {
+                                <AddWidgetSideSheetListItem AddWidgetModelObj="item" OnClick="@((id) => OnClickOfWidgetListItem(id))" />
+                            }
+                        }
+                        else
+                        {
+                            <div style="flex-direction:column; flex-grow:1">
+                                <MudStack Row="false" Class="no-widget-view-style">
+                                    <MudImage Src="_content/StoreUI.Pages/Images/nosearch.png" Width="96" Height="96" />
+                                    <MudText Typo="Typo.h6" Class="no-widget-found-text-style">@Strings.NoWidgetFoundWith</MudText>
+                                </MudStack>
+                            </div>
+                        }
+                    </MudStack>
+                </MudDrawerContainer>
+            </MudDrawer>
+        </MudLayout>
+
+        <LoaderComponent IsLoading="@IsLoading" IsFullPageLoader="true" />
+    </MudHidden>
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+        <center style="margin-top: 200px">
+            <h2> Add/Edit SceenLayout </h2>
+
+            <MudText Class="test-style">This page is not supportive in this screen size.</MudText>
+
+        </center>
+
+        <LoaderComponent IsLoading="@IsLoading" IsFullPageLoader="true" MarginTopPercentage="0" />
+    </MudHidden>
+</MudBreakpointProvider>
+
+<script>
+    window.addTouchEventListener = function (element, dotNetHelper) {
+        //console.log('addTouchEvents element : ' + elementId);
+        console.log('addTouchEvents element : ' + element);
+        //var element = document.getElementById(elementId);
+        if (element != null) {
+            let isTouching = false;
+            //let isDragging = false;
+            console.log("addTouchEvents : Came inside condition");
+
+            element.addEventListener('onclick', function (event) {
+                console.log("addTouchEvents : Came inside onclick");
+                isTouching = true;
+            });
+
+            element.addEventListener('onmousemove', function (event) {
+                console.log("addTouchEvents : Came inside onmousemove");
+                isTouching = true;
+            });
+
+            element.addEventListener('onmousedown', function (event) {
+                console.log("addTouchEvents : Came inside onmousedown");
+                isTouching = true;
+            });
+
+            element.addEventListener('drop', function (event) {
+                console.log("addTouchEvents : Came inside ondrop");
+                isTouching = true;
+            });
+
+            element.addEventListener('dragleave', function (event) {
+                console.log("addTouchEvents : Came inside ondragleave");
+                isTouching = true;
+            });
+
+            element.addEventListener('dragover', function (event) {
+                console.log("addTouchEvents : Came inside ondragover");
+                dotNetHelper.invokeMethodAsync('ItemIsBeingDragged');
+                isTouching = true;
+            });
+
+            element.addEventListener('dragenter', function (event) {
+                console.log("addTouchEvents : Came inside ondragenter");
+                isTouching = true;
+            });
+
+            element.addEventListener('dragend', function (event) {
+                console.log("addTouchEvents : Came inside ondragend");
+                isTouching = true;
+            });
+
+            element.addEventListener('dragstart', function (event) {
+                console.log("addTouchEvents : Came inside ondragstart");
+                isTouching = true;
+            });
+
+            element.addEventListener('drag', function (event) {
+                console.log("addTouchEvents : Came inside ondrag");
+                isTouching = true;
+            });
+
+            element.addEventListener('touchstart', function (event) {
+                console.log("addTouchEvents : Came inside touchstart");
+                dotNetHelper.invokeMethodAsync('ItemDragStarted');
+                isTouching = true;
+            });
+
+            element.addEventListener('touchmove', function (event) {
+                //console.log("addTouchEvents : Came inside touchmove");
+                isDragging = true;
+                dotNetHelper.invokeMethodAsync('ItemIsBeingDragged');
+            });
+
+            element.addEventListener('touchend', function (event) {
+                console.log("addTouchEvents : Came inside touchend");
+                //if (!isDragging) {
+                //event.preventDefault();
+                //}
+                dotNetHelper.invokeMethodAsync('ItemDragEnded');
+                isTouching = false;
+            });
+
+            element.addEventListener('touchcancel', function (event) {
+                console.log("addTouchEvents : Came inside touchcancel");
+                isTouching = false;
+            });
+        }
+    };
+
+    function initResizing() {
+        document.querySelectorAll('td').forEach(cell => {
+            const rowResizer = document.createElement('div');
+            const colResizer = document.createElement('div');
+            rowResizer.classList.add('resizer', 'row');
+            colResizer.classList.add('resizer', 'col');
+
+            rowResizer.addEventListener('mousedown', initResizeRow);
+            rowResizer.addEventListener('touchstart', initResizeRow);
+            colResizer.addEventListener('mousedown', initResizeCol);
+            colResizer.addEventListener('touchstart', initResizeCol);
+
+            cell.appendChild(rowResizer);
+            cell.appendChild(colResizer);
+        });
+    }
+
+    function initResizeRow(e) {
+        e.preventDefault();
+        const cell = e.target.parentElement;
+        const startHeight = cell.offsetHeight;
+        const startY = e.touches ? e.touches[0].pageY : e.pageY;
+
+        function resizeRow(e) {
+            const newHeight = startHeight + ((e.touches ? e.touches[0].pageY : e.pageY) - startY);
+            cell.style.height = `${newHeight}px`;
+        }
+
+        function stopResizeRow() {
+            window.removeEventListener('mousemove', resizeRow);
+            window.removeEventListener('touchmove', resizeRow);
+            window.removeEventListener('mouseup', stopResizeRow);
+            window.removeEventListener('touchend', stopResizeRow);
+        }
+
+        window.addEventListener('mousemove', resizeRow);
+        window.addEventListener('touchmove', resizeRow);
+        window.addEventListener('mouseup', stopResizeRow);
+        window.addEventListener('touchend', stopResizeRow);
+    }
+
+    function initResizeCol(e) {
+        e.preventDefault();
+        const cell = e.target.parentElement;
+        const startWidth = cell.offsetWidth;
+        const startX = e.touches ? e.touches[0].pageX : e.pageX;
+
+        function resizeCol(e) {
+            const newWidth = startWidth + ((e.touches ? e.touches[0].pageX : e.pageX) - startX);
+            cell.style.width = `${newWidth}px`;
+        }
+
+        function stopResizeCol() {
+            window.removeEventListener('mousemove', resizeCol);
+            window.removeEventListener('touchmove', resizeCol);
+            window.removeEventListener('mouseup', stopResizeCol);
+            window.removeEventListener('touchend', stopResizeCol);
+        }
+
+        window.addEventListener('mousemove', resizeCol);
+        window.addEventListener('touchmove', resizeCol);
+        window.addEventListener('mouseup', stopResizeCol);
+        window.addEventListener('touchend', stopResizeCol);
+    }
+
+    function resizeElement(element) {
+        // Add your resizing logic here
+        // You may use localStorage or sessionStorage to store the element size
+        // Example:
+        // element.style.width = localStorage.getItem(element.id + "_width") || "auto";
+        //  element.style.height = localStorage.getItem(element.id + "_height") || "auto";
+        //  element.addEventListener('resize', (event) => {
+        //     localStorage.setItem(event.target.id + "_width", event.target.style.width);
+        //     localStorage.setItem(event.target.id + "_height", event.target.style.height);
+        // });
+    }
+
+</script>

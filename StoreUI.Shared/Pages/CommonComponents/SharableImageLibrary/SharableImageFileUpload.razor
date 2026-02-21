@@ -1,0 +1,88 @@
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+<style>
+    .pointer-hover-style {
+        cursor: pointer;
+    }
+
+    .negative-gray-button-style {
+        background-color: @AppColors.NegativeButtonBackGray;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.PrimaryGray;
+        width: 110px;
+        height: 38px;
+        gap: 0px;
+        opacity: 1;
+        --mud-palette-action-default-hover: @AppColors.NegativeButtonBackGray !important;
+    }
+
+    .gray-border-block-style {
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.White;
+        border-width: 2px;
+        margin-top: 8px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+    }
+
+    .font-12-weight-700 {
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .image-upload-error {
+        color: @AppColors.Red01;
+        font-size: 12px;
+        font-weight: 500;
+    }
+</style>
+<div style="display:flex; align-items:center; gap:16px;">
+    <!-- Validation Message (on the left) -->
+    @if (IsInvalidFileUploaded)
+    {
+        <div class="image-upload-error">
+            @ImageUploadFieldValidationMsg
+        </div>
+    }
+
+    <!-- Upload Image Button -->
+
+        <MudFileUpload T="IReadOnlyList<IBrowserFile>"
+                       @ref="@_fileUpload"
+                       OnFilesChanged="OnInputFileChanged"
+                       AppendMultipleFiles="true"
+                       Disabled="@(FileUploadLimit == 0)"
+                       Hidden="@false"
+                       MaximumFileCount=@int.MaxValue
+                       Error="@IsInvalidFileUploaded"
+                       Accept="@AcceptedExtensions"
+                       InputClass="absolute top-0 left-0 w-100 h-100"
+                       InputStyle="opacity:0; cursor:pointer;"
+                       Class="pointer-hover-style"
+                       @ondrop="@ClearDragClass"
+                       @ondragenter="@SetDragClass"
+                       @ondragleave="@ClearDragClass"
+                       @ondragend="@ClearDragClass">
+            <ActivatorContent>
+            @if (FileUploadLimit == 0)
+            {
+                <MudButton StartIcon="@Icons.Material.Filled.Upload" Style="cursor:pointer;"
+                            Class="neutral-green-border-disabled-button px-4">
+                    @Strings.UploadImage
+                </MudButton>
+            }
+            else
+            {
+                <MudButton StartIcon="@Icons.Material.Filled.Upload" Style="cursor:pointer;"
+                           Class="neutral-green-border-enabled-button px-4">
+                    @Strings.UploadImage
+                </MudButton>
+            }
+            
+            </ActivatorContent>
+        </MudFileUpload>
+  
+</div>

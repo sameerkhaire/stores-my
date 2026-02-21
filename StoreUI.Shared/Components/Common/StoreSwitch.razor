@@ -1,0 +1,73 @@
+﻿@inherits MudBooleanInput<T>
+@typeparam T
+
+
+<MudSwitch T="T"
+           Size="@(Size)"
+           Class="@(Class)"
+           Value="@(Value)"
+           Label="@(Label)"
+           Color="@(Color)"
+           Ripple="@(!Disabled)"
+           Disabled="@(Disabled)"
+           ReadOnly="@(ReadOnly)"
+           ThumbIcon="@(ThumbIcon)"
+           aria-label="@(AriaLabel)"
+           ChildContent="@(ChildContent)"
+           ValueChanged="@(ValueChanged)"
+           LabelPosition="@(LabelPosition)"
+           UncheckedColor="@(UncheckedColor)"
+           ThumbIconColor="@(ThumbIconColor)" />
+
+@code {
+    /// <summary>
+    /// The color of the component. It supports the theme colors.
+    /// </summary>
+    [Parameter]
+    public Color Color { get; set; } = Color.Primary;
+
+    /// <summary>
+    /// The base color of the component in its none active/unchecked state. It supports the theme colors.
+    /// </summary>
+    [Parameter]
+    public Color UncheckedColor { get; set; } = Color.Default;
+
+    /// <summary>
+    /// The text/label will be displayed next to the switch if set.
+    /// </summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>
+    /// The aria label for the switch for accessibility.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// The position of the text/label.
+    /// </summary>
+    [Parameter]
+    public LabelPosition LabelPosition { get; set; } = LabelPosition.End;
+
+    /// <summary>
+    /// Shows an icon on Switch's thumb.
+    /// </summary>
+    [Parameter]
+    public string? ThumbIcon { get; set; }
+
+    /// <summary>
+    /// The color of the thumb icon. Supports the theme colors.
+    /// </summary>
+    [Parameter]
+    public Color ThumbIconColor { get; set; } = Color.Default;
+
+    /// <summary>
+    /// The Size of the switch.
+    /// </summary>
+    [Parameter]
+    public Size Size { get; set; } = Size.Medium;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

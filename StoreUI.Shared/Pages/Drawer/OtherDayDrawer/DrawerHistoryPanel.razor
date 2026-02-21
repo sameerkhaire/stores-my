@@ -1,0 +1,135 @@
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+<style>
+
+    .drawer-history-panel-container {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        border-color: @AppColors.BorderColor;
+        border-width: 1px;
+        border-radius: 0;
+        padding: 14px;
+    }
+
+    .title-style {
+        font-size: 24px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .date-chip-style {
+        border-color: @AppColors.LighterGray;
+        border-width: 1px;
+    }
+
+    .drawer-count-chip-style {
+        background-color: @AppColors.BackgroundGrey;
+        color: @AppColors.TextColor;
+        font-weight: 600;
+        font-size: 12px;
+    }
+
+    .drawer-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+        margin: 6px 0;
+    }
+
+    .drawer-items-scroll {
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .no-drawer-label-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+    .open-new-drawer-button-style {
+        font-weight: 700;
+        font-size: 16px;
+        text-transform: none;
+    }
+
+</style>
+
+<MudPaper Class="drawer-history-panel-container"
+          Outlined="true">
+
+    <!-- Drawer Header -->
+    <MudGrid Spacing="1">
+
+        <!-- Drawer Day and Count -->
+        <MudItem xs="12"
+                 md="7">
+            <MudStack Row="true"
+                      Spacing="1"
+                      AlignItems="AlignItems.Center">
+
+                <MudText Class="title-style">@HistoryDay</MudText>
+
+                <MudChip T="string"
+                         Class="drawer-count-chip-style"
+                         Variant="Variant.Filled"
+                         Text="@Drawers.Count.ToString()"/>
+
+                <MudSpacer/>
+            </MudStack>
+        </MudItem>
+
+        <!-- Drawer Date -->
+        <MudItem xs="12"
+                 md="5"
+                 Class="d-flex justify-content-end">
+            <MudChip T="string"
+                     Class="date-chip-style"
+                     Icon="@AppIcons.Outlined.Calendar"
+                     Variant="Variant.Outlined"
+                     Text="@HistoryDate.ToString("MM/dd/yyyy")"/>
+        </MudItem>
+
+        <!-- Open New Drawer Button -->
+        <MudItem xs="12">
+            <StoreButton AriaLabel="@Strings.OpenANewDrawer"
+                       Variant="Variant.Text"
+                       StartIcon="@AppIcons.Outlined.Plus"
+                       OnClick="OnOpenNewDrawerClicked">
+                @Strings.OpenANewDrawer
+            </StoreButton>
+        </MudItem>
+
+        <!-- Divider -->
+        <MudItem xs="12">
+            <div class="drawer-divider-style"></div>
+        </MudItem>
+    </MudGrid>
+
+    @if (HasDrawers)
+    {
+        <!-- Drawer Items -->
+        <div class="drawer-items-scroll">
+            <MudStack Spacing="1">
+                @foreach (var drawer in Drawers)
+                {
+                    <DrawerHistoryItem DrawerItem="@drawer"
+                                       OnDrawerAction="OnDrawerAction"/>
+                }
+            </MudStack>
+        </div>
+    }
+    else
+    {
+        <!-- No Drawers Message -->
+        <MudStack AlignItems="AlignItems.Center"
+                  Justify="Justify.Center"
+                  Style="flex: 1">
+            <MudText Class="no-drawer-label-style">
+                @Strings.NoDrawersAvailable
+            </MudText>
+        </MudStack>
+    }
+
+</MudPaper>

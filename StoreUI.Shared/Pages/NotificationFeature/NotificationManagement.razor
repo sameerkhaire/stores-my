@@ -1,0 +1,257 @@
+﻿@attribute [Route(Routes.NavRoutes.NotificationManagement)];
+
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoreInterface.Models.User
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+    .root-screen-background {
+        padding: 16px;
+        background-color: @AppColors.ScreenBackgroundGray;
+        height: calc((100vh) - (var(--mud-appbar-height)) - (var(--mud-appbar-height) / 4) + (30px));
+    }
+
+    .white-background-flat-card {
+        height: 100%;
+        padding: 16px;
+        overflow-y: auto;
+        border-radius: 4px;
+        background-color: @AppColors.White;
+    }
+
+
+    .div-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+    }
+
+    .div-divider-style-light {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+    }
+
+    .text-label-style {
+        font-size: 20px;
+        margin-top: 16px;
+        font-weight: 500;
+    }
+
+    .mud-input > input.mud-input-root-outlined, div.mud-input-slot.mud-input-root-outlined {
+        padding: 10px;
+    }
+
+    .copy-button{
+        font-size: 12px;
+        text-decoration: underline;
+        text-transform : none;
+        letter-spacing: normal;
+        color:@AppColors.SecondaryGreen;
+    }
+
+    .no-hover-bg:hover {
+        background-color: transparent !important;
+    }
+</style>
+
+<MudBreakpointProvider>
+        <MudLayout Class="root-screen-background">
+            <div class="white-background-flat-card">
+                <MudGrid Spacing="0" Class="center-vertical">
+                    <MudItem xs="6">
+                        <MudText Typo="Typo.h5" Style="font-weight: bold">@Strings.Notifications</MudText>
+                    </MudItem>
+                    <MudItem xs="6" Class="d-flex justify-end">
+                          <MudStack Row Spacing="3">
+                             <StoreButton 
+                                AriaLabel="@Buttons.Save"  
+                                 OnClick="@Save">
+                                @Buttons.Save
+                            </StoreButton>
+
+                             <StoreButton 
+                                 AriaLabel="@Buttons.Cancel" 
+                                 Color="@Color.Tertiary"  
+                                 OnClick="@Cancel">
+                                @Buttons.Cancel
+                            </StoreButton>
+                            </MudStack>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <div class="div-divider-style mb-2 mt-2" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="6" lg="4" xl="3">
+                        <MudStack>
+                            <MudText Style="font-weight:bold;font-size:13px;">
+                                @Strings.NotificationSelectTitle
+                            </MudText>
+                            @*Out of  Stock*@
+                            <MudStack Style="background-color:#FBFBFD;border:1px solid lightgray;padding:10px;" Spacing="0">
+                               
+                                <MudItem Style="display:flex;align-items:center;justify-content:space-between;padding-left:10px; margin: 5px 0px;">
+                                    <MudText Style="font-weight:bold;font-size:16px">Out of Stock</MudText>
+                                </MudItem>
+                                <MudItem xs="12">
+                                    <div class="div-divider-style-light mb-2" />
+                                </MudItem>
+                                
+                                <MudCheckBox Color="Color.Primary" UncheckedColor="@Color.Default" Dense="true" Style="margin:5px 0px;" @bind-Value="@IsOutOfStockEmailChecked">@Strings.Email</MudCheckBox>
+                                @if (IsOutOfStockEmailChecked)
+                                {
+                                    <MudItem Style="display:flex;align-items:center;justify-content:space-between;">
+                                        <MudText Style="font-weight:bold;font-size:14px; margin:5px 5px 5px 10px;">
+                                            @Strings.UsersRecevingEmailNotification
+                                        </MudText>
+                                        <StoreButton 
+                                            AriaLabel="@Buttons.CopyAsSMS" 
+                                             Variant="Variant.Text" 
+                                             Class="copy-button no-hover-bg"
+                                             OnClick="@(()=>OnCopyButtonClicked("OutOfStockSmsToEmail"))">
+                                            @Buttons.CopyAsSMS
+                                        </StoreButton>
+                                    </MudItem>
+                                    <MudSelect Variant="Variant.Outlined"
+                                               MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                                               MultiSelection="true"
+
+                                               @bind-Value="SelectedOutOfStockEmailUsersShowOnButton"
+                                               @bind-SelectedValues="SelectedOutOfStockEmailUsersList"
+                                               Immediate="true"
+                                               T="string"
+                                               Placeholder="@Strings.SelectUsers"
+                                               Style="margin:0px 10px;"
+                                               AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                                        @foreach (var model in UsersList)
+                                        {
+                                            <MudSelectItem T="string" Value="@model.Name">@model.Name</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                    <MudText Style="font-size:10px;font-style:italic;margin-left:10px;color:#4E6379;margin-top:5px;">
+                                        @Strings.SelectionsWillReceiveNotifications
+                                    </MudText>
+                                }
+                                <MudCheckBox Color="Color.Primary" UncheckedColor="@Color.Default" Dense="true" Style="margin:5px 0px;" @bind-Value="@IsOutOfStockSMSChecked">SMS</MudCheckBox>
+                                @if (IsOutOfStockSMSChecked)
+                                {
+                                    <MudItem Style="display:flex;align-items:center;justify-content:space-between;">
+                                        <MudText Style="font-weight:bold;font-size:14px; margin:5px 5px 5px 10px;">
+                                            @Strings.UsersReceivingSMSNotifications
+                                        </MudText>
+                                        <StoreButton
+                                            AriaLabel="@Buttons.CopyAsEmail"
+                                            Variant="Variant.Text"
+                                            Class="copy-button no-hover-bg"
+                                            OnClick="@(() => OnCopyButtonClicked("OutOfStockEmailToSMS"))">
+                                            @Buttons.CopyAsEmail
+                                        </StoreButton>
+                                    </MudItem>
+                                    <MudSelect Variant="Variant.Outlined"
+                                               MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                                               MultiSelection="true"
+                                               @bind-Value="SelectedOutOfStockSmsUsersShowOnButton"
+                                               @bind-SelectedValues="SelectedOutOfStockSmsUsersList"
+                                               Immediate="true"
+                                               T="string"
+                                               Placeholder="@Strings.SelectUsers"
+                                               Style="margin:0px 10px;"
+                                               AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                                        @foreach (var model in UsersList)
+                                        {
+                                            <MudSelectItem T="string" Value="@model.Name">@model.Name</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                    <MudText Style="font-size:10px;font-style:italic;margin-left:10px;color:#4E6379;margin-top:5px;">
+                                        @Strings.SelectionsWillReceiveNotifications
+                                    </MudText>
+                                }
+                            </MudStack>
+                            @*Low Stock*@
+                            <MudStack Style="background-color:#FBFBFD;border:1px solid lightgray;padding:10px;" Spacing="0">
+
+                                <MudItem Style="display:flex;align-items:center;justify-content:space-between;padding-left:10px;margin:5px 0px;">
+                                    <MudText Style="font-weight:bold;font-size:16px">Low Stock</MudText>
+                                </MudItem>
+                                <MudItem xs="12">
+                                    <div class="div-divider-style-light mb-4" />
+                                </MudItem>
+
+                                <MudCheckBox Color="Color.Primary" UncheckedColor="@Color.Default" Dense="true" Style="margin:5px 0px;" @bind-Value="@IsLowStockEmailChecked">Email</MudCheckBox>
+                                @if (IsLowStockEmailChecked)
+                                {
+                                    <MudItem Style="display:flex;align-items:center;justify-content:space-between;">
+                                        <MudText Style="font-weight:bold;font-size:14px; margin:5px 5px 5px 10px;">
+                                            @Strings.UsersRecevingEmailNotification
+                                        </MudText>
+                                        <StoreButton 
+                                            AriaLabel="@Buttons.CopyAsSMS" 
+                                            Variant="Variant.Text" 
+                                            Class="copy-button no-hover-bg" 
+                                            OnClick="@(() => OnCopyButtonClicked("LowStockSmsToEmail"))">
+                                            @Buttons.CopyAsSMS
+                                        </StoreButton>
+                                    </MudItem>
+                                    <MudSelect Variant="Variant.Outlined"
+                                               MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                                               MultiSelection="true"
+                                               @bind-Value="SelectedLowStockEmailUsersShowOnButton"
+                                               @bind-SelectedValues="SelectedLowStockEmailUserList"
+                                               Immediate="true"
+                                               T="string"
+                                               Placeholder="@Strings.SelectUsers"
+                                               Style="margin:0px 10px;"
+                                               AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                                        @foreach (var model in UsersList)
+                                        {
+                                            <MudSelectItem T="string" Value="@model.Name">@model.Name</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                    <MudText Style="font-size:10px;font-style:italic;margin-left:10px;color:#4E6379;margin-top:5px;">
+                                        @Strings.SelectionsWillReceiveNotifications
+                                    </MudText>
+                                }
+                                <MudCheckBox Color="Color.Primary" UncheckedColor="@Color.Default" Dense="true" Style="margin:5px 0px;" @bind-Value="@IsLowStockSMSChecked">SMS</MudCheckBox>
+                                @if (IsLowStockSMSChecked)
+                                {
+                                    <MudItem Style="display:flex;align-items:center;justify-content:space-between;">
+                                        <MudText Style="font-weight:bold;font-size:14px; margin:5px 5px 5px 10px;">
+                                            @Strings.UsersReceivingSMSNotifications
+                                        </MudText>
+                                        <StoreButton 
+                                            AriaLabel="@Buttons.CopyAsEmail"
+                                            Variant="Variant.Text" 
+                                            Class="copy-button no-hover-bg" 
+                                            OnClick="@(() => OnCopyButtonClicked("LowStockEmailToSMS"))">
+                                            @Buttons.CopyAsEmail
+                                        </StoreButton>
+                                        
+                                    </MudItem>
+                                    <MudSelect Variant="Variant.Outlined"
+                                               MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                                               MultiSelection="true"
+                                               @bind-Value="SelectedLowStockSmsUsersShowOnButton"
+                                               @bind-SelectedValues="SelectedLowStockSmsUserList"
+                                               Immediate="true"
+                                               T="string"
+                                               Placeholder="@Strings.SelectUsers"
+                                               Style="margin:0px 10px;"
+                                               AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                                        @foreach (var model in UsersList)
+                                        {
+                                            <MudSelectItem T="string" Value="@model.Name">@model.Name</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                    <MudText Style="font-size:10px;font-style:italic;margin-left:10px;color:#4E6379;margin-top:5px;">
+                                        @Strings.SelectionsWillReceiveNotifications
+                                    </MudText>
+                                }
+                            </MudStack>
+                        </MudStack>
+                    </MudItem>
+                    @if (IsLoading)
+                    {
+                        <LoaderComponent/>
+                    }
+                </MudGrid>
+            </div>
+        </MudLayout>
+</MudBreakpointProvider>
+

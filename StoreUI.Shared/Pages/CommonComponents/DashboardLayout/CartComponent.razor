@@ -1,0 +1,346 @@
+﻿@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using MudBlazor
+@using StoreUI.Pages.Components.Common
+@inherits BaseWidgetComponent
+
+<style>
+    .cart-description-text-color {
+        color: @AppColors.LighterBlack;
+    }
+
+    .horizontal-divider-cart {
+        height: 1px !important;
+        background-color: @AppColors.BorderColor;
+    }
+
+    #cart-container {
+        flex: 1 0 0;
+        align-self: stretch;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    #checkout-summary-container {
+        gap: 10px;
+        display: flex;
+        align-self: stretch;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+    }
+
+    .feedback-text-positive-intense-color {
+        color: @AppColors.FeedbackTextPositveIntense;
+    }
+
+    .cart-number {
+        width: 22px;
+        height: 21px;
+        display: flex;
+        padding: 5px 0px;
+        align-items: center;
+        border-radius: 100px;
+        justify-content: center;
+        background: @AppColors.CartNumberBackground;
+    }
+
+    .product-detail-section {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .price-section {
+        display: flex;
+        align-items: flex-start;
+        padding: 5px 0px;
+    }
+
+    .attribute-style {
+        max-height: 30px;
+        display: flex;
+        align-items: center;
+    }
+
+    .total-section-style {
+        width: 100%;
+        background-color: @AppColors.NegativeButtonBackGray;
+        border-radius: 8px;
+    }
+
+    .cart-button-style {
+        background-color: @AppColors.NegativeButtonBackGray;
+        border-radius: 8px;
+    }
+
+    .link-button {
+        font-size: 13px;
+        text-transform: none;
+        letter-spacing: normal;
+        color: @AppColors.SecondaryGreen !important;
+        background-color: transparent;
+    }
+
+    .no-hover-bg:hover {
+        background-color: transparent !important;
+    }
+
+    .clamp-2 {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+
+    .cart-mods-text {
+        color: #647077; /* match your muted grey */
+        margin-left: 4px; /* small space after the edit icon */
+    }
+
+    .item-note-icon {
+        padding: 0px;
+        height: 15px;
+        width: 15px;
+    }
+</style>
+
+<MudBreakpointProvider>
+
+    <Column Spacing="3" Style="height: 100%; overflow-y: auto" Class="px-3 pb-3">
+        <Column Spacing="0">
+            <Row Spacing="0" AlignItems="@AlignItems.Center">
+                <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+                    <MudText Typo="Typo.body1" Style="font-weight: bold">@Strings.Cart</MudText>
+                </MudHidden>
+                <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+                    <MudStack Row Spacing="2" AlignItems="AlignItems.Center">
+                        <StoreIconButton AriaLabel="@Strings.GoBack" Icon="@(AppIcons.Outlined.ArrowLeft)" OnClick="@OnClickOfCompressCart" />
+                        <MudText Typo="Typo.body1" Style="font-weight: bold;">@Strings.Cart</MudText>
+                    </MudStack>
+                </MudHidden>
+                <StoreButton Size="@Size.Small"
+                             Variant="@Variant.Text"
+                             Disabled="@(CartItems.Count == 0)"
+                             OnClick="@(() => CartNoteClicked(CartNote))"
+                             AriaLabel="@(string.IsNullOrEmpty(CartNote) ? Strings.AddNote : Strings.EditNote)"
+                             StartIcon="@(string.IsNullOrEmpty(CartNote) ? AppIcons.Outlined.Plus : AppIcons.Outlined.Edit)">
+                    @(string.IsNullOrEmpty(CartNote) ? Strings.AddNote : Strings.EditNote)
+                </StoreButton>
+                <MudSpacer />
+                <!-- Add Settings Icon If User Have the Permission -->
+                @if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.DashboardEdit]))
+                {
+                    <StoreIconButton AriaLabel="@Strings.Settings" Icon="@AppIcons.Outlined.Settings" OnClick="@ToggleWidgetConfiguration" />
+                }
+            </Row>
+            <MudDivider Class="horizontal-divider-cart" />
+        </Column>
+        <div style="flex: 1; display: flex;position: relative;">
+            <div style="flex: 1; display: flex; justify-content: center; align-items: center;">
+                @if (IsCartEmpty)
+                {
+                    <Column Spacing="1" Style="width: 100%; align-self: center" AlignItems="AlignItems.Center">
+                        <MudImage Src="@AppStrings.ShoppingCartIconPath" Height="66" Width="66" />
+                        <MudText Typo="Typo.body1" Style="font-weight: bold; margin-top: 12px">@Strings.EmptyCart</MudText>
+                    </Column>
+                }
+                else
+                {
+                    <Column Spacing="0" Style="width: 100%; height: 100%; align-self: center" AlignItems="AlignItems.Center">
+                        <div id="cart-container">
+                            @for (int index = 0; index < CartItems.Count; index++)
+                            {
+                                var itemSerialNumber = index + 1;
+                                var cartItem = CartItems[index];
+                                <Row Spacing="0" Style="width:100%">
+                                    <MudStack Row
+                                              Spacing="2"
+                                              Class="py-2"
+                                              Style="@GetCartStyle(cartItem.CartItem)"
+                                              @onclick="@(ScreenLayoutData.CartObj?.RemoveItemWithTap == true ? () => OnCartItemDeleted(itemSerialNumber - 1) : null)">
+
+                                        @* <div class="cart-number">
+                                            <MudText Style="font-size: 12px; color: #000">@itemSerialNumber</MudText>
+                                        </div> *@
+
+                                        <div class="product-detail-section">
+                                            <MudText Typo="Typo.body2" Style="@ItemNameStyle">@cartItem.CartItem.Name</MudText>
+
+                                            <MudStack @onclick:stopPropagation="true" Style="width: fit-content">
+                                                <StepperControl ValidationChanged="@((item) => OnStepperValidationChanged(item.HasAnyError, item.ErrorQuantity, cartItem))"
+                                                                Enabled="@(!(cartItem.CartItem.AvailableQuantity == 0))"
+                                                                Value="@cartItem.CartItem.Quantity"
+                                                                ErrorQuantity="@(cartItem.ErrorQuantity)"
+                                                                Min="1"
+                                                                Max="@(cartItem.CartItem.AvailableQuantity == null ? 999 : cartItem.CartItem.AvailableQuantity > 0 ? (int)cartItem.CartItem.AvailableQuantity : 999)"
+                                                                ValueChanged="@((value) => OnStepperValueChanged(CartItems.IndexOf(cartItem), value))" />
+                                            </MudStack>
+
+                                            @if ((cartItem.CartItem.Attributes != null && cartItem.CartItem.Attributes.Any()) || (cartItem.CartItem.Options != null) || cartItem.CartItem.VariablePrice)
+                                            {
+                                                <div class="attribute-style" style="display:flex; align-items:flex-start;">
+                                                    <StoreIconButton Size="Size.Small"
+                                                                     AriaLabel="@Buttons.Edit"
+                                                                     Icon="@Icons.Material.Outlined.Edit"
+                                                                     OnClick="@(() => OnEditItemClick(cartItem))" />
+                                                    <MudText Typo="Typo.body2" Class="cart-mods-text clamp-2">@BuildCombinedTokens(cartItem.CartItem)</MudText>
+                                                </div>
+                                            }
+                                            @if (cartItem.CartItem.AvailableQuantity != null && cartItem.CartItem.AvailableQuantity > 0 && cartItem.CartItem.Quantity > cartItem.CartItem.AvailableQuantity)
+                                            {
+                                                <MudText Typo="Typo.body2"
+                                                         Color="Color.Warning"
+                                                         Style="@QuantityNotAvailableTextStyle">
+                                                    @($"Only {cartItem.CartItem.AvailableQuantity} item{(cartItem.CartItem.AvailableQuantity == 1 ? "" : "s")} left. Please update your cart to continue")
+                                                </MudText>
+                                            }
+                                            @* Note should be added on item without variants *@
+                                            @if (cartItem.CartItem.Attributes == null && cartItem.CartItem.Options == null && cartItem.CartItem.AllowNote && cartItem.CartItem.VariablePrice == false)
+                                            {
+                                                <MudStack @onclick:stopPropagation="true">
+                                                    <MudStack Spacing="0" Row="true" @onclick="@(() => ItemNoteClicked(cartItem.CartItem))" Style="width:fit-content;margin-top:4px;">
+                                                        <MudIcon Size="Size.Small" Class="item-note-icon" Color="Color.Secondary" Icon="@(string.IsNullOrEmpty(cartItem.CartItem.Note) ? Icons.Material.Outlined.Add : Icons.Material.Outlined.Edit)" />
+                                                        <MudText Class="link-button" Style="cursor: pointer;" Color="Color.Secondary">
+                                                            @(string.IsNullOrEmpty(cartItem.CartItem.Note) ? Strings.AddNote : Strings.EditNote)
+                                                        </MudText>
+                                                    </MudStack>
+                                                </MudStack>
+                                            }
+                                        </div>
+
+                                        <div class="price-section">
+                                            <MudText Typo="Typo.body2" Style="@PriceStyle"> @($" ${(cartItem.CartItem.Quantity * cartItem.CartItem.Price).ToString("F2")} ")</MudText>
+                                        </div>
+                                    </MudStack>
+                                    <div class="price-section" style="margin-top:10px;">
+                                        @if (ScreenLayoutData.CartObj?.RemoveItemWithTap == false)
+                                        {
+                                            <StoreIconButton AriaLabel="@Buttons.Delete" Icon="@Delete" Style="background-color: #D92D2017; opacity: 1;" Variant="Variant.Outlined" Color="Color.Error" OnClick="@(() => OnCartItemDeleted(itemSerialNumber - 1))" Size="Size.Small" />
+                                        }
+                                    </div>
+                                </Row>
+
+                                <div class="div-divider-style-1px" />
+                            }
+                        </div>
+                        <div style="width:100%; margin:4px auto;">
+                            <CartDiscountComponent CouponCode="@DiscountCode"
+                                                   OnCouponApplied="ApplyCoupon"
+                                                   LoaderCallback="@LoaderCallback"
+                                                   DiscountSummary="@DiscountSummary"
+                                                   OnRemoveCallback="RemoveAppliedCoupon"
+                                                   IsDiscountCouponApplied="@IsDiscountCodeApplied" />
+                        </div>
+
+                        <div class="div-divider-style-1px" />
+
+                        <div id="checkout-summary-container">
+                            <MudCollapse Style="width: 100%" Expanded="@IsCheckoutSummaryVisible">
+                                <MudGrid Spacing="3" Class="mt-2">
+                                    <MudItem xs="4">
+                                        <MudText Typo="Typo.body2" Style="@PaymentDetailStyle">@Labels.ItemTotal</MudText>
+                                    </MudItem>
+                                    <MudItem xs="8">
+                                        <MudText Typo="Typo.body2" Style="@PaymentDetailStyle" Align="Align.End">@($"${SubTotal.ToString("F2")}")</MudText>
+                                    </MudItem>
+
+                                    <MudItem xs="4">
+                                        <MudText Typo="Typo.body2" Class="feedback-text-positive-intense-color" Style="@PaymentDetailStyle">Discount</MudText>
+                                    </MudItem>
+                                    <MudItem xs="8">
+                                        <MudText Typo="Typo.body2" Class="feedback-text-positive-intense-color" Style="@PaymentDetailStyle" Align="Align.End">@($"-${Discount.ToString("F2")}")</MudText>
+                                    </MudItem>
+
+                                    @*
+                                        Currenlty hidden as per demo feedback as we dont have taxes right now
+                                    <MudItem xs="4">
+                                        <MudText Typo="Typo.body2" Style="@PaymentDetailStyle">Taxes</MudText>
+                                    </MudItem>
+                                    <MudItem xs="8">
+                                        <MudText Typo="Typo.body2" Style="@PaymentDetailStyle" Align="Align.End">@($"${Tax.ToString("F2")}")</MudText>
+                                    </MudItem>
+                                    *@
+                                </MudGrid>
+                            </MudCollapse>
+
+                            <MudHidden Breakpoint="Breakpoint.Xs" Invert>
+                                <MudGrid Spacing="3" Class="center-vertical">
+                                    <MudItem xs="9">
+                                        <MudStack Spacing="0" @onclick="OnToggleCheckoutSummaryVisibility" Row="true" AlignItems="AlignItems.Center" Class="total-section-style pa-2 pt-1">
+                                            <MudText Typo="Typo.body2" Style="@PaymentDetailStyle">@Strings.SubTotal</MudText>
+                                            <MudText Typo="Typo.body2" Style="@SmallStyle">@String.Format(Strings.ItemsAndQtyDetail, TotalItems, TotalQuantity)</MudText>
+                                            <MudSpacer />
+                                            <MudText Typo="Typo.body2" Style="@PaymentDetailStyle">@($"${Total.ToString("F2")}")</MudText>
+                                        </MudStack>
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudStack Row Spacing="0" @onclick="OnClickToOpenCartInMobile" Justify="Justify.Center" AlignItems="AlignItems.Center" Class="cart-button-style pa-2 pt-1">
+                                            <MudText Typo="Typo.body2" Style="@PaymentDetailStyle">@Strings.Cart</MudText>
+                                            <MudIcon Icon="@Icons.Material.Rounded.KeyboardArrowDown" Class="pl-1" />
+                                        </MudStack>
+                                    </MudItem>
+                                </MudGrid>
+                            </MudHidden>
+
+                            <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert>
+                                <StoreButton AriaLabel="" Color="@Color.Tertiary" OnClick="@OnToggleCheckoutSummaryVisibility" FullWidth>
+                                    <Row Spacing="0" Style="width: 100%" AlignItems="AlignItems.Center">
+                                        <MudText Typo="Typo.body2" Style="@PaymentDetailStyle">@Strings.SubTotal</MudText>
+                                        <MudText Typo="Typo.body2" Style="@SmallStyle">(Items:@TotalItems, Qty:@TotalQuantity)</MudText>
+                                        <MudSpacer />
+                                        <MudText Typo="Typo.body2" Style="@PaymentDetailStyle">@($"${Total.ToString("F2")}")</MudText>
+                                        <MudIcon Icon="@(IsCheckoutSummaryVisible? Icons.Material.Rounded.KeyboardArrowDown : Icons.Material.Rounded.KeyboardArrowUp)" />
+                                    </Row>
+                                </StoreButton>
+                            </MudHidden>
+                        </div>
+                    </Column>
+                }
+            </div>
+            <!-- Overlay div -->
+            @if (IsCartLoading)
+            {
+                <LoaderComponent IsFullPageLoader="false" />
+            }
+        </div>
+
+        <MudStack Row="@(Width > 358.0)" AlignItems="@AlignItems.Center" Spacing="@(Width > 358.0 ? 2 : 3)">
+            @if (_isCarryOutModeSetToBoth)
+            {
+                <StoreButton FullWidth
+                             Size="@Size.Large"
+                             OnClick="@OnEatIn"
+                             AriaLabel="@Buttons.EatIn"
+                             EndIcon="@AppIcons.Outlined.ArrowRight"
+                             Disabled="@(IsInValidCart || _isMakePaymentLoading)"
+                             IsLoading="@(_isMakePaymentLoading && _carryOutMode == CarryOutMode.EatIn)">
+                    @Buttons.EatIn
+                </StoreButton>
+
+                <StoreButton FullWidth
+                             Size="@Size.Large"
+                             OnClick="@OnCarryOut"
+                             AriaLabel="@Buttons.CarryOut"
+                             EndIcon="@AppIcons.Outlined.ArrowRight"
+                             Disabled="@(IsInValidCart || _isMakePaymentLoading)"
+                             IsLoading="@(_isMakePaymentLoading && _carryOutMode == CarryOutMode.CarryOut)">
+                    @Buttons.CarryOut
+                </StoreButton>
+            }
+            else
+            {
+                <StoreButton FullWidth
+                             Size="@Size.Large"
+                             AriaLabel="@Buttons.MakePayment"
+                             OnClick="@HandleMakePaymentClick"
+                             IsLoading="@_isMakePaymentLoading"
+                             EndIcon="@AppIcons.Outlined.ArrowRight"
+                             Disabled="@(IsInValidCart || _isMakePaymentLoading)">
+                    @Buttons.MakePayment
+                </StoreButton>
+            }
+        </MudStack>
+
+    </Column>
+
+</MudBreakpointProvider>

@@ -1,0 +1,145 @@
+﻿@using Common.Utility.Models.Drawer
+@using StoreInterface.Models.Event
+@using StoreInterface.Models.Location
+@using StoreInterface.Models.Terminal
+@using StoreInterface.Models.User
+@using StoreUI.Pages.Components.Common.StoreHierarchySelector
+
+<style>
+
+    .filter-date-picker input::placeholder {
+        opacity: 1 !important;
+        color: @AppColors.SurfaceTextStaticBlackSubtle !important;
+    }
+
+</style>
+
+<MudDrawer Width="465px"
+           Height="100%"
+           OverlayAutoClose="false"
+           Anchor="Anchor.End"
+           @bind-Open="IsFiltersOpen"
+           Variant="DrawerVariant.Temporary">
+    <MudStack Spacing="0" Style="height: 100%; display: flex; flex-direction: column;">
+        <MudStack Row Class="ma-4" AlignItems="AlignItems.Center">
+            <MudText Typo="Typo.h6" Class="drawer-title">@Strings.Filters</MudText>
+            <MudSpacer />
+            <MudIconButton OnClick="@OnClickOfCloseFilter" Size="Size.Small" Icon="@Icons.Material.Rounded.Close" />
+        </MudStack>
+        <div class="div-divider-style" />
+        <div style="overflow-y: auto; flex-grow: 1; min-height: 0;">
+            <div class="ma-4">
+                <MudText Class="font-14-weight-700 d-flex mb-4">@Strings.DateRange</MudText>
+                <MudStack Row Spacing="2">
+                    <MudStack Row="false" Justify="Justify.FlexStart" Spacing="1">
+                        <MudText Class="font-12-weight-700 d-flex">@Strings.DrawerStartDate</MudText>
+                        <MudDatePicker @bind-Date="SelectedStartDate"
+                                       Class="filter-date-picker"
+                                       MaxDate="SelectedEndDate"
+                                       Error="@(!StartDateErrorMessage.Equals(string.Empty))"
+                                       ErrorText="@StartDateErrorMessage"
+                                       Variant="Variant.Outlined"
+                                       Adornment="Adornment.Start"
+                                       Margin="Margin.Dense"
+                                       Clearable="true"
+                                       Placeholder="@Strings.DateForrmat"
+                                       AdornmentIcon="@AppIcons.Outlined.Calendar" />
+                    </MudStack>
+
+                    <MudIcon Icon="@AppIcons.Outlined.ArrowRight" Class="align-self-start mt-8" />
+
+                    <MudStack Row="false" Justify="Justify.FlexStart" Spacing="1">
+                        <MudText Class="font-12-weight-700 d-flex">@Strings.DrawerEndDate</MudText>
+                        <MudDatePicker @bind-Date="SelectedEndDate"
+                                       Class="filter-date-picker"
+                                       MinDate="SelectedStartDate"
+                                       Error="@(!EndDateErrorMessage.Equals(string.Empty))"
+                                       ErrorText="@EndDateErrorMessage"
+                                       Variant="Variant.Outlined"
+                                       Adornment="Adornment.Start"
+                                       Margin="Margin.Dense"
+                                       Clearable="true"
+                                       Placeholder="@Strings.DateForrmat"
+                                       AdornmentIcon="@AppIcons.Outlined.Calendar" />
+                    </MudStack>
+                </MudStack>
+
+            </div>
+            <div class="div-divider-style mb-4 mt-2" />
+            <div class="ma-4">
+                <MudText Class="font-14-weight-700 d-flex mb-4">@Strings.StatusAndOptions</MudText>
+                <AutoCompleteMultiSelectChipView T="DrawerStatus"
+                                                 IsRequired="false"
+                                                 TitleStyle="font-12-weight-700 d-flex"
+                                                 DisplayFunc="@(DrawersApi.DeviceDisplayFunc)"
+                                                 SelectedValues="@(DrawersApi.SelectedDrawerStatusList)"
+                                                 AvailableItems="@(DrawersApi.AllDrawerStatusList)"
+                                                 Lablevalue="@Strings.Status"
+                                                 PlaceHolderText="@Strings.AllStatus" />
+
+                <MudCheckBox Class="mt-2 ml-n2" Dense="true" @bind-Value="DrawerFilters.HideEmptyDrawers" Color="Color.Primary" Label="@Strings.HideEmptyDrawer" />
+                <MudCheckBox Class="mt-2 ml-n2" Dense="true" @bind-Value="DrawerFilters.AutoClosedDrawersOnly" Color="Color.Primary" Label="@Strings.AutoClosedOnly" />
+            </div>
+            <div class="div-divider-style mb-4 mt-2" />
+            <div class="ma-4">
+                <MudText Class="font-14-weight-700 d-flex mb-4">@Strings.Others</MudText>
+                <AutoCompleteMultiSelectChipView T="TerminalModel"
+                                                 IsRequired="false"
+                                                 TitleStyle="font-12-weight-700 d-flex mt-4"
+                                                 DisplayFunc="@(DrawersApi.TerminalDisplayFunc)"
+                                                 SelectedValues="@(DrawersApi.SelectedTerminalList)"
+                                                 AvailableItems="@(DrawersApi.TerminalList)"
+                                                 Lablevalue="@Strings.Terminals"
+                                                 PlaceHolderText="@Strings.AllTerminals" />
+                <!-- Location -->
+                <MudStack Spacing="1"
+                          Class="mt-4">
+                    <MudText Class="font-12-weight-700">@Strings.Locations</MudText>
+                    <StoreHierarchySelector TItem="LocationModel"
+                                            TKey="string"
+                                            Placeholder="@Strings.AllLocations"
+                                            AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                                            Items="@(DrawersApi.LocationList)"
+                                            SelectionMode="SelectionMode.MultiSelection"
+                                            @bind-SelectedValues="@(DrawersApi.SelectedLocationList)"
+                                            KeySelector="x => x.LocationId"
+                                            ChildrenSelector="x => x.Children"
+                                            TextSelector="x => x.Name"
+                                            AutoExpand />
+                </MudStack>
+                <AutoCompleteMultiSelectChipView T="EventModel"
+                                                 IsRequired="false"
+                                                 TitleStyle="font-12-weight-700 d-flex mt-4"
+                                                 DisplayFunc="@(DrawersApi.EventDisplayFunc)"
+                                                 SelectedValues="@(DrawersApi.SelectedEventList)"
+                                                 AvailableItems="@(DrawersApi.EventList)"
+                                                 Lablevalue="@Strings.Events"
+                                                 PlaceHolderText="@Strings.AllEvents" />
+                <AutoCompleteMultiSelectChipView T="UserModel"
+                                                 IsRequired="false"
+                                                 TitleStyle="font-12-weight-700 d-flex mt-4"
+                                                 DisplayFunc="@(DrawersApi.UserDisplayFunc)"
+                                                 SelectedValues="@(DrawersApi.SelectedUserList)"
+                                                 AvailableItems="@(DrawersApi.UserList)"
+                                                 Lablevalue="@Strings.Users"
+                                                 PlaceHolderText="@Strings.AllUsers" />
+            </div>
+        </div>
+        <div class="div-divider-style mb-4" />
+        <MudStack Row Class="px-4 pt-1 mb-5" AlignItems="AlignItems.Center">
+            <MudSpacer />
+            <StoreButton Class="px-5"
+                         Color="Color.Tertiary"
+                         AriaLabel="@Strings.Reset"
+                         OnClick="@OnClickOfResetFilters">
+                @Strings.Reset
+            </StoreButton>
+            <StoreButton Class="px-5"
+                         Color="Color.Primary"
+                         AriaLabel="@Strings.AppliedFilters"
+                         OnClick="@OnClickOfApplyFilters">
+                @Strings.ApplyFilter
+            </StoreButton>
+        </MudStack>
+    </MudStack>
+</MudDrawer>

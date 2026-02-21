@@ -1,0 +1,394 @@
+﻿@attribute [Route(Routes.NavRoutes.ManageDashboardLayouts)]
+
+@using Nextended.Core.Extensions
+@using StoresUI.Shared.Resources
+@attribute [StreamRendering]
+@using StoresUI.Shared
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoresUI.Shared.Utils
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+@inject IJSRuntime JS
+
+<style>
+
+    .root-screen-background {
+        padding: 16px;
+        background-color: @AppColors.ScreenBackgroundGray;
+        height: calc((100vh) - (var(--mud-appbar-height)) - (var(--mud-appbar-height) / 4) + (30px));
+    }
+
+    .white-background-flat-card {
+        height: 100%;
+        padding: 16px;
+        overflow-y: auto;
+        border-radius: 4px;
+        background-color: @AppColors.White;
+    }
+
+    .block-style-design {
+        padding-top: 21px;
+        text-align: center;
+    }
+
+    .edit-delete-button-style {
+        height: 32px;
+        width: 32px;
+        padding: 8px
+    }
+
+    .listview-grid-header-style {
+        font-size: 16px;
+        font-weight: 500;
+        color: @AppColors.PrimaryGray
+    }
+
+    .listview-grid-description-style {
+        font-size: 12px;
+        font-weight: 400;
+        color: #4E6379
+    }
+
+    .listview-draw-table-border-style {
+        border-color: @AppColors.BorderColor;
+        border-radius: 4px;
+        border-width: 2px;
+        height: 440px;
+        overflow: hidden;
+        padding: 8px;
+    }
+
+    .lisview-grid.row-colum-box-style {
+        width: 101px;
+        height: 66px;
+        border-color: @AppColors.BorderColor;
+        margin: 2px;
+        border-width: 1px;
+        padding-left: 10px;
+    }
+
+    #screen-layout-grid-header-style {
+        background-color: @AppColors.White;
+        padding: 16px;
+        border-radius: 4px;
+        margin: 16px
+    }
+
+    #screen-layout-grid-table-header-style {
+        background-color: @AppColors.White;
+        padding-left: 24px;
+        margin-top: 20px;
+    }
+
+    #divider-line-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+        margin-bottom: 16px;
+    }
+
+    #screen-layout-list-div-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+        margin-bottom: 3px;
+    }
+
+    #grid-header-table-style {
+        width: 101px;
+        height: 56px;
+        border-color: @AppColors.BorderColor;
+        margin: 2px;
+        border-width: 1px;
+        padding-left: 10px;
+    }
+
+    #item-text-style {
+        padding-top: 17px;
+        height: 50px;
+        font-size: 11px;
+        font-weight: bold;
+    }
+
+    #cart-text-div-style {
+        height: 180px;
+        border-width: 1px;
+        border-bottom-width: 1px;
+        border-color: @AppColors.BorderColor;
+    }
+
+    #cart-text-style {
+        padding-top: 15px;
+        height: 50px;
+        width: 35px;
+        font-size: 11px;
+        font-weight: bold
+    }
+
+    #cart-text-div-border-style {
+        overflow: auto;
+        height: 290px;
+        border-width: 1px;
+        font-size: 0px;
+        border-bottom-width: 1px;
+        border-color: @AppColors.BorderColor;
+    }
+
+    #checkout-text-div-style {
+        height: 260px;
+        border-width: 1px;
+        border-bottom-width: 1px;
+        border-color: @AppColors.BorderColor;
+    }
+
+    #checkout-text-div-border-style {
+        height: 150px;
+        border-width: 1px;
+        font-size: 0px;
+        border-bottom-width: 1px;
+        border-color: @AppColors.BorderColor;
+    }
+
+    #checkout-text-style {
+        padding-top: 17px;
+        height: 50px;
+        width: 35px;
+        font-size: 11px;
+        font-weight: bold;
+    }
+
+    #checkout-text-fees-style {
+        padding-top: 23px;
+        height: 50px;
+        width: 35px;
+        font-size: 11px;
+        font-weight: bold;
+    }
+
+    #item-text-div-style {
+        height: 380px;
+        border-width: 1px;
+        border-color: @AppColors.BorderColor;
+    }
+
+    #item-listing-div-style {
+        overflow: auto;
+        height: 440px;
+        border-width: 1px;
+        border-color: @AppColors.BorderColor;
+        margin-left: 7px;
+    }
+
+    #search-text-div-style {
+        height: 60px;
+        border-width: 1px;
+        border-color: @AppColors.BorderColor;
+        padding-top: 5px;
+    }
+
+    #search-text-style {
+        font-size: 11px;
+        font-weight: bold;
+        padding-top: 15px;
+    }
+
+    .items-table-header-style {
+        font-weight: 700;
+        background-color: @AppColors.NegativeButtonBackGray;
+        color: @AppColors.PrimaryGray;
+    }
+
+    .cell-text-style {
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .set-content-equal-50 {
+        width: 50%;
+    }
+
+    .data-grid {
+        display: flex;
+        justify-content: center;
+        overflow: hidden;
+        height: 500px;
+        width: @GetWidth();
+    }
+</style>
+
+<MudBreakpointProvider OnBreakpointChanged="@((breakPoint) => ObtainScreenEnumBasedOnBreakPoint(breakPoint))">
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+        <MudLayout Class="root-screen-background">
+            <div class="white-background-flat-card px-4 py-2">
+                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="align-items-center mb-1" Spacing="2">
+                    <MudText Typo="Typo.h5" Class="center-vertical" Style="font-weight: bold">@Strings.ManageDashboardLayout</MudText>
+                    <MudSpacer />
+                    @if (IsListViewVisible)
+                    {
+                        <MudIconButton Icon="@Icons.Material.Outlined.GridView" Size="Size.Large" OnClick="@ToggleGridToListView" />
+                    }
+                    else
+                    {
+                        <MudIconButton Icon="@Icons.Material.Outlined.FormatListBulleted" Size="Size.Large" OnClick="@ToggleGridToListView" />
+                    }
+                    @if (HasAllPermissions([Permission.ScreenLayoutCreate]))
+                    {
+                        <StoreButton OnClick="@OnAddScreenLayout"
+                                     StartIcon="@AppIcons.Outlined.Plus"
+                                     AriaLabel="@Buttons.AddWithArg.FormatWith(Labels.DashboardLayout)">
+                            @Buttons.AddWithArg.FormatWith(Labels.DashboardLayout)
+                        </StoreButton>
+                    }
+                </MudStack>
+                <div id="divider-line-style" />
+
+                <MudItem sm="5" md="3">
+
+                    <SearchField FullWidth
+                                 Immediate
+                                 Placeholder="@Strings.SearchText"
+                                 Variant="MudBlazor.Variant.Outlined"
+                                 SearchTextChanged="@OnSearchTextChanged"
+                                 IsShowProgressIndicator="@GetIsShowLoader()" />
+
+                </MudItem>
+
+                @if (DashboardLayoutConfigs.IsEmpty())
+                {
+                    <MudItem xs="12">
+                        <MudStack Row="false" Class="center-horizontal center-vertical py-10 o-70" Style="height: 70vh">
+                            <MudImage Src="@AppStrings.ItemListIconPath" Height="36" Width="36" />
+                            <MudText Typo="Typo.h5" Style="width: 500px;" Align="Align.Center">@Strings.NoDashboardLayoutFound</MudText>
+                        </MudStack>
+                    </MudItem>
+                }
+                else
+                {
+                    @* List View UI *@
+                    @if (IsListViewVisible)
+                    {
+                        <MudDataGrid Height="70vh" SelectOnRowClick="false" FixedHeader="true" Class="mb-1" FixedFooter="true" Dense="true" Items="@DashboardLayoutConfigs" MultiSelection="false" HeaderClass="items-table-header-style" ReadOnly="true" SortMode="@SortMode.None">
+                            <Columns>
+                                <PropertyColumn CellClass="cell-text-style set-content-equal-50" Property="x => x.Name" HeaderStyle="font-size: 16px; font-weight: 700; background-color: #CFCFCF;" Title="@Strings.DashboardLayoutName" />
+                                <PropertyColumn CellClass="cell-text-style set-content-equal-50" Property="x => x.Description" HeaderStyle="font-size: 16px; font-weight: 700; background-color: #CFCFCF;" Title="@Strings.Description" />
+                                @if (HasAnyPermissions([Permission.ScreenLayoutEdit, Permission.ScreenLayoutDelete]))
+                                {
+                                    <TemplateColumn CellClass="cell-text-style" HeaderStyle="font-size: 16px; font-weight: 700; background-color: #CFCFCF;" HeaderClass="py-4 px-8" Title="@Strings.Actions">
+                                        <CellTemplate>
+                                            <Row Spacing="0" AlignItems="@AlignItems.Center">
+                                                @if (HasAllPermissions([Permission.ScreenLayoutEdit]))
+                                                {
+                                                    <StoreIconButton Color="Color.Primary"
+                                                                     Icon="@AppIcons.Outlined.Edit"
+                                                                     OnClick="@(() => OnEditOfScreenLayoutItem(context.Item))"
+                                                                     AriaLabel="@GetEditDashboardLayoutName(Buttons.Edit, context.Item)" />
+                                                }
+                                                @if (HasAllPermissions([Permission.ScreenLayoutDelete]))
+                                                {
+                                                    <StoreIconButton Color="Color.Error"
+                                                                     Icon="@AppIcons.Outlined.Delete"
+                                                                     OnClick="@(() => OnDeleteOfScreenLayoutItem(context.Item))"
+                                                                     AriaLabel="@GetEditDashboardLayoutName(Buttons.Delete, context.Item)" />
+                                                }
+                                            </Row>
+                                        </CellTemplate>
+                                    </TemplateColumn>
+                                }
+                            </Columns>
+                        </MudDataGrid>
+                    }
+                    @* Grid View UI *@
+                    else
+                    {
+                        <MudGrid Spacing="2">
+                            @foreach (var item in DashboardLayoutConfigs)
+                            {
+                                <MudItem xs="12" sm="12" md="12" lg="6" xl="6">
+                                    <div style="border-color: #5E77912E; border-radius: 4px; border-width: 2px; overflow:hidden; padding: 8px;">
+
+                                        <MudGrid Style="padding:0px 10px">
+                                            <MudItem xs="4" class="d-flex justify-content-start center-vertical">
+                                                <MudText Style="font-size: 16px; font-weight:500; color: #424449">@item.Name</MudText>
+                                            </MudItem>
+                                            <MudItem xs="4" class="d-flex justify-content-center align-items-center">
+                                                <MudText Style="font-size: 16px; font-weight:500; color: #424449">@item.Description</MudText>
+                                            </MudItem>
+                                            <MudItem xs="4" Style="display:flex;justify-content:end;align-items:center;">
+                                                <div>
+                                                    @if (HasAllPermissions([Permission.ScreenLayoutEdit]))
+                                                    {
+                                                        <StoreIconButton Color="Color.Primary"
+                                                                         Icon="@AppIcons.Outlined.Edit"
+                                                                         OnClick="@(() => OnEditOfScreenLayoutItem(item))"
+                                                                         AriaLabel="@GetEditDashboardLayoutName(Buttons.Edit, item)" />
+                                                    }
+                                                    @if (HasAllPermissions([Permission.ScreenLayoutDelete]))
+                                                    {
+                                                        <StoreIconButton Color="Color.Error"
+                                                                         Icon="@AppIcons.Outlined.Delete"
+                                                                         OnClick="@(() => OnDeleteOfScreenLayoutItem(item))"
+                                                                         AriaLabel="@GetEditDashboardLayoutName(Buttons.Delete, item)" />
+                                                    }
+                                                </div>
+                                            </MudItem>
+                                        </MudGrid>
+                                        <div style="background-color: #5E77912E; height: 2px; margin-bottom: 10px;" />
+                                        @{
+                                            var configList = item.LayoutData.DeviceTypeScreenConfigList;
+                                            var currentLayout = configList.FirstOrDefault(x => x.DeviceType == AppConstants.ScreenSize);
+                                            var dragModels = currentLayout.DeviceTabScreenLayoutList.Any() ? currentLayout.DragModels : new List<Common.Utility.Models.ScreenLayoutModels.DragModel>();
+                                        }
+                                        <div class="data-grid">
+                                            <MudTable Elevation="0" Dense="true" Style="padding: 0px;overflow:hidden;" Items="dragModels">
+                                                <RowTemplate>
+                                                    @foreach (var cell in context.Columns)
+                                                    {
+                                                        var identifier = $"{@context.Row}{cell.column}";
+                                                        var columnStyle = @GetTableDataStyle(cell, currentLayout);
+                                                        <MudTd rowspan="@cell.RowSpan" colspan="@cell.ColSpan" Style="@columnStyle.Item1">
+                                                            <div style="margin:1px;border:1px solid lightgrey;">
+                                                                <div style="@GetDivTableDataStyle(cell, currentLayout)">
+                                                                    @if (cell.CellLayoutDetails != null && !string.IsNullOrEmpty(cell.CellLayoutDetails.WidgetImage) && !string.IsNullOrEmpty(cell.CellLayoutDetails.WidgetName))
+                                                                    {
+                                                                        @if (columnStyle.Item2 >= 70 && columnStyle.Item3 >= 140)
+                                                                        {
+                                                                            <MudText Style="justify-content: center;display: flex; font:16px;">
+                                                                                <MudImage Src="@cell.CellLayoutDetails.WidgetImage" Width="24" Height="24" Style="margin-right: 4px; align-self:center;" />
+                                                                                @cell.CellLayoutDetails.WidgetName
+                                                                            </MudText>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <MudImage Src="@cell.CellLayoutDetails.WidgetImage" Width="24" Height="24" Style="margin-right: 4px; align-self:center;" />
+                                                                        }
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        </MudTd>
+                                                    }
+                                                </RowTemplate>
+                                            </MudTable>
+                                        </div>
+                                    </div>
+                                </MudItem>
+                            }
+                        </MudGrid>
+                    }
+                    <MudItem xs="12" Style="display: flex;place-content: center;background-color:white;">
+                        <MudPagination ShowPreviousButton="true" ShowNextButton="true" Style="display:flex;place-content:center;margin:10px;" Color="Color.Secondary" BoundaryCount="1" MiddleCount="3" Variant="MudBlazor.Variant.Text" Count="NumberOfPages" Selected="CurrentPage" ShowPageButtons="true" SelectedChanged="PageChanged" />
+                    </MudItem>
+                }
+                @* List view code end here *@
+                @if (IsLoading)
+                {
+                    <LoaderComponent />
+                }
+            </div>
+        </MudLayout>
+    </MudHidden>
+</MudBreakpointProvider>
+<script>
+    window.getDivDimensions = function (dotNetHelper) {
+        var width = window.innerWidth;
+        var height = window.innerHeight;
+        dotNetHelper.invokeMethodAsync("SetCalculatedDimensions", height, width);
+    }
+</script>

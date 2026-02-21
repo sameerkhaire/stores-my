@@ -1,0 +1,92 @@
+<style>
+
+	.field-container {
+		display: flex;
+		flex-direction: column;
+		flex-grow: 1;
+		flex-wrap: wrap;
+		gap: 8px;
+		justify-content: center;
+		align-items: stretch;
+	}
+
+	.field-text-style {
+		font-size: 16px;
+		font-weight: 400;
+		color: @AppColors.DarkShadeBlueGray;
+	}
+
+		.field-text-style.xs {
+			font-size: 14px;
+		}
+
+	.resend-code-text-style {
+		font-size: 12px;
+		font-weight: 700;
+		color: @AppColors.SecondaryIntenseGreen;
+		cursor: pointer;
+	}
+
+		.resend-code-text-style.disabled {
+			cursor: not-allowed;
+			opacity: 30%;
+		}
+
+	.timer-text-style {
+		font-size: 12px;
+		font-weight: 400;
+	}
+
+	.change-method-style {
+		font-size: 12px;
+		font-weight: 600;
+		color: @AppColors.SecondaryIntenseGreen;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+
+</style>
+
+
+<div class="@ContainerClass">
+
+	<!-- Verification Code Text field -->
+	<MudTextField T="string"
+				  Immediate="true"
+				  FullWidth="true"
+				  Margin="Margin.Dense"
+				  Variant="Variant.Outlined"
+				  InputType="InputType.Text"
+				  InputMode="InputMode.text"
+				  Error="@HasError"
+				  ErrorText="@ErrorMessage"
+				  Value="@VerificationCode"
+				  ValueChanged="@VerificationCodeChanged"
+				  Class="@FieldClass" />
+
+	<!-- Resend Code Section -->
+	<MudStack Row="true"
+			  Spacing="1"
+			  AlignItems="AlignItems.Baseline">
+
+		@if (CanResend)
+		{
+			<MudText Class="@ResendCodeClass"
+					 @onclick="OnResendCode">@Strings.ResendCode</MudText>
+
+			<!-- Timer -->
+			@if (_remainingSeconds > 0)
+			{
+				<MudText Class="timer-text-style">@($"in {TimerLabel}")</MudText>
+			}
+
+		}
+
+		<MudSpacer />
+
+		<!-- Change Method Text -->
+		<MudText Class="change-method-style"
+				 @onclick="@OnChangeMethodClick">@ChangeMethodText</MudText>
+
+	</MudStack>
+</div>

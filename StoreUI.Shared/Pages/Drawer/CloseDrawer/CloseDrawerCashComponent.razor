@@ -1,0 +1,146 @@
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoreUI.Pages.Pages.Drawer.Components
+@using StoreUI.Pages.Pages.Drawer.Denomination
+<style>
+
+    .denomination-calculator-subtitle-style {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .denomination-calculator-label-style {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .mud-input.mud-disabled {
+        color: @AppColors.TextColor;
+        background-color: @AppColors.BackgroundGrey;
+        border-color: @AppColors.BorderColor;
+    }
+
+    .amount-description-style {
+        padding: 12px;
+        border-radius: 4px;
+        border-width: 1px;
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .amount-description-icon-style {
+        color: @AppColors.TextColor;
+    }
+
+    .keypad-container-style {
+        margin: 0;
+        align-self: start;
+    }
+
+    .denomination-container-style {
+        margin: 0;
+        align-self: start;
+    }
+
+    .calculator-tabs-style {
+        border-color: @AppColors.LighterGray;
+        border-radius: 2px;
+        border-width: 1px;
+        padding: 3px;
+        margin-left: auto;
+        align-items: stretch;
+        width: 150px;
+    }
+
+    .calculator-selected-button-style {
+        border-radius: 2px;
+        color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreenHighTranparent;
+        padding: 10px 24px;
+    }
+
+    .calculator-button-style {
+        border-radius: 2px;
+        color: @AppColors.HintGray;
+        padding: 10px 24px;
+    }
+
+</style>
+
+<MudGrid Spacing="4">
+
+    <!-- Closing Amount -->
+    <MudItem xs="6">
+        <MudStack Spacing="2"
+                  AlignItems="AlignItems.Stretch">
+            <MudText Class="denomination-calculator-label-style">@Title</MudText>
+
+            <MudNumericField Variant="Variant.Outlined"
+                             Adornment="Adornment.Start"
+                             T="string"
+                             ReadOnly="@(ViewMode == CalculatorViewMode.Detailed)"
+                             HideSpinButtons="true"
+                             DebounceInterval="100"
+                             Margin="Margin.Dense"
+                             Placeholder="0.00"
+                             Disabled="@(ViewMode == CalculatorViewMode.Detailed)"
+                             Value="@ClosingAmountDisplay"
+                             ValueChanged="OnAmountFieldValueChanged"
+                             AdornmentIcon="@Icons.Material.Filled.AttachMoney"/>
+        </MudStack>
+    </MudItem>
+
+    <!-- Calculator Tabs -->
+    <MudItem xs="6">
+        <MudPaper Class="calculator-tabs-style"
+                  Outlined="true">
+            <MudStack Row="true"
+                      Spacing="1"
+                      Justify="Justify.Center"
+                      StretchItems="StretchItems.All"
+                      AlignItems="AlignItems.Stretch">
+
+                <!-- Simple Calculator button -->
+                <MudTooltip Text="@Strings.SimpleCalculator"
+                            ShowOnFocus="false">
+                    <MudIconButton Icon="@AppIcons.Outlined.Calculator"
+                                   Size="Size.Small"
+                                   Class="@(ViewMode == CalculatorViewMode.Simple ? "calculator-selected-button-style" : "calculator-button-style")"
+                                   OnClick="@(() => ToggleCalculatorView(CalculatorViewMode.Simple))"/>
+                </MudTooltip>
+
+                <MudTooltip Text="@Strings.DetailedCalculator"
+                            ShowOnFocus="false">
+                    <MudIconButton Icon="@AppIcons.Outlined.Table"
+                                   Size="Size.Small"
+                                   Class="@(ViewMode == CalculatorViewMode.Detailed ? "calculator-selected-button-style" : "calculator-button-style")"
+                                   OnClick="@(() => ToggleCalculatorView(CalculatorViewMode.Detailed))"/>
+                </MudTooltip>
+
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+
+    <!-- Denominations -->
+    @if (ViewMode == CalculatorViewMode.Detailed)
+    {
+        <MudItem xs="7"
+                 md="6"
+                 Class="denomination-container-style">
+            <DenominationsComponent @ref="_denominationsComponent"
+                                    Denominations="@(Denominations)"
+                                    OnDenominationChanged="OnDenominationsChanged"/>
+        </MudItem>
+    }
+
+    <!-- Keypad -->
+    <MudItem xs="@(ViewMode == CalculatorViewMode.Detailed ? 5 : 12)"
+             md="@(ViewMode == CalculatorViewMode.Detailed ? 6 : 12)"
+             Class="keypad-container-style">
+        <KeyPadComponent OnKeyPressed="OnKeyPressed"
+                         HasDecimalSupport="@(ViewMode == CalculatorViewMode.Simple)"/>
+    </MudItem>
+
+</MudGrid>

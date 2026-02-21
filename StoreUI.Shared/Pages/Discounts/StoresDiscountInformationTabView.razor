@@ -1,0 +1,29 @@
+﻿@using MudBlazor
+@using StoreInterface.Models.Discount
+@using StoreUI.Pages.Components.Common
+@using StoresUI.Shared.Utils
+<style>
+    .width-limit-for-value{
+        width: 700px;
+    }
+</style>
+<MudGrid Class="@Class" Spacing="0">
+    <MudItem xs="12">
+        <StoreSmallLabelAndValueComponent Title="@Strings.Description" Value="@(DiscountDetail.Description.Length > 0 ? DiscountDetail.Description : Strings.Dash)" />
+    </MudItem>
+    <MudItem xs="6">
+        <StoreSmallLabelAndValueComponent Title="@Strings.DiscountValue" Value="@GetDiscountValue()" />
+    </MudItem>
+    <MudItem xs="6">
+        <StoreSmallLabelAndValueComponent Title="@Strings.MaxDiscountLimit" Value="@Utilities.GetPriceRange(DiscountDetail.MaxDiscount, null)" />
+    </MudItem>
+    <MudItem xs="6">
+        <StoreSmallLabelAndValueComponent Title="@Strings.MinCartValue" Value="@Utilities.GetPriceRange(DiscountDetail.MinimumTransactionAmount, null)" />
+    </MudItem>
+    <MudItem xs="6">
+        <StoreSmallLabelAndValueComponent Title="@($"{Strings.Start} {Strings.DateTimeWithAndSign}")" Value="@DiscountApi.GetLocalDateTime(DiscountDetail.StartDate)" />
+    </MudItem>
+    <MudItem xs="6">
+        <StoreSmallLabelAndValueComponent Title="@($"{Strings.Expiration} {Strings.DateTimeWithAndSign}")" Value="@DiscountApi.GetLocalDateTime(DiscountDetail.EndDate)" />
+    </MudItem>
+</MudGrid>

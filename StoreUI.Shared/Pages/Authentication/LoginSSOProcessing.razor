@@ -1,0 +1,23 @@
+﻿@attribute [Route(Routes.Auth.LoginSSO)]
+@inherits StoreUI.Pages.Pages.Base.NonAuthPageBase
+
+<style>
+    .root-layout-div-style{
+        height: 100vh;
+        width: 100vw;
+        align-content: center;
+    }
+</style>
+
+<div class="root-layout-div-style">
+    <MudStack Spacing="6" AlignItems="AlignItems.Center" Justify="Justify.Center">
+        <MudImage Src="@AppIcons.ImageAssets.StoreWebLogoPath"
+                  Fluid="true"
+                  Width="178"
+                  Height="70"
+                  ObjectFit="@ObjectFit.Cover"
+                  ObjectPosition="ObjectPosition.Center" />
+        <MudProgressCircular Color="Color.Secondary" Size="Size.Large" Indeterminate="true" StrokeWidth="4" />
+        <MudText Class="font-18-weight-700">Please wait while we verify your identity.</MudText>
+    </MudStack>
+</div>

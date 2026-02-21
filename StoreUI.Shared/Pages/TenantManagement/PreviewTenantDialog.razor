@@ -1,0 +1,57 @@
+﻿@using System.ComponentModel.DataAnnotations
+@using Common.Utility.Models.Tenant
+@using StoreInterface.Models.Tenant
+
+<style>
+    .horizontal-divider {
+        height: 2px !important;
+        background-color: @AppColors.BorderColor;
+    }
+
+    .mud-dialog-content {
+        margin: 0 !important;
+        padding: 8px 16px 16px 16px !important;
+    }
+</style>
+
+<MudDialog>
+    <DialogContent>
+
+        <MudStack Row Spacing="4" AlignItems="AlignItems.Center">
+            <MudText Typo="Typo.h6" Style="font-size: 18px; font-weight: bold;" Class="flex-grow-1">@Strings.TenantDetails</MudText>
+            <MudIconButton Icon="@AppIcons.Outlined.Close" OnClick="@(() => MudDialog?.Cancel())"></MudIconButton>
+        </MudStack>
+
+        <div class="horizontal-divider mb-4" />
+
+        <SummaryComponent Tenant="@Tenant" FromDialog="@true" TenantMerchants="@TenantMerchants" />
+    </DialogContent>
+</MudDialog>
+
+@code {
+    /// <summary>
+    /// The MudBlazor dialog instance for controlling dialog actions.
+    /// </summary>
+    [CascadingParameter]
+    private MudDialogInstance? MudDialog { get; set; }
+
+    /// <summary>
+    /// Gets or sets the tenant model to display in the summary.
+    /// </summary>
+    [Parameter, Required]
+    public TenantModel Tenant { get; set; } = new TenantModel();
+
+    private List<EditableTenantMerchantModel> TenantMerchants { get; set; } = new();
+
+    protected override Task OnInitializedAsync() => FetchTenantMerchants();
+
+    private async Task FetchTenantMerchants()
+    {
+        var responseWrapper = await TerminalData.DataApi.TenantMerchantSearch(new() { TenantId = Tenant.TenantId });
+
+        if (responseWrapper.IsSuccess && responseWrapper.Data != null)
+        {
+            TenantMerchants.AddRange(responseWrapper.Data.Select(tm => new EditableTenantMerchantModel { TenantMerchant = tm }));
+        }
+    }
+}

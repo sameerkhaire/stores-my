@@ -1,0 +1,420 @@
+﻿@using Common.Utility.Models
+@using StoreInterface.Models.Event
+@using StoreUI.Pages.Components.Common
+@using StoreUI.Pages.Interfaces.Session
+@using StoreUI.Pages.Pages.Events
+@using StoreUI.Pages.Resources
+@using StoreUI.Pages.Services
+@using StoreUI.Pages.Pages.SwitchLayout
+@using StoreUI.Pages.Services
+@using StoreUI.Pages.Services.Inactivity
+@using StoreUI.Pages.Services.Session
+@using StoresUI.Shared.Utils
+@inherits LayoutComponentBase
+@inject StoreTheme StoreTheme
+@implements IDisposable
+
+<!-- Providers for dialogs, popovers, snackbars, and theming -->
+<MudDialogProvider NoHeader="@true"
+                   FullWidth="@true"
+                   CloseButton="@false"
+                   BackdropClick="@false"
+                   CloseOnEscapeKey="@false"
+                   MaxWidth="MaxWidth.Medium"
+                   BackgroundClass="blur-dialog-overlay"/>
+<MudPopoverProvider />
+<MudSnackbarProvider />
+<MudThemeProvider Theme="StoreTheme"/>
+
+<!-- Animation CSS -->
+<link rel="stylesheet" href="css/animation.css" />
+
+<style>
+    .nav-drawer-text-style {
+        font-size: 14px;
+        color: @AppColors.VeryDarkShade;
+    }
+
+    .nav-activation-style {
+        background-color: @AppColors.SecondaryGreen_9;
+        color: @AppColors.PrimaryGray;
+        font-weight: 500;
+    }
+
+    .mud-drawer-container {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .scrollable-mudpaper {
+        flex-grow: 1;
+        overflow-y: auto;
+    }
+
+    .footer {
+        flex-shrink: 0;
+    }
+
+    ::-webkit-scrollbar {
+        width: 0px;
+    }
+
+    /* Make the layout a vertical flex container */
+    .main-layout-vertical {
+        display: flex;
+        flex-direction: column;
+        height: 100vh; /* Occupy full viewport height */
+    }
+
+    .main-content-grow {
+        flex-grow: 1;
+        overflow: auto; /* Optional: Add scrolling if content overflows */
+    }
+</style>
+
+<!-- Cascading the layout instance for child components -->
+<CascadingValue Value="this">
+    <MudLayout Class="main-layout-container">
+        @if (ShowAppBar)
+        {
+            <!-- App bar with various state properties -->
+            <StoreAppBar UserName="@UserName"
+                         IsShowMenu="@IsShowMenu"
+                         TenantName="@TenantName"
+                         AppBarTitle="@AppBarTitle"
+                         TerminalName="@TerminalName"
+                         IsTerminalTenantNameVisible="@true"
+                         IsSettingsExpanded="@IsSettingsExpanded"
+                         IsInventoryExpanded="@IsInventoryExpanded"
+                         IsClickedOnHamburgerMenu="@IsClickedOnHamburgerMenu"
+                         IsManageDashboardExpanded="@IsManageDashboardExpanded" />
+        }
+        <!-- Main content area -->
+        <MudMainContent Style="@MainContentStyle">
+            @Body
+        </MudMainContent>
+
+        <!-- Switch Layout Side Drawer -->
+        <SwitchLayoutDrawer />
+    </MudLayout>
+</CascadingValue>
+
+@code {
+
+    private bool _isInactivityWarningDisplayed;
+
+    private bool _isInactivityTimeoutDisplayed;
+
+    [Inject] private ISessionLifecycleService? SessionLifecycleService { get; set; }
+
+    // Injected application state service
+    [Inject] public IAppState? AppState { get; set; }
+
+    [Inject] private IEventExpiryMonitor? DrawerExpiryMonitor { get; set; }
+
+    /// <summary>
+    /// Service for showing dialog.
+    /// </summary>
+    [Inject]
+    public IDialogService? DialogService { get; set; }
+
+    // Navigation manager for page navigation
+    [Inject] public NavigationManager NavigationManager { get; set; }
+
+    // Storage service for session data
+    [Inject] public IAppStorageService AppStorageService { get; set; }
+
+    [Inject] public SharedHeaderStateService? SharedHeaderStateService { get; set; }
+
+    // Persistent storage service for cross-session data
+    [Inject] public IAppPersistentStorageService AppPersistentStorageService { get; set; }
+
+    // Tenant name displayed in the app bar
+    public string TenantName { get; set; } = string.Empty;
+
+    // Terminal name displayed in the app bar
+    public string TerminalName { get; set; } = string.Empty;
+
+    // User name displayed in the app bar
+    public string UserName { get; set; } = string.Empty;
+
+    public List<string> UserRoles { get; set; } = [];
+
+    private string _mainContentStyle;
+
+    public string MainContentStyle
+    {
+        get { return _mainContentStyle; }
+        set
+        {
+            _mainContentStyle = value;
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    // Controls visibility of the app bar
+    private bool _showAppBar = true;
+
+    public bool ShowAppBar
+    {
+        get => _showAppBar;
+        set
+        {
+            if (_showAppBar == value)
+            {
+                return;
+            }
+
+            _showAppBar = value;
+            SetMainContentStyle();
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    /*private bool _isTenantAndTerminalInfoVisible = false;
+
+    public bool IsTenantAndTerminalInfoVisible
+    {
+        get => _isTenantAndTerminalInfoVisible;
+        set
+        {
+            _isTenantAndTerminalInfoVisible = value;
+            InvokeAsync(StateHasChanged);
+            }
+        }*/
+
+    // Controls visibility of the header
+    private bool IsHeaderVisible => SharedHeaderStateService?.IsHeaderVisible ?? false;
+
+    // Controls menu visibility in the app bar
+    public bool IsShowMenu { get; set; } = true;
+
+    // Title displayed in the app bar
+    private string? _appBarTitle = string.Empty;
+
+    public string? AppBarTitle
+    {
+        get => _appBarTitle;
+        set
+        {
+            FetchTerminalInfo(); // Update user/tenant/terminal info when title changes
+            _appBarTitle = value;
+            InvokeAsync(StateHasChanged);
+            ShowAppBar = !string.IsNullOrEmpty(value);
+        }
+    }
+
+    // State for settings expansion in the app bar
+    public bool IsSettingsExpanded { get; set; } = false;
+
+    // State for inventory expansion in the app bar
+    public bool IsInventoryExpanded { get; set; } = false;
+
+    // State for dashboard management expansion in the app bar
+    public bool IsManageDashboardExpanded { get; set; } = false;
+
+    // State for hamburger menu click in the app bar
+    public bool IsClickedOnHamburgerMenu { get; set; } = false;
+
+    private HeaderConfigurationModel _headerConfigurationData = new();
+
+    public HeaderConfigurationModel HeaderConfigurationData
+    {
+        get { return _headerConfigurationData; }
+        set
+        {
+            _headerConfigurationData = value;
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    /// <summary>
+    /// Fetches and updates user, tenant, and terminal information from TerminalData.
+    /// </summary>
+    private void FetchTerminalInfo()
+    {
+        if (TerminalData.DataApi.StoreUser != null)
+        {
+            UserName = TerminalData.DataApi.StoreUser.Name;
+            UserRoles = TerminalData.DataApi.StoreUser.RoleNames;
+        }
+
+        if (TerminalData.LocalTerminalConfig != null)
+        {
+            TenantName = $"{TerminalData.LocalTerminalConfig.TenantName}";
+            TerminalName = $"{TerminalData.LocalTerminalConfig.TerminalName}";
+        }
+    }
+
+    /*private void SetTenantAndTerminalNameVisibility()
+    {
+        IsTenantAndTerminalInfoVisible = SharedHeaderStateService?.HeaderConfigurationData.IsTenantAndTerminalInfoVisible ?? false;
+    }*/
+
+    protected override void OnInitialized()
+    {
+        if (SharedHeaderStateService != null)
+        {
+            SharedHeaderStateService.OnHeaderUpdate += OnHeaderConfigurationChanged;
+        }
+
+        RegisterEvents();
+    }
+
+    private void RegisterEvents()
+    {
+        if (AppState != null)
+            AppState.RegisterEvent(AppConstants.EventKeys.InactivityTimeout, OnInactivityTimeout);
+
+        if (DrawerExpiryMonitor != null)
+            DrawerExpiryMonitor.EventExpired += OnEventExpired;
+    }
+
+    private async Task OnInactivityTimeout()
+    {
+        bool loggedOut = false;
+        if (_isInactivityTimeoutDisplayed)
+                return;
+
+        _isInactivityTimeoutDisplayed = true;
+
+        if (SessionLifecycleService != null)
+        {
+            loggedOut = await SessionLifecycleService.EndSessionAsync();
+        }
+
+        await ShowDialog(title: Strings.SessionExpired,
+            contentText: Strings.SessionExpireDescription,
+            showNegativeButton: false,
+            positiveBtnText: Strings.Ok,
+            negativeBtnText: null);
+
+        if (loggedOut)
+            NavigationManager.NavigateTo(Routes.Auth.Login, replace: true);
+
+        _isInactivityTimeoutDisplayed = false;
+    }
+
+    private void OnHeaderConfigurationChanged(HeaderConfigurationModel headerConfiguration)
+    {
+        // SetTenantAndTerminalNameVisibility();
+        SetMainContentStyle();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void SetMainContentStyle()
+    {
+        if (!ShowAppBar)
+        {
+            MainContentStyle = "margin-top: 0px; padding: 0px;";
+            return;
+        }
+
+        if (ShowAppBar && IsHeaderVisible)
+        {
+            MainContentStyle = "margin-top: 0px; padding: 0px;";
+        }
+        else if (ShowAppBar && !IsHeaderVisible)
+        {
+            MainContentStyle = "margin-top: 50px; padding: 0px;";
+        }
+    }
+
+    public void Dispose()
+    {
+        UnregisterEvents();
+    }
+
+    private void UnregisterEvents()
+    {
+        if (SharedHeaderStateService != null)
+        {
+            SharedHeaderStateService.OnHeaderUpdate -= OnHeaderConfigurationChanged;
+        }
+
+        if (DrawerExpiryMonitor != null)
+            DrawerExpiryMonitor.EventExpired -= OnEventExpired;
+
+        if (AppState != null)
+            AppState.UnregisterEvent(AppConstants.EventKeys.InactivityTimeout, OnInactivityTimeout);
+    }
+
+    /// <summary>
+    /// Displays a store's general dialog.
+    /// </summary>
+    /// <param name="title">The title text displayed in the dialog header.</param>
+    /// <param name="contentText">The main message content of the dialog.</param>
+    /// <param name="showNegativeButton">Whether to show the negative (cancel) button.</param>
+    /// <param name="positiveBtnText">Text for the positive (confirm) button.</param>
+    /// <param name="negativeBtnText">Optional text for the negative button.</param>
+    /// <returns>
+    /// True if the user confirms the action (clicks positive button);
+    /// False if the user cancels (clicks negative button or closes the dialog).
+    /// </returns>
+    private async Task<bool> ShowDialog(string title, string contentText, bool showNegativeButton,
+        string positiveBtnText, string? negativeBtnText)
+    {
+        // Prepare dialog parameters
+        var parameters = new DialogParameters<StoreGeneralDialog>
+        {
+            { dialog => dialog.ContentText, contentText },
+            { dialog => dialog.PositiveBtnTxt, positiveBtnText },
+            { dialog => dialog.NegativeBtnTxt, negativeBtnText ?? Strings.Cancel },
+            { dialog => dialog.IsShowNegativeButton, showNegativeButton },
+            { dialog => dialog.DialogTitle, title },
+            { dialog => dialog.VariantData, Variant.Text }
+        };
+
+        // Show dialog and await result
+        var confirmationDialog =
+            await DialogService!.ShowAsync<StoreGeneralDialog>(null, parameters, StoreGeneralDialog.GetDialogOptions());
+
+        var result = await confirmationDialog.Result;
+        return result is { Canceled: false };
+    }
+
+    private void OnEventExpired(EventModel ev)
+    {
+        _ = ShowEventEndedDialog(ev);
+    }
+
+    private async Task ShowEventEndedDialog(EventModel ev)
+    {
+        if (DialogService == null)
+            return;
+
+        var parameters = new DialogParameters<EventEndedDialog>
+        {
+            { dialog => dialog.DialogTitle, "" },
+            { dialog => dialog.DialogMessage, "" },
+            { dialog => dialog.EventName, ev.Name },
+        };
+
+        var dialog = await DialogService.ShowAsync<EventEndedDialog>("", parameters, new DialogOptions
+        {
+            NoHeader = false,
+            FullWidth = false,
+            CloseButton = false,
+            BackdropClick = false,
+            CloseOnEscapeKey = false,
+            MaxWidth = MaxWidth.Small,
+            BackgroundClass = "background-blur-class"
+        });
+
+        var result = await dialog.Result;
+        if (result is { Canceled: false } && DrawerExpiryMonitor != null)
+        {
+            var tenantNow = TerminalData.DataApi.StoreUser.TimeUtcToUser(DateTime.UtcNow);
+            var info = new DrawerEventInfoModel
+            {
+                EventId = ev.EventId,
+                IsEventExpireyConfirmed = true,
+                EventExpiryShownDate = tenantNow
+            };
+
+            await DrawerExpiryMonitor.ConfirmExpiryAsync(info);
+        }
+    }
+
+}

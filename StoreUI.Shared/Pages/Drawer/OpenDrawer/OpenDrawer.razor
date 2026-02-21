@@ -1,0 +1,153 @@
+@attribute [Route(Routes.Drawers.OpenDrawer)]
+
+@using StoreUI.Pages.Components.Common
+@using StoreUI.Pages.Pages.HeaderManagement
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoreUI.Pages.Pages.CommonComponents
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+
+    .drawer-grid-style {
+        align-items: stretch;
+        row-gap: 18px;
+        padding: 24px 0;
+    }
+
+    .title-style {
+        font-size: 22px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .date-chip-style {
+        border-color: @AppColors.LighterGray;
+        border-width: 1px;
+    }
+
+    .screen-background {
+        padding: 0;
+        height: 100vh;
+        overflow-y: auto;
+        background-color: @AppColors.ScreenBackgroundGray;
+    }
+
+    .white-background-bordered-card {
+        background-color: @AppColors.White;
+        border-width: 1px;
+        border-color: @AppColors.LighterGray;
+        border-radius: 4px;
+        padding: 12px;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding: 0px;
+        margin: 0px;
+    }
+
+    .center-vertical {
+        align-content: center;
+        align-self: center;
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .drawer-open-required-note-style {
+        color: @AppColors.HintGray;
+        font-size: 20px;
+        font-weight: 400;
+        padding: 0 14px;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding: 0px;
+        margin: 0px;
+        overflow: hidden;
+    }
+    
+    .grid-container-style {
+        padding: 24px;
+    }
+    
+</style>
+
+<MudBreakpointProvider OnBreakpointChanged="OnBreakPointChanged">
+    <MudStack Spacing="0"
+                Row="false"
+                StretchItems="StretchItems.End"
+                Class="screen-background">
+        <div class="grid-container-style">
+            <MudGrid Spacing="1" Class="pa-6 drawer-grid-style white-background-bordered-card"
+                        Style="align-items: stretch;">
+
+                <!-- Title section -->
+                <MudItem xs="12"
+                            sm="3"
+                            Class="center-vertical">
+                    <MudStack Row="true"
+                                Spacing="2">
+                        <MudIcon Icon="@AppIcons.Outlined.Inbox"
+                                    Size="Size.Large"
+                                    Style="color: #13181D"/>
+
+                        <MudText Class="title-style">@Strings.OpenADrawer</MudText>
+                    </MudStack>
+                    <MudFlexBreak/>
+                    <!-- Today's Date -->
+                    <MudChip T="string"
+                                Class="date-chip-style"
+                                Icon="@AppIcons.Outlined.Calendar"
+                                OnClick="@OnDateSelection"
+                                Variant="Variant.Outlined">
+                        @TodayDate
+                    </MudChip>
+                </MudItem>
+
+                <!-- Open New Drawer -->
+                <MudItem xs="12"
+                            sm="3"
+                            Class="d-flex"
+                            Style="flex-grow:1;">
+                    <DrawerCardComponent Title="@Strings.OpenANewDrawer"
+                                            Description="@Strings.NewDrawerDescription"
+                                            EndIcon="@(DrawerCardComponent.ChevronFilled)"
+                                            OnClick="@OpenNewDrawer"/>
+                </MudItem>
+
+                <!-- Re-Open Drawer -->
+                <MudItem xs="12"
+                            sm="3"
+                            Class="d-flex"
+                            Style="flex-grow:1;">
+                    <DrawerCardComponent Title="@Strings.ReOpenTodayDrawer"
+                                            Description="@Strings.ReOpenDrawerDescription"
+                                            IsEnable="IsReOpenDrawerEnable"
+                                            OnClick="@ReOpenTodayDrawer"/>
+                </MudItem>
+
+                <!-- Other Day Drawer -->
+                <MudItem xs="12"
+                            sm="3"
+                            Class="d-flex"
+                            Style="flex-grow:1;">
+                    <DrawerCardComponent Title="@Strings.OtherDayDrawer"
+                                            Description="@Strings.OtherDayDrawerDescription"
+                                            OnClick="@OpenOtherDayDrawer"
+                                            IsEnable="@IsOtherDayDrawerEnable"
+                                            ExtraInfoLabel="@OtherDayDrawerMobileViewLabel"/>
+                </MudItem>
+            </MudGrid>
+        </div>
+        <div
+            style="flex-grow:1; flex-direction: column; display: flex; flex-wrap: wrap; justify-content:center; align-content: center;">
+            <MudText Class="drawer-open-required-note-style"
+                        Align="Align.Center">@Strings.OpenDrawerRequiredNote</MudText>
+        </div>
+    </MudStack>
+    @if (IsLoading)
+    {
+        <LoaderComponent IsFullPageLoader="true" />
+    }
+</MudBreakpointProvider>

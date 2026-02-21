@@ -1,0 +1,159 @@
+﻿@using StoresUI.Shared.Utils
+<style>
+    .modifier-group-container {
+        padding: 16px;
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.HigherGray;
+        border-width: 1px;
+        border-radius: 4px;
+        width:100%;
+        align-items:start;
+    }
+
+    .modifier-group-title {
+        font-weight: 700;
+        font-size: 16px;
+        color: @AppColors.TextColor;
+    }
+
+    .modifier-title {
+        font-weight: 700;
+        font-size: 12px;
+        color: @AppColors.TextColor;
+    }
+
+    /* Chip type modifier */
+    .option-chip-text {
+        font-weight: 400;
+        font-size: 12px;
+        color: @AppColors.TextColor;
+    }
+
+    .option-chip-style {
+        height: 32px;
+        border-color: @AppColors.BorderColor;
+        border-width: 1px;
+        border-radius: 24px;
+        padding: 4px 8px;
+    }
+
+    .option-chip-price {
+        background-color: @AppColors.BackgroundGrey;
+        font-weight: 600;
+        font-size: 10px;
+        color: @AppColors.TextColor;
+    }
+
+    /* Textbox type modifier */
+    .option-textbox-container {
+        border-color: @AppColors.LighterBlack;
+        background-color: @AppColors.BorderGrayColor;
+        border-width: 1px;
+        border-radius: 4px;
+        padding: 12px;
+    }
+
+    .grey-color-text{
+        color: @AppColors.GreyColor;
+    }
+
+    .text-color{
+        color: @AppColors.TextColor
+    }
+
+</style>
+
+<MudStack AlignItems="AlignItems.Stretch"
+          Spacing="4">
+    @foreach (var group in ModifierGroups)
+    {
+        <MudStack Spacing="4"
+                  Class="modifier-group-container">
+
+            <!-- Group title -->
+            <MudText Class="modifier-group-title">@group.Name</MudText>
+
+            <!-- Modifiers -->
+            @foreach(var modifier in group.Modifiers)
+            {
+                @if (modifier.Options.Any(o => !string.IsNullOrWhiteSpace(o.TextValue)))
+                {
+                    @RenderModifierTextType(modifier)
+                }
+                else
+                {
+                    @RenderModifierChipType(modifier)
+                }
+            }
+
+        </MudStack>
+    }
+</MudStack>
+
+
+@code
+{
+    private RenderFragment RenderModifierChipType(Modifier modifier) =>
+        @<MudStack Spacing="1" AlignItems="AlignItems.Start">
+            
+            <!-- Modifier Title -->
+            <MudText Class="modifier-title">@modifier.Name</MudText>
+
+            <!-- Options Chips -->
+            <MudStack Row="true"
+                      AlignItems="AlignItems.Start"
+                      Spacing="2"
+                      Wrap="Wrap.Wrap">
+                @foreach (var option in modifier.Options)
+                {
+                    <MudStack Row="true"
+                              AlignItems="AlignItems.Center"
+                              Class="option-chip-style"
+                              Spacing="1">
+
+                        <!-- Name -->
+                        <MudText Class="option-chip-text">@option.Name</MudText>
+
+                        <!-- Price Chip -->
+                        @if (option.Price > 0)
+                        {
+                            <MudChip T="string"
+                                     Class="option-chip-price"
+                                     Size="Size.Small"
+                                     Variant="Variant.Filled">@(option.Price.FormatCurrency())</MudChip>
+                        }
+                    </MudStack>
+                }
+            </MudStack>
+        </MudStack>;
+    
+    private RenderFragment RenderModifierTextType(Modifier modifier) =>
+        @<MudStack Spacing="1"
+                    Style="width:100%;"
+                   AlignItems="AlignItems.Stretch">
+            
+            <!-- Modifier Title -->
+            <MudText Class="modifier-title">@modifier.Name</MudText>
+
+            <!-- Options Text -->
+            @foreach (var option in modifier.Options)
+            {
+                <MudGrid Spacing="1">
+                    <MudItem xs="3" Class="align-content-center">
+                        <MudText Class="grey-color-text font-12-weight-700" Style="white-space:wrap; width:auto; flex:0 0 auto;">@(option.Name)</MudText>
+                    </MudItem>
+                    <MudItem xs="9">
+                        <MudStack Spacing="3"
+                              Class="option-textbox-container"
+                              Row="true"
+                              Style="width:100%;"
+                              AlignItems="AlignItems.Center"
+                              Justify="Justify.SpaceBetween">
+                            <MudText Class="font-14-weight-400 text-color">@(option.TextValue)</MudText>
+                            <MudText Class="option-chip-text">@(option.Price.FormatCurrency())</MudText>
+                        </MudStack>
+                    </MudItem>
+                </MudGrid>
+            }
+        </MudStack>;
+}

@@ -1,0 +1,81 @@
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+
+<style>
+    .pointer-hover-style {
+        cursor: pointer;
+    }
+
+    .uploader-box {
+        position: relative;
+        width: 100%;
+        height: 220px;
+        border: 2px dashed #D9DEE5;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: #fff;
+        padding: 16px;
+    }
+
+        .uploader-box.highlight {
+            border-color: #B4C2CF;
+        }
+
+    .uploader-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: #1F2830;
+        text-align: center;
+        margin-top: 8px;
+    }
+
+    .uploader-sub {
+        font-size: 14px;
+        color: #1F2830;
+        text-align: center;
+        margin: 2px 0 10px 0;
+    }
+
+    .browse-btn {
+        min-width: 140px;
+        text-transform: none;
+        font-weight: 700;
+        background: #E6E8EB;
+        color: #111827;
+    }
+</style>
+
+<div>
+    @if (UploadedFileList == null || (UploadedFileList.Count() < FileUploadLimit))
+    {
+<MudFileUpload T="IReadOnlyList<IBrowserFile>"
+               @ref="@_fileUpload"
+               OnFilesChanged="OnInputFileChanged"
+               AppendMultipleFiles="true"
+               Hidden="@false"
+               Error="@IsInvalidFileUploaded"
+               ErrorText="@ImageUploadFieldValidationMsg"
+               Accept="@AcceptedExtensions"
+               MaximumFileCount="@FileUploadLimit"  
+               InputClass="absolute mud-width-full mud-height-full overflow-hidden z-10"
+               InputStyle="opacity:0"
+               tabindex="-1"
+               Class="pointer-hover-style"
+               @ondrop="@ClearDragClass"
+               @ondragenter="@SetDragClass"
+               @ondragleave="@ClearDragClass"
+               @ondragend="@ClearDragClass">
+            <ActivatorContent>
+                <div class="uploader-box @(_dragClass.EndsWith("mud-border-secondary") ? "highlight" : null)">
+                    <div style="display:flex; flex-direction:column; align-items:center;">
+                        <MudImage Src="@AppStrings.UploadFileImagePath" Height="28" Width="28" Style="mr-4" />
+                        <MudText Class="uploader-title">@UploadSectionInfoText</MudText>
+                        <MudText Class="uploader-sub">Or browse file</MudText>
+                        <MudButton Class="browse-btn">@Strings.BrowseFile</MudButton>
+                    </div>
+                </div>
+            </ActivatorContent>
+        </MudFileUpload>
+    }
+</div>

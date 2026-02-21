@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ppfml version="2.00" project="i3Store User Guide" type="4">
+  <contextmap>
+    
+  </contextmap>
+  <topiclist defaulttopic="i3Store_User_Guide\Overview.htm">
+    
+    <topic>
+      i3Store_User_Guide\Overview.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Navigation.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Home_(Dashboard).htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Manage_Dashboard\Manage_Button_Layouts.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Manage_Dashboard\Manage_Dashboard_Layouts.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Drawer.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Settings\Cart_Discount.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Settings\Configure_Header.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Settings\Events.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Settings\Locations.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Settings\Notifications.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Settings\Tenants.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Settings\Terminals.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Settings\Users.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Inventory\Items.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Inventory\Categories.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Inventory\Brands.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Inventory\Units.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Transactions.htm
+    </topic>
+    
+    <topic>
+      i3Store_User_Guide\Quick_Links\Moby_5500_Connection_User_Guide.htm
+    </topic>
+    
+  </topiclist>
+  <filenamemap>
+    <filenameentry moniker="wh_languagetype">
+      <filename>
+        en_US
+      </filename>
+    </filenameentry>
+    <filenameentry moniker="wh_stoplist">
+      <filename>
+        whxdata/stopwords.xml
+      </filename>
+    </filenameentry>
+    <filenameentry moniker="startpage">
+      <filename>
+        index.htm
+      </filename>
+    </filenameentry>
+        
+  </filenamemap>
+</ppfml>

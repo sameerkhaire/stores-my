@@ -1,0 +1,570 @@
+@using StoreInterface.Models.Trans
+@using StoreUI.Pages.Pages.CommonComponents.DashboardLayout.ItemModifiers
+@using MudBlazor
+
+<style>
+    .mods-card {
+        border: 1px solid #E4E7EC;
+        border-radius: 10px;
+        background: #fff;
+        padding: 16px 18px;
+    }
+
+        .mods-card + .mods-card {
+            margin-top: 12px;
+        }
+
+    .mods-head {
+        margin-bottom: 8px;
+    }
+
+    .mods-divider {
+        margin: 8px 0 12px;
+    }
+
+    .mods-group {
+        margin-top: 12px;
+    }
+
+    .mods-title {
+        color: #1F2830;
+        font-size: var(--Typography-Sizes-font-size-200, 16px);
+        font-style: normal;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .mods-desc {
+        color: #4E6379;
+        font-size: var(--Typography-Sizes-font-size-75, 12px);
+        font-style: normal;
+        font-weight: 400;
+        line-height: var(--Typography-Line-height-line-height-75, 18px);
+        margin: 0;
+    }
+</style>
+
+@foreach (var sec in GetSections())
+{
+    <div class="mods-card">
+        @* Header *@
+        @if (!string.IsNullOrWhiteSpace(sec.Name) || !string.IsNullOrWhiteSpace(sec.Description))
+        {
+            <div class="mods-head">
+                <MudText Class="mods-title">@sec.Name</MudText>
+                @if (!string.IsNullOrWhiteSpace(sec.Description))
+                {
+                    <MudText Class="mods-desc">@sec.Description</MudText>
+                }
+            </div>
+        }
+        @* Inner groups *@
+        @foreach (var group in (sec.Groups ?? new List<ModifierGroupDto>()))
+        {
+            <div class="mods-group">
+                @if (group.Type == ModifierType.Textbox)
+                {
+                    <ModifierGroupTextboxes Group="group"
+                                            Selection="GetSelection(group.GroupId)"
+                                            ShowSelectionCounter="true"
+                                            OnSelectionChanged="OnSelectionChanged" />
+                }
+                else
+                {
+                    <ModifierGroupChips Group="group"
+                                        Selection="GetSelection(group.GroupId)"
+                                        OnSelectionChanged="OnSelectionChanged"
+                                        ShowSelectionCounter="true"
+                                        ShowLimitReachedMessage="false" />
+                }
+                @if (_validation.TryGetValue(group.GroupId, out var msg))
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Error" Class="mt-1">@msg</MudText>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public ItemDto Item { get; set; } = new ItemDto();
+    [Parameter] public decimal? VariantUnitPrice { get; set; }
+    [Parameter] public EventCallback<decimal> OnUnitPriceChanged { get; set; }
+    [Parameter] public IList<TransactionItemOptionModel>? InitialOptions { get; set; }
+    [Parameter] public bool IsEditMode { get; set; } = false;
+
+    public bool IsUnchangedEdit() => _initialApplied && !_dirty;
+
+    private bool _initialApplied;
+    private readonly List<SelectionDto> _selections = new List<SelectionDto>();
+    private readonly Dictionary<string, string> _validation = new Dictionary<string, string>();
+    private string _seedKey;
+    private decimal? _lastVariantPrice;
+    private readonly HashSet<string> _dirtyGroups = new(StringComparer.Ordinal);
+    private decimal? _lastEmittedUnit;
+    private bool _dirty;
+
+    private List<ModifierSectionDto> GetSections()
+        => Item != null && Item.Sections != null ? Item.Sections : new List<ModifierSectionDto>();
+
+    private List<ModifierGroupDto> GetAllGroups()
+    {
+        var list = new List<ModifierGroupDto>();
+        var secs = GetSections();
+        for (int i = 0; i < secs.Count; i++)
+        {
+            var g = secs[i].Groups;
+            if (g != null && g.Count > 0) list.AddRange(g);
+        }
+        return list;
+    }
+
+
+    public List<SelectionDto> GetSelections()
+    {
+        var copy = new List<SelectionDto>(_selections.Count);
+        foreach (var s in _selections)
+        {
+            copy.Add(new SelectionDto
+            {
+                GroupId = s.GroupId,
+                Type = s.Type,
+                OptionIds = s.OptionIds != null ? new List<string>(s.OptionIds) : null,
+                TextEntries = s.TextEntries != null
+                    ? s.TextEntries.Select(te => new TextEntry { OptionId = te.OptionId, Value = te.Value }).ToList()
+                    : null
+            });
+        }
+        return copy;
+    }
+
+    /// <summary>
+    /// Computes the current unit price as: variant/base price + sum of all
+    /// selected option price impacts (including text options if configured).
+    /// </summary>
+    /// <returns>The computed unit price.</returns>
+    public decimal GetCurrentUnitPrice()
+    {
+        return PriceCalculator.UnitPrice(Item, _selections, _lastVariantPrice);
+    }
+
+    /// <summary>
+    /// Lifecycle: runs on every parameter change. Applies initial selections from
+    /// <see cref="InitialOptions"/> exactly once (edit flow), or seeds defaults for
+    /// new items. Emits price updates when reseeded or variant price changed.
+    /// </summary>
+    protected override void OnParametersSet()
+    {
+        var variantChanged = _lastVariantPrice != VariantUnitPrice;
+        _lastVariantPrice = VariantUnitPrice;
+
+        bool reseeded = false;
+
+        // EDIT MODE: even if InitialOptions is empty/null, reflect "no selection" and DO NOT seed defaults
+        if (!_initialApplied && IsEditMode)
+        {
+            ApplyInitialSelections(InitialOptions ?? new List<TransactionItemOptionModel>());
+            _initialApplied = true;
+            _dirty = false;
+            _dirtyGroups.Clear();
+            reseeded = true;
+            _ = InvokeAsync(StateHasChanged);
+        }
+        else if (!_initialApplied && InitialOptions is { Count: > 0 })
+        {
+            // (kept) explicit initial options path
+            ApplyInitialSelections(InitialOptions);
+            _initialApplied = true;
+            _dirty = false;
+            _dirtyGroups.Clear();
+            reseeded = true;
+            _ = InvokeAsync(StateHasChanged);
+        }
+        else
+        {
+            // NEW ADD: seed defaults only when not an edit
+            reseeded = SeedSelectionsIfNeeded();
+        }
+
+        if (reseeded || variantChanged)
+            _ = EmitPriceAsync();
+    }
+
+    /// <summary>
+    /// Applies preselected cart options (edit flow) into the panel's internal
+    /// selections. Handles Single, Multi (with limits), and Text (with fill-limit),
+    /// falls back to defaults when a group has no preselected values, and updates
+    /// the seed key to prevent re-seeding.
+    /// </summary>
+    /// <param name="options">Cart-provided options to prefill.</param>
+    private void ApplyInitialSelections(IList<TransactionItemOptionModel> options)
+    {
+        _selections.Clear();
+
+        // Build lookup: inner modifier id (our GroupId) -> selected items from CART
+        var byModifierId = options
+            .GroupBy(o => (o.ModifierId ?? string.Empty).Trim())
+            .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
+
+        var allGroups = GetAllGroups();
+
+        foreach (var g in allGroups)
+        {
+            var sel = new SelectionDto { GroupId = g.GroupId, Type = g.Type };
+
+            if (byModifierId.TryGetValue(g.GroupId, out var picked))
+            {
+                var validIds = g.Options.Select(o => o.OptionId).ToHashSet(StringComparer.Ordinal);
+
+                if (g.Type == ModifierType.Textbox)
+                {
+                    // Create entry for each option; fill when cart has value
+                    sel.TextEntries = new List<TextEntry>(g.Options.Count);
+                    foreach (var opt in g.Options)
+                    {
+                        var match = picked.FirstOrDefault(p => string.Equals(p.OptionId, opt.OptionId, StringComparison.Ordinal));
+                        var val = (match?.TextValue ?? string.Empty).Trim();
+                        sel.TextEntries.Add(new TextEntry { OptionId = opt.OptionId, Value = val });
+                    }
+
+                    // Enforce fill limit (if configured)
+                    if (g.SelectionLimit is int tLim && tLim > 0)
+                    {
+                        var filled = sel.TextEntries.Where(te => !string.IsNullOrWhiteSpace(te.Value)).ToList();
+                        if (filled.Count > tLim)
+                        {
+                            // keep first N filled, clear the rest
+                            for (int i = tLim; i < filled.Count; i++)
+                            {
+                                var idx = sel.TextEntries.FindIndex(te => te.OptionId == filled[i].OptionId);
+                                if (idx >= 0)
+                                    sel.TextEntries[idx] = new TextEntry { OptionId = filled[i].OptionId, Value = string.Empty };
+                            }
+                        }
+                    }
+                }
+                else if (g.Type == ModifierType.Single)
+                {
+                    // Take first valid id if cart sent one; otherwise, reflect NO selection.
+                    var first = picked.Select(p => p.OptionId?.Trim())
+                                      .FirstOrDefault(id => !string.IsNullOrEmpty(id) && validIds.Contains(id!));
+                    sel.OptionIds = string.IsNullOrEmpty(first)
+                                    ? new List<string>()                 // ? show empty on Edit
+                                    : new List<string> { first! };
+                }
+                else // Multi
+                {
+                    var ids = picked.Select(p => p.OptionId?.Trim())
+                                    .Where(id => !string.IsNullOrEmpty(id) && validIds.Contains(id!))
+                                    .Distinct(StringComparer.Ordinal)
+                                    .ToList();
+
+                    if (g.SelectionLimit is int lim && lim > 0 && ids.Count > lim)
+                        ids = ids.Take(lim).ToList();
+
+                    sel.OptionIds = ids; // may be empty ? reflect cart
+                }
+            }
+            else
+            {
+                // Cart had NO entry for this group:
+                if (g.Type == ModifierType.Textbox)
+                {
+                    // Create empty entries so fields render; do not invent values.
+                    sel.TextEntries = g.Options
+                        .Select(o => new TextEntry { OptionId = o.OptionId, Value = string.Empty })
+                        .ToList();
+                }
+                else
+                {
+                    // Single/Multi: DO NOT re-apply defaults on Edit ? keep empty
+                    sel.OptionIds = new List<string>();
+                }
+            }
+
+            _selections.Add(sel);
+        }
+
+        // Prevent SeedSelectionsIfNeeded from re-applying defaults after Edit prefill
+        var currentKey = $"{Item?.ItemId}|{allGroups.Count}";
+        _seedKey = currentKey;
+    }
+
+    /// <summary>
+    /// Seeds defaults for all groups when the item or groups layout changes and
+    /// no prior seed has been performed. Single uses first default, Multi uses
+    /// all defaults up to limit, Text creates empty entries.
+    /// </summary>
+    /// <returns><c>true</c> if a seed occurred; otherwise <c>false</c>.</returns>
+    private bool SeedSelectionsIfNeeded()
+    {
+        var allGroups = GetAllGroups();
+        var currentKey = $"{Item?.ItemId}|{allGroups.Count}";
+        if (_seedKey == currentKey) return false;
+
+        _selections.Clear();
+
+        foreach (var g in allGroups)
+        {
+            var s = new SelectionDto { GroupId = g.GroupId, Type = g.Type };
+
+            if (g.Type == ModifierType.Single)
+            {
+                string def = null;
+                for (int i = 0; i < g.Options.Count; i++)
+                    if (g.Options[i].IsDefault) { def = g.Options[i].OptionId; break; }
+                if (!string.IsNullOrEmpty(def))
+                    s.OptionIds = new List<string> { def };
+            }
+            else if (g.Type == ModifierType.Multi)
+            {
+                var defs = new List<string>();
+                for (int i = 0; i < g.Options.Count; i++)
+                    if (g.Options[i].IsDefault) defs.Add(g.Options[i].OptionId);
+
+                if (g.SelectionLimit is int lim && lim > 0 && defs.Count > lim)
+                    defs = defs.GetRange(0, lim);
+
+
+                if (defs.Count > 0) s.OptionIds = defs;
+            }
+            else if (g.Type == ModifierType.Textbox)
+            {
+                s.TextEntries = new List<TextEntry>();
+                for (int i = 0; i < g.Options.Count; i++)
+                    s.TextEntries.Add(new TextEntry { OptionId = g.Options[i].OptionId, Value = string.Empty });
+            }
+
+            _selections.Add(s);
+        }
+
+        _seedKey = currentKey;
+        return true;
+    }
+
+    /// <summary>
+    /// Returns a defensive copy of the current in-memory selections,
+    /// safe for callers to hold and modify without affecting internal state.
+    /// </summary>
+    /// <returns>Copied list of <see cref="SelectionDto"/>.</returns>
+    private SelectionDto GetSelection(string groupId)
+    {
+        // existing tracked selection?
+        for (int i = 0; i < _selections.Count; i++)
+            if (_selections[i].GroupId == groupId) return _selections[i];
+
+        // otherwise create with the CORRECT group type
+        var group = GetAllGroups().FirstOrDefault(g => g.GroupId == groupId);
+        var type = group?.Type ?? ModifierType.Single;
+
+        var s = new SelectionDto { GroupId = groupId, Type = type };
+
+        if (type == ModifierType.Textbox && group != null)
+        {
+            s.TextEntries = group.Options
+                .Select(o => new TextEntry { OptionId = o.OptionId, Value = string.Empty })
+                .ToList();
+        }
+
+        _selections.Add(s);
+        return s;
+    }
+
+    /// <summary>
+    /// Handler invoked by child components when a group selection changes.
+    /// Replaces the tracked selection, marks the panel as dirty, tracks the
+    /// touched group id, and triggers a price recalculation.
+    /// </summary>
+    /// <param name="sel">Changed selection for a specific group.</param>
+    private void OnSelectionChanged(SelectionDto sel)
+    {
+        for (int i = 0; i < _selections.Count; i++)
+        {
+            if (_selections[i].GroupId == sel.GroupId)
+            {
+                if (SameSelection(_selections[i], sel)) return;
+                _selections[i] = sel;
+                _dirty = true;
+                _dirtyGroups.Add(sel.GroupId);
+                _ = EmitPriceAsync();
+                return;
+            }
+        }
+
+        _selections.Add(sel);
+        _dirty = true;
+        _dirtyGroups.Add(sel.GroupId);
+        _ = EmitPriceAsync();
+    }
+
+    /// <summary>
+    /// Deep equality check between two selections, accounting for type, group id,
+    /// unordered option ids for chips, and trimmed values for text entries.
+    /// </summary>
+    /// <param name="a">First selection.</param>
+    /// <param name="b">Second selection.</param>
+    /// <returns><c>true</c> if logically equivalent; otherwise <c>false</c>.</returns>
+    private static bool SameSelection(SelectionDto a, SelectionDto b)
+    {
+        if (a == null && b == null) return true;
+        if (a == null || b == null) return false;
+        if (a.Type != b.Type) return false;
+        if (!string.Equals(a.GroupId, b.GroupId, StringComparison.Ordinal)) return false;
+
+        if (a.Type == ModifierType.Textbox)
+        {
+            var ax = (a.TextEntries ?? new List<TextEntry>())
+                .Select(te => (te.OptionId ?? "", (te.Value ?? "").Trim()))
+                .OrderBy(x => x.Item1).ThenBy(x => x.Item2).ToList();
+            var bx = (b.TextEntries ?? new List<TextEntry>())
+                .Select(te => (te.OptionId ?? "", (te.Value ?? "").Trim()))
+                .OrderBy(x => x.Item1).ThenBy(x => x.Item2).ToList();
+            if (ax.Count != bx.Count) return false;
+            for (int i = 0; i < ax.Count; i++) if (ax[i] != bx[i]) return false;
+            return true;
+        }
+        else
+        {
+            var aIds = (a.OptionIds ?? new List<string>()).OrderBy(id => id, StringComparer.Ordinal).ToList();
+            var bIds = (b.OptionIds ?? new List<string>()).OrderBy(id => id, StringComparer.Ordinal).ToList();
+            if (aIds.Count != bIds.Count) return false;
+            for (int i = 0; i < aIds.Count; i++) if (!string.Equals(aIds[i], bIds[i], StringComparison.Ordinal)) return false;
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Shortcut validation: if this dialog was opened with initial options and
+    /// the user hasn’t changed anything, treat the state as valid. Otherwise
+    /// runs full <see cref="Validate"/>.
+    /// </summary>
+    /// <returns><c>true</c> when valid; otherwise <c>false</c>.</returns>
+    public bool ValidateOrAssumeInitialValid()
+    {
+        if (_initialApplied && !_dirty)
+        {
+            _validation.Clear();
+            _ = InvokeAsync(StateHasChanged);
+            return true;
+        }
+        return Validate();
+    }
+
+    /// <summary>
+    /// Computes and emits the current unit price to the parent if it changed
+    /// since the last emission.
+    /// </summary>
+    private async Task EmitPriceAsync()
+    {
+        var unit = PriceCalculator.UnitPrice(Item, _selections, _lastVariantPrice);
+        if (_lastEmittedUnit == unit) return;
+        _lastEmittedUnit = unit;
+        await OnUnitPriceChanged.InvokeAsync(unit);
+    }
+
+    /// <summary>
+    /// Forces a price recomputation and emission to the parent.
+    /// </summary>
+    public void ForceRecalculatePrice() => _ = EmitPriceAsync();
+
+    /// <summary>
+    /// Returns a copy of the set of group ids that the user has modified
+    /// since the dialog opened.
+    /// </summary>
+    /// <returns>Distinct set of dirty group ids.</returns>
+    public IReadOnlyCollection<string> GetDirtyGroupIds()
+        => new HashSet<string>(_dirtyGroups, StringComparer.Ordinal);
+
+    /// <summary>
+    /// Indicates whether any of the modified groups are text groups.
+    /// Useful for conditional logic (e.g., unchanged text should still pass).
+    /// </summary>
+    /// <returns><c>true</c> if any dirty group is a text group.</returns>
+    public bool IsAnyTextGroupDirty()
+    {
+        var groups = GetAllGroups();
+        foreach (var id in _dirtyGroups)
+        {
+            var g = groups.FirstOrDefault(x => x.GroupId == id);
+            if (g != null && g.Type == ModifierType.Textbox)
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Validates all groups against required flags, selection limits, and the
+    /// “at least one non-empty” rule for text. Populates the validation map
+    /// with per-group messages. Returns overall validity.
+    /// </summary>
+    /// <returns><c>true</c> when all groups are valid; otherwise <c>false</c>.</returns>
+    public bool Validate()
+    {
+        if (_initialApplied && !_dirty)
+        {
+            _validation.Clear();
+            _ = InvokeAsync(StateHasChanged);
+            return true;
+        }
+
+        _validation.Clear();
+        var allGroups = GetAllGroups();
+
+        for (int i = 0; i < allGroups.Count; i++)
+        {
+            var g = allGroups[i];
+            SelectionDto s = null;
+            for (int j = 0; j < _selections.Count; j++)
+                if (_selections[j].GroupId == g.GroupId) { s = _selections[j]; break; }
+            s ??= new SelectionDto { GroupId = g.GroupId, Type = g.Type };
+
+            switch (g.Type)
+            {
+                case ModifierType.Single:
+                    if (g.Required && (s.OptionIds == null || s.OptionIds.Count != 1))
+                        _validation[g.GroupId] = Strings.SingleModifierSelection;
+                    break;
+
+                case ModifierType.Multi:
+                    var count = s.OptionIds?.Count ?? 0;
+                    if (g.Required && count == 0)
+                        _validation[g.GroupId] = Strings.MultiModifierSelection;
+                    if (g.SelectionLimit is int lim && lim > 0 && count > lim)
+                        _validation[g.GroupId] = $"Maximum {lim} options allowed.";
+                    break;
+
+                case ModifierType.Textbox:
+                    int filled = 0;
+                    if (s.TextEntries != null)
+                        for (int k = 0; k < s.TextEntries.Count; k++)
+                            if (!string.IsNullOrWhiteSpace((s.TextEntries[k].Value ?? "").Trim()))
+                                filled++;
+
+                    if (g.Required && filled == 0)
+                    {
+                        // If user did NOT change this text group and we have initial non-empty values, treat as valid
+                        bool untouchedTextGroup = _initialApplied && !_dirtyGroups.Contains(g.GroupId);
+                        bool initialHasValue = false;
+
+                        if (untouchedTextGroup && InitialOptions is { Count: > 0 })
+                        {
+                            initialHasValue = InitialOptions.Any(o =>
+                                string.Equals(o.ModifierId ?? "", g.GroupId ?? "", StringComparison.Ordinal) &&
+                                !string.IsNullOrWhiteSpace((o.TextValue ?? "").Trim()));
+                        }
+
+                        if (!initialHasValue)
+                            _validation[g.GroupId] = Strings.TextModifierSelection;
+                    }
+
+                    if (g.SelectionLimit is int tLim && tLim > 0 && filled > tLim)
+                        _validation[g.GroupId] = $"Maximum {tLim} fields allowed.";
+
+                    break;
+            }
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+        return _validation.Count == 0;
+    }
+}

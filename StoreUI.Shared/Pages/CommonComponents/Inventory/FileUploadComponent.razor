@@ -1,0 +1,119 @@
+﻿@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+<style>
+    .pointer-hover-style {
+    cursor: pointer;
+    }
+    .negative-gray-button-style {
+    background-color: @AppColors.NegativeButtonBackGray;
+    border-radius: 6px;
+    text-transform: none;
+    font-size: 14px;
+    font-weight: 700;
+    color: @AppColors.PrimaryGray;
+    width: 110px;
+    height: 38px;
+    gap: 0px;
+    opacity: 1;
+    --mud-palette-action-default-hover: @AppColors.NegativeButtonBackGray !important;
+    }
+
+    .gray-border-block-style {
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.White;
+        border-width: 2px;
+        margin-top: 8px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+    }
+
+    .font-12-weight-700 {
+        font-size: 12px;
+        font-weight: 700;
+    }
+</style>
+<div>
+    @if (UploadedFileList == null || (UploadedFileList.Count() < FileUploadLimit))
+    {
+        <MudFileUpload T="IReadOnlyList<IBrowserFile>"
+        @ref="@_fileUpload"
+        OnFilesChanged="OnInputFileChanged"
+        AppendMultipleFiles="true"
+        Hidden="@false"
+        Error="@IsInvalidFileUploaded"
+        ErrorText="@ImageUploadFieldValidationMsg"
+        Accept="@AcceptedExtensions"
+        InputClass="absolute mud-width-full mud-height-full overflow-hidden z-10"
+        InputStyle="opacity:0"
+        tabindex="-1"
+        Class="pointer-hover-style"
+        @ondrop="@ClearDragClass"
+        @ondragenter="@SetDragClass"
+        @ondragleave="@ClearDragClass"
+        @ondragend="@ClearDragClass">
+            <ActivatorContent>
+                <MudBreakpointProvider>
+                    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+                        <MudPaper Outlined="true" Class="@_dragClass" Style="align-items:center; height:200px; width: 100%; display: grid;">
+                            <MudStack Row="false" StretchItems="StretchItems.End" Justify="Justify.Center" AlignItems="AlignItems.Center">
+                                <MudStack Row AlignItems="AlignItems.Center">
+                                    <MudImage Src="@AppStrings.UploadFileImagePath" Height="28" Width="28" Style="mr-4" />
+                                    <MudText Style="font-size: 14px; font-weight: 400; text-align:center;">
+                                        @UploadSectionInfoText
+                                    </MudText>
+                                </MudStack>
+                                <MudButton Class="negative-gray-button-style py-3 px-6" Style="width: 150px;">@Strings.BrowseFile</MudButton>
+                            </MudStack>
+                        </MudPaper>
+                    </MudHidden>
+                    <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+                        <MudPaper Outlined="true" Class="gray-border-block-style mt-4 pa-3" Style="align-items:center; width: 100%; display: flex;">
+                            <MudStack Row="true" StretchItems="StretchItems.End" Justify="Justify.Center" AlignItems="AlignItems.Center">
+                                <MudImage Src="@AppStrings.UploadFileImagePath" Height="28" Width="28" Style="mr-4" />
+                                <MudText Style="font-size: 12px; font-weight: 400; text-align:start;">
+                                    @UploadSectionInfoText
+                                </MudText>
+                                <MudButton Class="negative-gray-button-style pa-3 font-12-weight-700" Style="width: 165px;">@Strings.UploadImage</MudButton>
+                            </MudStack>
+                        </MudPaper>
+                    </MudHidden>
+                 </MudBreakpointProvider>
+            </ActivatorContent>
+        </MudFileUpload>
+    }
+    @if (IsLoading)
+    {
+        <MudStack Justify="Justify.Center" AlignItems="AlignItems.Center" Style="height: 200px; width: 100%">
+            <MudProgressCircular Style="justify-content:center;" Size="Size.Large" Color="Color.Secondary" Indeterminate="true" />
+        </MudStack>
+    }
+    else
+    {
+        @foreach (var file in UploadedFileList ?? [])
+        {
+            <div style="border-width: 2px; border-color: @AppColors.BorderColor; border-radius: 6px; margin-top: 8px; width:100%">
+                <MudStack Row="false" Spacing="0">
+                    <MudStack Row Spacing="0" Style="padding: 8px; align-items: center; justify-items: center;">
+                        <MudImage Src="@GetImageFromBase64(GetImageBase64FromBytes(file.fileBytes))" Height="32" Width="32" Class="ml-2 mr-2" />
+                        <MudStack Row="false" Spacing="0" Class="ml-2" Style="width: fit-content;">
+                            <MudText Class="field-title-text-style" Style="height:auto; text-overflow:ellipsis;overflow-wrap:anywhere">@file.FileName</MudText>
+                            <MudText Class="sub-description-text-style">@file.FileSize</MudText>
+                        </MudStack>
+                        <MudSpacer />
+                        <MudIconButton OnClick="@(()=>ClearUploadedImage(file))">
+                            <MudImage Src="@AppStrings.DeleteIconPath" Width="22" Height="24" />
+                        </MudIconButton>
+                    </MudStack>
+                    @if (file.Progress != 100 && progress < 100)
+                    {
+                        <MudStack Row Style="padding: 8px; align-items: center; justify-items: center; margin-bottom: 4px;">
+                            <MudProgressLinear Rounded="true" Min="0" Max="100" Size="Size.Medium" Class="ml-2" Color="Color.Secondary" Value="@progress" />
+                            <MudText Class="sub-description-text-style mr-2">@progress %</MudText>
+                        </MudStack>
+                    }
+                </MudStack>
+            </div>
+        }
+    }
+    
+</div>

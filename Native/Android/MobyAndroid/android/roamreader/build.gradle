@@ -1,0 +1,2 @@
+configurations.maybeCreate("default")
+artifacts.add("default",file('roamreaderunifiedapi-2.5.3.100-release.aar'))

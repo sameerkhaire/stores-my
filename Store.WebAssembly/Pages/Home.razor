@@ -1,0 +1,22 @@
+﻿@* @page "/" *@
+@using StoreUI.Pages.Pages;
+
+@inject NavigationManager navManager;
+
+
+@* <StoreUI.Pages.Pages.Home /> *@
+@* <StoreUI.Pages.Pages.CommonComponents.AppBarComponent IsShowMenu="true" AppBarTitle="Home" /> *@
+@* <center style="margin-top: 200px">
+<h1> HOME </h1>
+
+<MudText Class="test-style">This page is going to be the dashboard of the app</MudText>
+
+</center> *@
+
+@code {
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        navManager.NavigateTo("/login");
+    }
+}

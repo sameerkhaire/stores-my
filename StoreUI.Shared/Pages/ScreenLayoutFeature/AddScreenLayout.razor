@@ -1,0 +1,284 @@
+﻿@page "/managescreenlayout1"
+
+@using Common.Utility.Models.ScreenLayoutModels
+@using StoresUI.Shared.Resources
+@attribute [StreamRendering]
+@using MudBlazor
+@using StoresUI.Shared
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoresUI.Shared.Utils
+
+<MudDialogProvider />
+
+<style>
+    .dialog-blur-back {
+        backdrop-filter: blur(5px);
+    }
+
+    #colored-green-button-style {
+        text-transform: none;
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        font-weight: 700;
+        font-size: 14px;
+        border-radius: 4px;
+        box-shadow: none;
+        border-style: solid;
+        background-color: @AppColors.SecondaryGreen;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.White;
+        text-align: center;
+        width: 109px;
+        height: 36px;
+    }
+
+    .required:after {
+        content: "*";
+        color: red; /* Change color as needed */
+        margin-left: 4px; /* Space between text and asterisk */
+        margin-right: 2px;
+    }
+
+    .text-label-style {
+        font-size: 14px;
+        margin-top: 10px;
+        font-weight: 700;
+        text-align: center;
+        font: #1F2830;
+    }
+
+    .title-lable-Text {
+        font-weight: 600;
+        color: #13181D;
+        font-size: 24px;
+        text-align: center;
+        padding-left: 0px;
+        padding-right: 20px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    #cancel-thik-button-style {
+        background-color: @AppColors.NegativeButtonBackGray;
+        border-radius: 6px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        text-transform: none;
+        font-size: 16px;
+        color: #313d38;
+        width: 109px;
+        height: 36px;
+        gap: 0px;
+        opacity: 1;
+    }
+
+    #colored-green-widget-button-style {
+        text-transform: none;
+        margin-top: 75px;
+        margin-left: 40px;
+        margin-right: 40px;
+        font-weight: 700;
+        font-size: 16px;
+        border-radius: 4px;
+        box-shadow: none;
+        border-style: solid;
+        background-color: @AppColors.SecondaryGreen;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.White;
+        font-size: 12px;
+        width: 120px;
+    }
+
+    .radio-button-div-style
+    {
+        height: 20px;
+        width: 20px;
+        border-radius: 45px;
+        border-width: 1.5px;
+        margin-top: 55px;
+        margin-left: 150px;
+    }
+
+    .webtab-maindiv-style
+    {
+        border-color: @AppColors.BorderColor;
+        border-radius: 4px;
+        border-width: 2px;
+        height: 80vh;
+        width: 100%;
+        padding-bottom: 50px;
+        margin-top: 6px;
+        overflow: auto;
+    }
+
+    .web-mobile-tablet-tab-div
+    {
+        border-width: 1px;
+        border-radius: 4px;
+        border-color: @AppColors.LighterGray;
+        text-align: center;
+        vertical-align: central;
+        margin-top: 15px;
+        margin-left: 55px;
+        margin-right: 50px;
+        margin-bottom: 5px;
+        padding: 3px;
+        background-color: @AppColors.HigherGray;
+    }
+
+   .div-divider-style
+   {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+        margin-bottom: 6px;
+   }
+
+   #web-tab-divider-style
+   {
+        width: 1.5px;
+        height: 20px;
+        margin-top: 8px;
+        margin-bottom: 8px;
+        background-color: #94A4B6;
+   }
+
+   #mobile-tab-divider-style
+   {
+        width: 1.5px;
+        height: 20px;
+        margin-top: 8px;
+        margin-bottom: 8px;
+        background-color: #94A4B6;
+   }
+
+   #selected_tab_button_style{
+       text-transform:none;
+       padding-left: 32px;
+       padding-right: 32px;
+       padding-top: 4px;
+       padding-bottom: 4px;
+       color: @AppColors.SecondaryGreen;
+       background-color: @AppColors.SecondaryGreenHighTranparent;
+   }
+
+   #unselected_tab_button_style{
+       text-transform:none;
+       padding-left: 32px;
+       padding-right: 32px;
+       padding-top: 4px;
+       padding-bottom: 4px;
+       color: @AppColors.PrimaryGray;
+       background-color: @AppColors.White;
+   }
+
+   .tab-divider-style{
+        height: 100%;
+        background-color: @AppColors.PrimaryGray;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        width: 2px;
+        margin-top: 8px;
+   }
+
+   #add-widget-btn-style{
+        font-size: 10px;
+        justify-self:center;
+        align-self:center;
+        width: 80px;
+        text-transform: none;
+        background-color: @AppColors.SecondaryGreen;
+        color: @AppColors.White;
+        font-weight: 500;
+   }
+
+</style>
+
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+        <MudLayout Style="background-color: #F2F4F9">
+            <AppBarComponent IsShowMenu="false" AppBarTitle="Settings" OnBackButtonPressEvent="@OnBackClick" />
+            <div style="background-color: #FFFFFF; padding: 16px; border-radius: 4px; margin: 16px">
+                <MudStack Row="true" Justify="Justify.SpaceBetween" Style="align-items: center; margin-bottom: 16px" Spacing="2">
+                    <MudText Color="Color.Primary" Typo="Typo.h5" Class="title-lable-Text">@ManageScreenTitle</MudText>
+                    <MudSpacer />
+                    <MudButton Id="colored-green-button-style" OnClick="@OnClickOfSaveButton">Save</MudButton>
+                    <MudButton Id="cancel-thik-button-style" OnClick="@OnCancelClick">@AppStrings.Cancel</MudButton>
+                </MudStack>
+                <div class="div-divider-style" />
+                <MudGrid Spacing="0">
+                    <MudItem sm="4" md="3" lg="2">
+                        <MudStack Row="true" Spacing="0">
+                            <MudText Class="required text-label-style">@AppStrings.Name</MudText>
+                            <MudTextField Placeholder="@Strings.ScreenLayoutName"
+                                          Margin="Margin.Dense"
+                                          MaxLength="50"
+                                          Error="@IsErrorForProperName"
+                                          ErrorText="@NameFieldValidationMessage"
+                                          @bind-Value="ScreenLayoutConfigModel.ScreenLayoutName"
+                                          Variant="Variant.Outlined"
+                                          Style="font-size:12px;margin-left:8px;" />
+                        </MudStack>
+                    </MudItem>
+                    <MudItem sm="5" md="4" lg="3">
+                        <MudStack Row="true" Spacing="0">
+                            <MudText Class="text-label-style" Style="margin-left:12px;">@AppStrings.Description</MudText>
+                            <MudTextField Placeholder="@Strings.ScreenLayoutDescription"
+                                          Margin="Margin.Dense"
+                                          Error="@IsErrorForProperDescription"
+                                          ErrorText="@DescFieldValidationMessage"
+                                          @bind-Value="ScreenLayoutConfigModel.Description"
+                                          MaxLength="250"
+                                          Variant="Variant.Outlined"
+                                          Style="font-size:12px; margin-left:8px;" />
+                        </MudStack>
+                    </MudItem>
+                </MudGrid>
+                <div class="webtab-maindiv-style">
+                    <MudStack Row Justify="Justify.Center">
+                        <div Class="web-mobile-tablet-tab-div">
+                            <MudStack Row Spacing="0" Justify="Justify.Center">
+                                <MudButton Style="@GetButtonStyle((int)ScreenLayoutDeviceTypeEnum.Web)" StartIcon="@Icons.Material.Filled.Monitor" OnClick="OnClickOfWebTab">@Strings.WebText</MudButton>
+                                <MudDivider Vertical="true" Class="tab-divider-style" />
+                                <MudButton Style="@GetButtonStyle((int)ScreenLayoutDeviceTypeEnum.Mobile)" StartIcon="@Icons.Material.Filled.PhoneIphone" OnClick="OnClickOfMobileTab">@Strings.MobileText</MudButton>
+                                <MudDivider Vertical="true" Class="tab-divider-style" />
+                                <MudButton Style="@GetButtonStyle((int)ScreenLayoutDeviceTypeEnum.Tablet)" StartIcon="@Icons.Material.Filled.TabletMac" OnClick="OnClickOfTabletTab">@Strings.TabletText</MudButton>
+                            </MudStack>
+                        </div>
+                    </MudStack>
+                    <MudDropContainer @ref="_dropContainer" T="ScreenLayoutDetailsModel" Items="DropZoneDataList" ItemsSelector="@((item,dropzone) => item.Identifier == dropzone)" ItemDropped="ItemUpdated" Class="d-flex flex-wrap justify-content-center align-content-center" Style="margin-top: 24px;justify-content:center">
+                        <ChildContent>
+                            @for (int i = 0; i < @_selectedRows; i++)
+                            {
+                                var row = i.ToString();
+                                @for (int j = 0; j < _selectedColumns; j++)
+                                {
+                                    var col = j.ToString();
+                                    <MudDropZone T="ScreenLayoutDetailsModel" Identifier="@($"{row}{col}")" />
+                                    if (CurrentSelectedDeviceTypeEnum == ScreenLayoutDeviceTypeEnum.Mobile)
+                                    {
+                                        <MudFlexBreak />
+                                    }
+                                }
+                                <MudFlexBreak />
+                            }
+                        </ChildContent>
+                        <ItemRenderer>
+                            <div @onclick="(()=>updateSelectionInList(context, !context.IsItemSelected))" style="@GetAddWidgetBlockStyle(context.IsItemSelected)">
+                                <MudPaper>
+                                    <MudCard Style="position: absolute; height:152px; width: 152px; justify-content: center; align-content:center;" Elevation="0">
+                                        <MudButton Id="add-widget-btn-style" Style="justify-center: center; align-content:center">@Strings.AddWidgetText</MudButton>
+                                    </MudCard>
+                                    <MudCard Style="position: absolute; justify-content:end; align-content:end; margin-left: 120px; margin-top: 120px;" Elevation="0">
+                                        <MudCheckBox @onclick="(()=>updateSelectionInList(context, !context.IsItemSelected))" @bind-Value="context.IsItemSelected" Size="Size.Small" T="bool" Dense="true" CheckedIcon="@Icons.Material.Filled.RadioButtonChecked" UncheckedIcon="@Icons.Material.Rounded.PanoramaFishEye" Color="Color.Secondary" UncheckedColor="Color.Primary"></MudCheckBox>
+                                    </MudCard>
+                                </MudPaper>
+                            </div>
+                        </ItemRenderer>
+                    </MudDropContainer>
+                </div>
+            </div>
+        </MudLayout>
+    </MudHidden>
+</MudBreakpointProvider>

@@ -1,0 +1,130 @@
+@using StoresUI.Shared
+<style>
+
+    .keypad-button-style {
+        background-color: @AppColors.InteractiveBackgroundGrayDefault;
+        padding: 16px;
+        border-radius: 4px;
+        border-width: 1px;
+        border-color: @AppColors.InteractiveBackgroundGrayDefault;
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.VeryDarkShade;
+        width: 100%;
+    }
+
+    .backspace-button-style {
+        background-color: @AppColors.RustyRed;
+        padding: 16px;
+        border-radius: 4px;
+        border-width: 1px;
+        border-color: @AppColors.Red_32;
+        color: @AppColors.Red01;
+        width: 100%;
+        height: 100%;
+    }
+
+</style>
+
+<MudGrid Spacing="2"
+         Class="grid-style">
+    <MudItem xs="4">
+        <MudButton Class="keypad-button-style"
+                   Variant="Variant.Filled"
+                   DropShadow="false"
+                   OnClick="@(() => ToggleKeyPressed("1"))">1
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="4">
+        <MudButton Class="keypad-button-style"
+                   Variant="Variant.Filled"
+                   DropShadow="false"
+                   OnClick="@(() => ToggleKeyPressed("2"))">2
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="4">
+        <MudButton Class="keypad-button-style"
+                   Variant="Variant.Filled"
+                   DropShadow="false"
+                   OnClick="@(() => ToggleKeyPressed("3"))">3
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="4">
+        <MudButton Class="keypad-button-style"
+                   Variant="Variant.Filled"
+                   DropShadow="false"
+                   OnClick="@(() => ToggleKeyPressed("4"))">4
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="4">
+        <MudButton Class="keypad-button-style"
+                   Variant="Variant.Filled"
+                   DropShadow="false"
+                   OnClick="@(() => ToggleKeyPressed("5"))">5
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="4">
+        <MudButton Class="keypad-button-style"
+                   Variant="Variant.Filled"
+                   DropShadow="false"
+                   OnClick="@(() => ToggleKeyPressed("6"))">6
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="4">
+        <MudButton Class="keypad-button-style"
+                   Variant="Variant.Filled"
+                   DropShadow="false"
+                   OnClick="@(() => ToggleKeyPressed("7"))">7
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="4">
+        <MudButton Class="keypad-button-style"
+                   Variant="Variant.Filled"
+                   DropShadow="false"
+                   OnClick="@(() => ToggleKeyPressed("8"))">8
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="4">
+        <MudButton Class="keypad-button-style"
+                   Variant="Variant.Filled"
+                   DropShadow="false"
+                   OnClick="@(() => ToggleKeyPressed("9"))">9
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="4">
+        @if (HasDecimalSupport)
+        {
+            <MudButton Class="keypad-button-style"
+                       Variant="Variant.Filled"
+                       DropShadow="false"
+                       OnClick="@(() => ToggleKeyPressed("."))">.
+            </MudButton>
+        }
+    </MudItem>
+
+    <MudItem xs="4">
+        <MudButton Class="keypad-button-style"
+                   Variant="Variant.Filled"
+                   DropShadow="false"
+                   OnClick="@(() => ToggleKeyPressed("0"))">0
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="4">
+        <MudIconButton Class="backspace-button-style"
+                       Variant="Variant.Outlined"
+                       DropShadow="false"
+                       Icon="@Icons.Material.Outlined.ArrowBack"
+                       OnClick="@(() => ToggleKeyPressed(BackSpace))">1
+        </MudIconButton>
+    </MudItem>
+</MudGrid>

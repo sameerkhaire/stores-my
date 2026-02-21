@@ -1,0 +1,239 @@
+﻿@using MudBlazor
+@using StoreInterface.Models.Location
+@using StoreUI.Pages.Components
+@using StoreUI.Pages.Components.Common.StoreHierarchySelector
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoreUI.Pages.Pages.CommonComponents.Dialog
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoreInterface.Models.Role;
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+
+    .font-14-weidht-700 {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .input-text-style {
+        font-size: 16px;
+        color: @AppColors.PrimaryGray;
+    }
+
+    .disabled-input-field-style {
+        font-size: 16px;
+        color: @AppColors.DisabledTextColor;
+    }
+
+    .negative-button-style {
+        height: 36px;
+        box-shadow: none;
+        font-weight: bold;
+        border-radius: 4px;
+        border-style: solid;
+        text-transform: capitalize;
+        color: @AppColors.PrimaryGray;
+        border-color: @AppColors.NegativeButtonBackGray;
+        background-color: @AppColors.NegativeButtonBackGray;
+        --mud-palette-action-default-hover: @AppColors.NegativeButtonBackGray;
+    }
+
+    .required:after {
+        content: "*";
+        color: red;
+        margin-left: 4px;
+    }
+
+    .mud-dialog-title {
+        padding: 16px 16px 8px 16px !important;
+    }
+
+    .mud-dialog-content {
+        padding: 0px !important;
+        margin: 0px 16px 16px 16px !important;
+    }
+
+    .positive-button-style {
+        height: 36px;
+        box-shadow: none;
+        font-weight: bold;
+        border-radius: 4px;
+        border-style: solid;
+        color: @AppColors.White;
+        text-transform: capitalize;
+        border-color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreen;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreen;
+    }
+
+    .disabled-green-colored-button {
+        background-color: @AppColors.SecondaryGreenHighTranparent;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.SecondaryGreenLowTranparent;
+        height: 36px;
+        gap: 0px;
+        opacity: 0.5;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreenHighTranparent !important;
+    }
+
+    .horizontal-divider {
+        height: 2px !important;
+        background-color: @AppColors.BorderColor;
+    }
+
+    .mud-input > input.mud-input-root-outlined, div.mud-input-slot.mud-input-root-outlined {
+        padding: 10.5px 13px;
+    }
+</style>
+
+<StoreDialog IsLoading="IsLoading">
+
+    <!-- Header -->
+    <HeaderContent>
+        <MudText Typo="Typo.h6"
+                 Style="font-size: 18px; font-weight: bold;">@(IsEmailFieldReadOnly? Strings.EditUser: Strings.AddUser)</MudText>
+    </HeaderContent>
+
+    <!-- Main Content -->
+    <DialogContent>
+        <MudText Class="font-14-weidht-700 required">@Strings.Email</MudText>
+        <MudTextField Lines="1"
+                      MaxLines="1"
+                      Margin="Margin.Dense"
+                      MaxLength="255"
+                      Immediate="true"
+                      OnBlur="@OnEmailLosingFocus"
+                      Style="@GetInputFieldTextStyle()"
+                      Adornment="Adornment.End"
+                      AdornmentIcon="@GetAdornmentIconForEmail()"
+                      OnAdornmentClick="@OnClickOfAdornmentOfEmail"
+                      Class="input-text-style"
+                      ReadOnly="@IsEmailFieldReadOnly"
+                      Variant="Variant.Outlined"
+                      @bind-Value="User.UserId"
+                      ErrorText="@EmailIdErrorText"
+                      Placeholder="@Strings.EmailPlaceHolder"
+                      Error="@IsErrorForProperEmail" />
+
+        <MudText Class="font-14-weidht-700 required mt-4">@Strings.UserName</MudText>
+        <MudTextField Lines="1"
+                      MaxLines="1"
+                      MaxLength="128"
+                      Margin="Margin.Dense"
+                      @bind-Value="User.Name"
+                      Class="input-text-style"
+                      Variant="Variant.Outlined"
+                      Immediate="true"
+                      ErrorText="@NameErrorText"
+                      Placeholder="@Strings.UserNamePlaceHolder"
+                      Error="IsErrorForProperName" />
+
+
+        <MudText Class="font-14-weidht-700 mt-4">@Strings.PhoneNumber</MudText>
+
+        @if (IsBrowser)
+        {
+            <MudTextField T="string"
+                          MaxLength="10"
+                          Variant="Variant.Outlined"
+                          @bind-Value="User.CellPhone"
+                          Error="@IsErrorForProperPhoneNumber"
+                          Mask="@(new PatternMask("000-000-0000"))"
+                          ErrorText="@IsErrorForProperPhoneNumberMsg"
+                          Placeholder="@Strings.PhoneNumberPlaceholder" />
+        }
+        else
+        {
+
+            <MudTextField T="string"
+                          MaxLength="12"
+                          Immediate="true"
+                          Value="@PhoneNumber"
+                          Variant="Variant.Outlined"
+                          TextUpdateSuppression="false"
+                          InputType="InputType.Telephone"
+                          ValueChanged="OnPhoneNumberChanged"
+                          Error="@IsErrorForProperPhoneNumber"
+                          ErrorText="@IsErrorForProperPhoneNumberMsg"
+                          Placeholder="@Strings.PhoneNumberPlaceholder" />
+        }
+        @*   
+        Note : Password field is commented out as Admin can no longer allow to set password for the users    
+        @if (!User.PasswordSet)
+        {
+            <MudText Class="font-14-weidht-700 required mt-4">@Strings.Password</MudText>
+            <MudTextField Lines="1"
+                          MaxLines="1"
+                          Margin="Margin.Dense"
+                          Immediate="true"
+                          MaxLength="128"
+                          InputType="@GetInputTypeForPassword()"
+                          Adornment="Adornment.End"
+                          AdornmentIcon="@GetAdornmentIconForPassword()"
+                          OnAdornmentClick="@OnClickOfPasswordVisibility"
+                          AdornmentColor="Color.Secondary"
+                          Class="input-text-style"
+                          Variant="Variant.Outlined"
+                          @bind-Value="Password"
+                          ErrorText="@PasswordErrorText"
+                          Placeholder="@Strings.PasswordPlaceHolder"
+                          Error="@IsErrorForProperPassword" />
+
+        } *@
+
+        <!-- Roles -->
+        <AutoCompleteMultiSelectChipView IsRequired="true"
+                                         T="RoleModel"
+                                         DisplayFunc="@DisplayFunc"
+                                         TitleStyle="font-14-weight-700 mt-4"
+                                         ErrorText="@ErrorMsgForSelectionOfRole"
+                                         CompressAfterNumberOfChips="3"
+                                         PlaceHolderText="@Strings.SelectMultiple"
+                                         AvailableItems="@Roles"
+                                         Lablevalue="@Strings.Role"
+                                         @bind-SelectedValues="@SelectedRoles" />
+
+        <!-- Location -->
+        <MudStack Row="false"
+                  Spacing="1"
+                  Class="mt-4">
+            <MudText Class="font-14-weight-700">@Strings.SelectLocations</MudText>
+            <StoreHierarchySelector TItem="LocationModel"
+                                    TKey="string"
+                                    Placeholder="@LocationPlaceholder"
+                                    ItemComparer="@_locationModelComparer"
+                                    AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                                    Items="@AvailableLocations"
+                                    SelectionMode="SelectionMode.MultiSelection"
+                                    @bind-SelectedValues="@SelectedLocations"
+                                    KeySelector="x => x.LocationId"
+                                    ChildrenSelector="x => x.Children"
+                                    TextSelector="x => x.Name"
+                                    AutoExpand />
+        </MudStack>
+    </DialogContent>
+
+    <!-- Buttons -->
+    <DialogActions>
+        <MudGrid Spacing="4">
+            <MudItem xs="6">
+                @if (IsSaveButtonDisabled)
+                {
+                    <MudButton FullWidth="true" Class="disabled-green-colored-button" Ripple="false">@Strings.Save</MudButton>
+                }
+                else
+                {
+                    <MudButton FullWidth="true" Class="positive-button-style" OnClick="@OnSaveClicked">@Strings.Save</MudButton>
+                }
+            </MudItem>
+            <MudItem xs="6">
+                <MudButton FullWidth="true" Class="negative-button-style" OnClick="@OnClickOfCancel">@Strings.Cancel</MudButton>
+            </MudItem>
+        </MudGrid>
+    </DialogActions>
+</StoreDialog>

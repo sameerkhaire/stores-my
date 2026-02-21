@@ -1,0 +1,63 @@
+﻿@using Common.Utility.Comparers.Drawer
+@using Common.Utility.Comparers.Events
+@using StoreInterface.Models.Drawer
+@using StoreInterface.Models.Event
+@using StoreUI.Pages.Pages.CommonComponents.DashboardLayout
+@using StoresUI.Shared.Utils
+
+<MudDialog Style="width:400px;">
+    <TitleContent>
+        <MudStack Row="true">
+            <MudText Style="font-size: 18px; font-weight: bold;">@Strings.SelectEvent</MudText>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        <MudStack 
+            Row="false"
+            Style="margin:10px;"
+            Spacing="1">
+            @if(AvailableEvents.Count == 0)
+            {
+                @if (IsLoading)
+                {
+                    // Added a custom progress bar, facing issue with loader component
+                    <div style="display:flex; height:100%; justify-content:center; align-items:center">
+                        <MudProgressCircular Color="Color.Secondary" Indeterminate="true" Size="Size.Medium" />
+                    </div>
+                }
+                else
+                {
+                    <MudText Class="simple-calculator-label-style">@Strings.NoEvents</MudText>
+                }
+            }
+            else
+            {
+                <MudSelect T="EventModel"
+                           Value="@_selectedEvent"
+                           ValueChanged="@OnEventSelectionChanged"
+                           Adornment="Adornment.End"
+                           Variant="Variant.Outlined"
+                           Placeholder="@Strings.SelectEvent"
+                           Margin="Margin.Dense"
+                           Immediate="true"
+                           Comparer="@_eventModelComparer"
+                           AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                           ToStringFunc="@(events => events.Name)">
+                    @foreach (var events in AvailableEvents)
+                    {
+                        <MudSelectItem T="EventModel" Value="@events">@events.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            }
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton 
+            Class="negative-gray-enabled-button px-6"
+                   OnClick="Cancel">@Strings.Cancel</MudButton>
+        <MudButton 
+            Class="@((AvailableEvents.Count > 0 && _selectedEvent != null )? "positive-green-enabled-button px-6" : "positive-green-disabled-button px-6" )"
+                   Disabled="@(AvailableEvents.Count == 0)"
+            OnClick="Submit">@Strings.Save</MudButton>
+    </DialogActions>
+</MudDialog>

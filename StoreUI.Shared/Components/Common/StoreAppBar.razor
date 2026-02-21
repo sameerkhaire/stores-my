@@ -1,0 +1,636 @@
+﻿@using Nextended.Core.Extensions
+@using StoreUI.Pages.Interfaces.Session
+@using StoreUI.Pages.Pages.CommonComponents.DashboardLayout
+@using StoreUI.Pages.Pages.HeaderManagement
+@using StoreUI.Pages.Services
+@using StoreUI.Pages.Services.Session
+@using StoresUI.Shared.Utils
+@using global::Common.Utility.Models
+@using static StoreUI.Pages.Navigation.Routes
+
+@inherits ComponentBase
+@implements IDisposable
+
+<style>
+    .mh-0 {
+        min-height: 0;
+    }
+
+    .logout-icon-style {
+        height: 48px;
+        width: 64px;
+        justify-content: center;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+    }
+</style>
+
+<MudBreakpointProvider>
+    @* App Bar For The Mobile Screen *@
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert>
+        <MudAppBar Dense="true" Fixed="true" Elevation="0" Class="no-print">
+            <MudStack Spacing="0" Row="false">
+                <MudStack StretchItems="StretchItems.End" AlignItems="AlignItems.Center" Row="true" Spacing="1"
+                          Justify="Justify.SpaceBetween">
+
+                    @if (IsShowMenu)
+                    {
+                        <StoreIconButton Edge="Edge.Start"
+                                         Color="Color.Inherit"
+                                         AriaLabel="@Buttons.Menu"
+                                         Icon="@Icons.Material.Filled.Menu"
+                                         OnClick="@OnHamburgerMenuClick" />
+                    }
+                    else
+                    {
+                        <StoreIconButton Edge="Edge.Start"
+                                         Color="Color.Inherit"
+                                         OnClick="@OnBackClick"
+                                         AriaLabel="@Buttons.Menu"
+                                         Icon="@Icons.Material.Filled.ArrowBack" />
+                    }
+
+                    <MudImage Width="28"
+                              Height="28"
+                              Alt="i3 Logo"
+                              @onclick="@OnLogoClick"
+                              Src="@AppIcons.ImageAssets.StoreAppbarLogoMobile" />
+
+                    <MudSpacer />
+                    <MudMenu Class="mr-1"
+                             @ref="_logoutMenu"
+                             AnchorOrigin="@AnchorOrigin"
+                             Style="flex-grow:0 !important;"
+                             TransformOrigin="@TransformOrigin">
+                        <ActivatorContent>
+                            <div class="logout-icon-style">
+                                <MudImage Src="@SignoutIcon" Alt="@Buttons.SignOut" Height="16" Width="16" />
+                            </div>
+                        </ActivatorContent>
+                        <ChildContent>
+                            <LogoutComponent UserName="@UserName"
+                                             TenantName="@TenantName"
+                                             ProfileImage="@ProfileIcon"
+                                             TerminalName="@TerminalName"
+                                             OnClose="OnCloseLogoutPopover"
+                                             OnClickOfLogout="OnClickOfLogout" />
+                        </ChildContent>
+                    </MudMenu>
+                </MudStack>
+                <div style="height:4px; background-color:@AppColors.SecondaryGreen; width: 100vw; overflow:hidden;margin-left: -24px;" />
+
+            </MudStack>
+        </MudAppBar>
+        <div style="margin-top: 50px;" />
+        <MudDrawer Elevation="0"
+                   OverlayAutoClose
+                   Class="drawer-shadow no-print"
+                   ClipMode="DrawerClipMode.Always"
+                   Variant="DrawerVariant.Temporary"
+                   @bind-Open="IsClickedOnHamburgerMenu">
+            <MudDrawerHeader Class="pl-6 py-0 pr-0">
+                <Row Spacing="4" Style="width: 100%" AlignItems="AlignItems.Center">
+                    <MudText Class="flex-auto" Typo="Typo.h6" Color="Color.Secondary" Style="font-weight:700">@Strings.Store.ToUpper()</MudText>
+                    <StoreIconButton AriaLabel="@Buttons.Menu"
+                                     OnClick="@OnHamburgerMenuClick"
+                                     Icon="@AppIcons.Outlined.ChevronsLeft" />
+                </Row>
+            </MudDrawerHeader>
+            <MudDrawerContainer Class="mud-drawer-container flex-auto mh-0">
+                <MudPaper Elevation="0" Class="scrollable-mudpaper">
+                    <MudNavMenu Margin="Margin.Dense" Bordered>
+                        <NavMenuButton Href="@NavRoutes.Home" OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Home" />
+                        @* Show ManageButtonLayout only if user has ButtonLayoutView permission *@
+                        @if (HasPermission(Permission.ButtonLayoutView))
+                        {
+                            <MudNavGroup ExpandIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                         Class="nav-drawer-text-style" Title="@Strings.ManageDashboard"
+                                         Expanded="@IsManageDashboardExpanded">
+                                <NavMenuButton Href="@Routes.ButtonLayouts.LayoutList" OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.ManageButtonLayout" />
+                            </MudNavGroup>
+
+                        }
+
+                        @* Inventory group with permission checks for each item *@
+                        <MudNavGroup ExpandIcon="@Icons.Material.Filled.KeyboardArrowDown" Class="nav-drawer-text-style"
+                                     Title="@Strings.Inventory" Expanded="@IsInventoryExpanded">
+                            @if (HasPermission(Permission.ItemView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Href="@Routes.Item.Items" Title="@Strings.Items" />
+                            }
+                        </MudNavGroup>
+                    </MudNavMenu>
+                </MudPaper>
+            </MudDrawerContainer>
+            <MudPaper Elevation="0" Class="footer py-1">
+                <Column Spacing="3"
+                        Justify="Justify.Center"
+                        AlignItems="AlignItems.Center"
+                        StretchItems="StretchItems.All">
+                    <MudImage Src="@AppStrings.PoweredByi3Verticals" />
+                    <Column Spacing="0"
+                            Class="o-70"
+                            AlignItems="AlignItems.Center">
+                        <MudText Typo="@Typo.caption">@(Labels.AppVersion.FormatWith(VersionService?.AppVersion))</MudText>
+                        <MudText Typo="@Typo.caption">@(Labels.ApiVersion.FormatWith(VersionService?.ApiVersion))</MudText>
+                    </Column>
+                </Column>
+            </MudPaper>
+        </MudDrawer>
+    </MudHidden>
+
+    @* App Bar For The Tablet and Web Screen *@
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert>
+        <MudAppBar Dense="true" Fixed="true" Elevation="0" Class="no-print">
+            <MudStack Spacing="0">
+                <MudStack Row
+                          Spacing="2"
+                          Justify="Justify.SpaceBetween"
+                          AlignItems="AlignItems.Center"
+                          StretchItems="StretchItems.End">
+                    @if (IsShowMenu)
+                    {
+                        <StoreIconButton AriaLabel="@Buttons.Menu" Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
+                                         OnClick="@OnHamburgerMenuClick" />
+                    }
+                    else
+                    {
+                        <StoreIconButton AriaLabel="@Buttons.Back" Icon="@Icons.Material.Filled.ArrowBack" Color="Color.Inherit" Edge="Edge.Start"
+                                         OnClick="@OnBackClick" />
+                    }
+
+                    <MudButton Style="padding: 11px 0px; min-width: 110px; min-height: 48px; background:transparent; box-shadow:none;"
+                               OnClick="@OnLogoClick">
+                        <MudImage Src="@AppStrings.AppBarLogoPath" Width="110" Height="26" Alt="i3 Logo" />
+                    </MudButton>
+
+                    <div style="background-color:@AppColors.ScreenBackgroundGray !important; height:20px; width:1px; opacity:32%" class="mx-3" />
+
+                    <MudText Typo="Typo.subtitle1" Class="font-16-weight-700" Style="@GetTenantTextColor()">
+                        @TenantName
+                    </MudText>
+                    <MudSpacer />
+
+                    <MudText Typo="Typo.subtitle1" Class="font-16-weight-700 mr-5" Style="@GetTenantTextColor()">
+                        @TerminalName
+                    </MudText>
+
+                    <div style="background-color:@AppColors.ScreenBackgroundGray !important; height:20px; width:1px; opacity:32%" />
+
+                    <MudMenu AnchorOrigin="@AnchorOrigin"
+                             TransformOrigin="@TransformOrigin"
+                             Style="flex-grow:0 !important;"
+                             Class="mr-2"
+                             @ref="_logoutMenu">
+                        <ActivatorContent>
+                            <div class="logout-icon-style">
+                                <MudImage Src="@SignoutIcon" Height="16" Width="16" Alt="@Buttons.SignOut" />
+                            </div>
+                        </ActivatorContent>
+                        <ChildContent>
+                            <LogoutComponent UserName="@UserName"
+                                             ProfileImage="@ProfileIcon"
+                                             OnClickOfLogout="OnClickOfLogout"
+                                             OnClose="OnCloseLogoutPopover" />
+                        </ChildContent>
+                    </MudMenu>
+                </MudStack>
+                <div style="height:4px; background-color: @AppColors.SecondaryGreen; width: 100vw; overflow: hidden; margin-left: -24px;" />
+            </MudStack>
+        </MudAppBar>
+        @if (IsHeaderVisible)
+        {
+            <div style="margin-top: 50px; height: 50px; width: 100%;" class="no-print">
+                <HeaderComponent />
+            </div>
+        }
+        <MudDrawer Elevation="0"
+                   OverlayAutoClose
+                   Class="drawer-shadow no-print"
+                   ClipMode="DrawerClipMode.Always"
+                   Variant="DrawerVariant.Temporary"
+                   @bind-Open="IsClickedOnHamburgerMenu">
+            <MudDrawerHeader Class="pl-6 py-0 pr-0">
+                <Row Spacing="4" Style="width: 100%" AlignItems="AlignItems.Center">
+                    <MudText Class="flex-auto" Typo="Typo.h6" Color="Color.Secondary" Style="font-weight:700">@Strings.Store.ToUpper()</MudText>
+                    <StoreIconButton AriaLabel="@Buttons.Menu"
+                                     OnClick="@OnHamburgerMenuClick"
+                                     Icon="@AppIcons.Outlined.ChevronsLeft" />
+                </Row>
+            </MudDrawerHeader>
+            <MudDrawerContainer Class="mud-drawer-container flex-auto mh-0">
+                <MudPaper Elevation="0" Class="scrollable-mudpaper">
+                    <MudNavMenu Bordered Margin="Margin.Dense">
+                        <MudNavLink ActiveClass="nav-activation-style" Href="@NavRoutes.Home">
+                            <MudText Class="nav-drawer-text-style">@Strings.Home</MudText>
+                        </MudNavLink>
+                        @* Show ManageDashboard group if user has ButtonLayoutView or ScreenLayoutView permission *@
+                        @if (HasPermission(Permission.ButtonLayoutView) || HasPermission(Permission.ScreenLayoutView))
+                        {
+                            <MudNavGroup ExpandIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                         Class="nav-drawer-text-style" Title="@Strings.ManageDashboard"
+                                         Expanded="@IsManageDashboardExpanded">
+                                @if (HasPermission(Permission.ButtonLayoutView))
+                                {
+                                    <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Href="@Routes.ButtonLayouts.LayoutList" Title="@Strings.ManageButtonLayout" />
+                                }
+                                @if (HasPermission(Permission.ScreenLayoutView))
+                                {
+                                    <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Href="@NavRoutes.ManageDashboardLayouts" Title="@Strings.ManageDashboardLayout" />
+                                }
+                            </MudNavGroup>
+                        }
+
+                        @* Show Drawers link based on drawer status and permissions *@
+                        <MudNavGroup ExpandIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                     Class="nav-drawer-text-style"
+                                     Title="@Strings.Drawer"
+                                     Expanded="@IsDrawerExpanded">
+
+                            <!-- Open/Close Drawer -->
+                            @if ((IsDrawerOpen && HasPermission(Permission.DrawerClose)) ||
+                                                        (!IsDrawerOpen && HasPermission(Permission.DrawerOpen)))
+                            {
+                                @*Use the NavMenuButton when Drawer dialogs are converted into pages*@
+                                <MudNavLink ActiveClass="nav-activation-style"
+                                            Href="@OpenDrawerAsync()">
+                                    <MudText Class="nav-drawer-text-style">@DrawerToggleLabel</MudText>
+                                </MudNavLink>
+                            }
+
+                            <!-- Manage Drawers -->
+                            @if (HasPermission(Permission.DrawerView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())"
+                                               Href="@Drawers.ManageDrawers"
+                                               Title="@Strings.ManageDrawers" />
+                            }
+                        </MudNavGroup>
+
+                        @* Settings group if user has any of the required permissions *@
+
+                        <MudNavGroup Title="@Strings.Settings"
+                                     Class="nav-drawer-text-style"
+                                     Expanded="@IsSettingsExpanded"
+                                     ExpandIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                            @if (HasPermission(Permission.DiscountView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.CartDiscounts" Href="@NavRoutes.Discount" />
+                            }
+                            @if (HasPermission(Permission.HeaderEdit))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.ConfigureHeader" Href="@NavRoutes.ConfigureHeaderPage" />
+                            }
+                            @if (!OperatingSystem.IsBrowser())
+                            {
+                                <NavMenuButton Title="@Titles.DeviceConfig"
+                                               Href="@NavRoutes.DeviceConfig"
+                                               OnNavMenuButtonClick="@(() => OnNavLinkClicked())" />
+                            }
+                            @if (HasAnyPermission(Permission.EventView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Events" Href="@Routes.Settings.Events" />
+                            }
+                            @if (HasPermission(Permission.ImageView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title=@Strings.ImageLibrary Href="@Routes.ImageLibrary.ImageLibraryPage" />
+                            }
+                            @if (HasPermission(Permission.LocationView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Locations" Href="@NavRoutes.LocationLayout" />
+                            }
+                            @if (HasPermission(Permission.NotificationView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Notifications" Href="@NavRoutes.NotificationManagement" />
+                            }
+                            @if (HasPermission(Permission.RoleView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Roles" Href="@Routes.UserRole.UserRoleListing" />
+                            }
+                            @if (HasPermission(Permission.TaxClassView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.SalesTax" Href="@Routes.SalesTax.SalesTaxList" />
+                            }
+                            @if (HasPermission(Permission.TenantSystemEdit))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Tenants" Href="@NavRoutes.Tenants" />
+                            }
+                            @if (HasPermission(Permission.TerminalView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Terminals" Href="@Routes.Terminal.Terminals" />
+                            }
+                            @if (HasPermission(Permission.UserView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Users" Href="@NavRoutes.Users" />
+                            }
+                        </MudNavGroup>
+
+                        @* Inventory group with permission checks for each item *@
+                        <MudNavGroup ExpandIcon="@Icons.Material.Filled.KeyboardArrowDown" Class="nav-drawer-text-style"
+                                     Title="@Strings.Inventory" Expanded="@IsInventoryExpanded">
+
+                            @if (HasPermission(Permission.BrandView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Brands" Href="@NavRoutes.BrandsLayout" />
+                            }
+
+                            @if (HasPermission(Permission.CategoryView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Categories" Href="@NavRoutes.CategoriesLayout" />
+                            }
+
+                            @if (HasPermission(Permission.ItemView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Items" Href="@Routes.Item.Items" />
+                            }
+
+                            @if (HasPermission(Permission.ItemQuantityView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.ManageQuantityAndPrice" Href="@NavRoutes.ManageQuantityAndPrice" />
+                            }
+
+                            @if (HasPermission(Permission.UnitView))
+                            {
+                                <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Units" Href="@NavRoutes.UnitsLayout" />
+                            }
+                        </MudNavGroup>
+                        @if (HasPermission(Permission.TransactionView))
+                        {
+                            <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Transactions" Href="@NavRoutes.Transactions" />
+                        }
+
+                        @* <MudNavLink ActiveClass="nav-activation-style"  OnClick="@(() => OnNavLinkClicked(NavMenuRoutes.Reports))">
+                            <MudText Class="nav-drawer-text-style">@Strings.Reports</MudText>
+                        </MudNavLink> *@
+
+                        <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Reports" Href="@NavRoutes.Reports" />
+
+                        <NavMenuButton OnNavMenuButtonClick="@(() => OnNavLinkClicked())" Title="@Strings.Help" Href="@NavRoutes.Help" />
+
+                    </MudNavMenu>
+                </MudPaper>
+            </MudDrawerContainer>
+            <MudPaper Elevation="0" Class="footer py-1">
+                <Column Spacing="3"
+                        Justify="Justify.Center"
+                        AlignItems="AlignItems.Center"
+                        StretchItems="StretchItems.All">
+                        <MudDivider />
+                    <MudImage Src="@AppStrings.PoweredByi3Verticals" />
+                    <Column Spacing="0"
+                            Class="o-70"
+                            AlignItems="AlignItems.Center">
+                        <MudText Typo="@Typo.caption">@(Labels.AppVersion.FormatWith(VersionService?.AppVersion))</MudText>
+                        <MudText Typo="@Typo.caption">@(Labels.ApiVersion.FormatWith(VersionService?.ApiVersion))</MudText>
+                    </Column>
+                </Column>
+            </MudPaper>
+        </MudDrawer>
+    </MudHidden>
+</MudBreakpointProvider>
+
+@code {
+
+    // Injected services for state, dialogs, navigation, and storage
+    [Inject] public IAppState? AppState { get; set; }
+    [Inject] public IDialogService? DialogService { get; set; }
+    [Inject] public IVersionService? VersionService { get; set; }
+    [Inject] public NavigationManager? NavigationManager { get; set; }
+    [Inject] public IAppStorageService AppStorageService { get; set; }
+    [Inject] public IAppPersistentStorageService AppPersistentStorageService { get; set; }
+    [Inject] private IDrawerService? DrawerService { get; set; }
+    [Inject] public IAuthenticationService? AuthenticationService { get; set; }
+    [Inject] protected SharedHeaderStateService? SharedHeaderStateService { get; set; }
+    [Inject] public ISessionLifecycleService? SessionLifecycleService { get; set; }
+    [CascadingParameter] MudDialogInstance? MudDialog { get; set; }
+
+    // Parameters for controlling app bar and drawer state
+    [Parameter] public bool IsShowMenu { get; set; } = true;
+    [Parameter] public string AppBarTitle { get; set; } = string.Empty;
+    [Parameter] public bool IsClickedOnHamburgerMenu { get; set; } = false;
+    [Parameter] public bool IsSettingsExpanded { get; set; } = false;
+    [Parameter] public bool IsInventoryExpanded { get; set; } = false;
+    [Parameter] public bool IsManageDashboardExpanded { get; set; } = false;
+    [Parameter] public bool IsDrawerExpanded { get; set; }
+    [Parameter] public string TenantName { get; set; } = string.Empty;
+    [Parameter] public string TerminalName { get; set; } = string.Empty;
+    [Parameter] public string UserName { get; set; } = string.Empty;
+    [Parameter] public EventCallback OnBackPressed { get; set; }
+    [Parameter] public bool IsTerminalTenantNameVisible { get; set; } = false;
+
+    private List<string> _roles = [];
+
+    [Parameter]
+    public List<string> Roles
+    {
+
+        get
+        {
+            return _roles;
+
+        }
+        set
+        {
+
+            _roles = value;
+        }
+
+    }
+
+    private bool IsHeaderVisible => SharedHeaderStateService?.IsHeaderVisible ?? false;
+
+    // Profile and icon resources
+    public string ProfileIcon { get; set; } = AppStrings.ProfileIconPath;
+    public Origin TransformOrigin { get; set; } = Origin.TopLeft;
+    public Origin AnchorOrigin { get; set; } = Origin.BottomRight;
+    public string SignoutIcon { get; set; } = AppStrings.SignoutIconPath;
+
+    private bool IsDrawerOpen => DrawerService?.IsOpen ?? false;
+
+    private MudMenu? _logoutMenu;
+
+    /// <summary>
+    /// Label for the drawer toggle button, changes based on drawer state.
+    /// </summary>
+    private string DrawerToggleLabel => IsDrawerOpen ? Strings.CloseDrawer : Strings.OpenDrawer;
+
+    /// <summary>
+    /// Handles the back button click event.
+    /// </summary>
+    public void OnBackClick()
+    {
+        OnBackPressed.InvokeAsync();
+    }
+
+    /// <summary>
+    /// This will be used in razor component for tenant name.
+    /// </summary>
+    /// <returns>style</returns>
+    public string GetTenantTextColor()
+    {
+        return $"color:{AppColors.CadetBlue} !important";
+    }
+
+    /// <summary>
+    /// This will redirect user to another page close existing dialogs.
+    /// </summary>
+    /// <param name="href"></param>
+    /// <returns></returns>
+    private async Task OnNavLinkClicked()
+    {
+        // Close the hamburger menu when a navigation link is clicked
+
+        if (MudDialog != null)
+        {
+            MudDialog.CancelAll(); // Close all open dialogs before navigation
+        }
+
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        if (SharedHeaderStateService != null)
+        {
+            SharedHeaderStateService.OnHeaderUpdate += OnHeaderConfigurationChanged;
+        }
+    }
+
+    private void OnHeaderConfigurationChanged(HeaderConfigurationModel headerConfiguration)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Opens the drawer dialog for open/close actions.
+    /// </summary>
+    public string OpenDrawerAsync()
+    {
+        var isAlreadyOpen = DrawerService?.IsOpen ?? false;
+
+        return isAlreadyOpen ? Routes.Drawers.CloseDrawer : Routes.Drawers.OpenDrawer;
+    }
+
+    /// <summary>
+    /// Toggles the hamburger menu open/close state.
+    /// </summary>
+    public void OnHamburgerMenuClick()
+    {
+        IsClickedOnHamburgerMenu = !IsClickedOnHamburgerMenu;
+    }
+
+    /// <summary>
+    /// Checks if the current user has the specified permission.
+    /// </summary>
+    public bool HasPermission(Permission permission)
+    {
+        var permissions = new Permission[]
+        {
+            permission,
+        };
+        return TerminalData.DataApi.StoreUser.HasAllPermissions(permissions);
+    }
+
+    /// <summary>
+    /// Checks if the current user has any of the specified permissions.
+    /// </summary>
+    public bool HasAnyPermission(params Permission[] permissions) => TerminalData.DataApi.StoreUser.HasAnyPermissions(permissions);
+
+    /// <summary>
+    /// Handles the logo click event, navigates to home and clears the backstack.
+    /// </summary>
+    private void OnLogoClick()
+    {
+        NavigationManager?.NavigateTo("/home", false, true);
+    }
+
+    /// <summary>
+    /// Handles the logout action, including drawer close confirmation if required.
+    /// </summary>
+    private async Task OnClickOfLogout()
+    {
+        var isDrawerOpen = DrawerService?.IsOpen ?? false;
+
+        // If drawer is open and user has permission, prompt to close drawer before logout
+        if (isDrawerOpen && TerminalData.DataApi.StoreUser.HasAllPermissions(Permission.DrawerClose))
+        {
+            var parameters = new DialogParameters<StoreGeneralDialog>
+            {
+                { dialog => dialog.VariantData, Variant.Text },
+                { dialog => dialog.IsShowNegativeButton, true },
+                { dialog => dialog.NegativeBtnTxt, Strings.LogoutWithoutClosing },
+                { dialog => dialog.DialogTitle, Strings.CloseDrawer },
+                { dialog => dialog.PositiveBtnTxt, Strings.CloseDrawer },
+                { dialog => dialog.ContentText, Strings.DrawerAlertOpenMessage },
+            };
+
+            var confirmationDialog = await DialogService!.ShowAsync<StoreGeneralDialog>(null, parameters, StoreGeneralDialog.GetDialogOptions());
+
+            var result = await confirmationDialog.Result;
+
+            if (result is { Canceled: false })
+                NavigationManager?.NavigateTo(OpenDrawerAsync());
+            else
+                await LogoutAsync(false);
+        }
+        else
+            await LogoutAsync();
+    }
+
+    /// <summary>
+    /// Logs out the current user, optionally showing a confirmation prompt.
+    /// Clears application and persistent storage, performs authentication logout,
+    /// and navigates to the login page.
+    /// </summary>
+    /// <param name="showPrompt">
+    /// If true, displays a confirmation dialog.
+    /// If false, logs out immediately without prompt.
+    /// </param>
+    private async Task LogoutAsync(bool showPrompt = true)
+    {
+        if (DialogService is null)
+            return;
+
+        if (showPrompt)
+        {
+            var parameters = new DialogParameters<StoreGeneralDialog>
+            {
+                { dialog => dialog.ContentText, Strings.LogoutAlertMessage },
+                { dialog => dialog.PositiveBtnTxt, Strings.YesText },
+                { dialog => dialog.NegativeBtnTxt, Strings.NoText },
+                { dialog => dialog.IsShowNegativeButton, true },
+                { dialog => dialog.DialogTitle, Strings.LogoutTitleText },
+                { dialog => dialog.VariantData, Variant.Text }
+            };
+
+            var confirmationDialog = await DialogService.ShowAsync<StoreGeneralDialog>(null, parameters, StoreGeneralDialog.GetDialogOptions());
+
+            var result = await confirmationDialog.Result;
+
+            if (result is { Canceled: true })
+                return;
+        }
+
+        if (SessionLifecycleService is null)
+            return;
+
+        var loggedOut = await SessionLifecycleService.EndSessionAsync();
+
+        if (loggedOut && NavigationManager != null)
+            NavigationManager.NavigateTo(Auth.Login, replace: true);
+    }
+
+    public void Dispose()
+    {
+        if (SharedHeaderStateService != null)
+        {
+            SharedHeaderStateService.OnHeaderUpdate -= OnHeaderConfigurationChanged;
+        }
+    }
+    private async Task OnCloseLogoutPopover()
+    {
+        if (_logoutMenu != null)
+            await _logoutMenu.CloseMenuAsync();
+    }
+}

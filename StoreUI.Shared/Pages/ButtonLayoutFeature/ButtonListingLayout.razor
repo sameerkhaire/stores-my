@@ -1,0 +1,365 @@
+﻿@attribute [Route(Routes.ButtonLayouts.LayoutList)]
+
+@attribute [StreamRendering]
+@using Common.Utility.Models
+@using Nextended.Core.Extensions
+@using StoreUI.Pages.Pages.CommonComponents.ButtonLayout
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoresUI.Shared.Utils
+@inject IJSRuntime JS
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<link rel="stylesheet" href="css/store-button-styles.css" />
+<style>
+    .screen-title-style {
+        font-weight: 500;
+        font-size: 20px;
+    }
+
+    .root-screen-background {
+        padding: 16px;
+        background-color: @AppColors.ScreenBackgroundGray;
+        height: calc((100vh) - (var(--mud-appbar-height)) - (var(--mud-appbar-height) / 4) + (30px));
+    }
+
+    .white-background-flat-card {
+        height: 100%;
+        padding: 16px;
+        overflow-y: auto;
+        border-radius: 4px;
+        background-color: @AppColors.White;
+    }
+
+    .gray-border-block-style {
+        border-color: #929292;
+        border-width: 1px;
+        padding-left: 10px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        padding-right: 8px;
+        margin-top: 8px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+    }
+
+    .value-heading-style {
+        color: @AppColors.HintGray;
+        font-size: 12px;
+    }
+
+    .value-style {
+        color: @AppColors.TextColor;
+        font-size: 16px;
+    }
+
+    .items-table-header-style {
+        font-weight: 700;
+        background-color: @AppColors.NegativeButtonBackGray;
+        color: @AppColors.PrimaryGray;
+    }
+
+    .cell-text-style {
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .set-content-equal-50 {
+        width: 50%;
+    }
+
+    .grid-item {
+        overflow: hidden;
+    }
+
+    .empty-cell {
+        background-color: #5E77912E;
+        overflow: hidden;
+    }
+
+    .grid-item-empty {
+    }
+
+    .data-grid {
+        display: grid;
+        overflow: auto;
+        height: 500px;
+        width: @GetWidth();
+    }
+
+    .center-vertical {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        align-self: center;
+    }
+
+    .horizontal-divider {
+        height: 2px !important;
+        background-color: @AppColors.BorderColor;
+    }
+
+    .list-header-background {
+        background-color: @AppColors.NegativeButtonBackGray;
+    }
+
+    .empty-modifiers {
+        color: var(--lighter-black);
+    }
+
+</style>
+<MudBreakpointProvider OnBreakpointChanged="@((breakPoint) => ObtainScreenEnumBasedOnBreakPoint(breakPoint))">
+
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert>
+        <MudLayout Class="root-screen-background">
+            <div class="white-background-flat-card px-4 py-2">
+                @if (HasViewButtonLayoutPermission)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="align-items-center mb-1" Spacing="2">
+                        <MudText Typo="Typo.h5" Class="center-vertical" Style="font-weight: bold">@Strings.ManageButtonLayout</MudText>
+                        <MudSpacer />
+                        @if (IsListingVisible)
+                        {
+                            <MudIconButton Icon="@Icons.Material.Outlined.GridView" Size="Size.Large" OnClick="@OnClickOfViewCategoryChange" />
+                        }
+                        else
+                        {
+                            <MudIconButton Icon="@Icons.Material.Outlined.FormatListBulleted" Size="Size.Large" OnClick="@OnClickOfViewCategoryChange" />
+                        }
+                        @if (HasCreateButtonLayoutPermission)
+                        {
+                            <StoreButton StartIcon="@AppIcons.Outlined.Plus"
+                                         AriaLabel="@Strings.AddButtonLayout"
+                                         OnClick="@(() => NavigateToAddOrEditOrView("add"))">
+                                @Strings.AddButtonLayout
+                            </StoreButton>
+                        }
+                    </MudStack>
+                    <div style="background-color: #5E77912E; height: 2px; margin-bottom: 16px;" />
+
+                    <MudItem sm="5" md="3">
+
+                        <SearchField Placeholder="@Strings.SearchText"
+                                     Variant="MudBlazor.Variant.Outlined"
+                                     SearchTextChanged="@OnSearchTextChanged"
+                                     FullWidth="false"
+                                     IsShowProgressIndicator="@GetIsShowLoader()"
+                                     Immediate="true" />
+                    </MudItem>
+
+                    @if (ButtonLayoutConfigs.IsEmpty())
+                    {
+                        <MudItem xs="12">
+                            <MudStack Row="false" Class="center-horizontal center-vertical py-10 o-70" Style="height: 70vh">
+                                <MudImage  Class="empty-modifiers" Src="@AppStrings.ItemListIconPath" Height="36" Width="36" />
+                                <MudText Typo="Typo.h5" Style="width: 500px;" Align="Align.Center">@Strings.NoButtonLayoutFound</MudText>
+                            </MudStack>
+                        </MudItem>
+                    }
+                    else
+                    {
+
+                        @if (IsListingVisible)
+                        {
+                            <MudDataGrid Height="70vh" SelectOnRowClick="false" Class="mb-1" FixedFooter="true" Dense="true" Items="@ButtonLayoutConfigs" MultiSelection="false" HeaderClass="items-table-header-style" ReadOnly="true" SortMode="@SortMode.None">
+                                <Columns>
+                                    <PropertyColumn CellClass="cell-text-style set-content-equal-50" Property="x => x.Name" HeaderClass="font-16-weight-700 list-header-background" Title="@Strings.ButtonLayoutNameHint" />
+                                    <PropertyColumn CellClass="cell-text-style set-content-equal-50" Property="x => x.Description" HeaderClass="font-16-weight-700 list-header-background" Title="@Strings.Description" />
+                                    @if (HasEditButtonLayoutPermission || HasDeleteButtonLayoutPermission || HasViewButtonLayoutPermission)
+                                    {
+                                        <TemplateColumn CellClass="cell-text-style" HeaderClass="font-16-weight-700 list-header-background py-4 px-8" Title="@Strings.Actions">
+                                            <CellTemplate>
+                                                <MudStack Row Spacing="0" Style="min-height:40px;">
+                                                    <StoreIconButton Color="Color.Primary"
+                                                                     AriaLabel="@Buttons.View"
+                                                                     Icon="@AppIcons.Outlined.Eye"
+                                                                     OnClick="@(() => NavigateToAddOrEditOrView("view", context.Item))" />
+                                                    @if (HasEditButtonLayoutPermission)
+                                                    {
+                                                        <StoreIconButton Color="Color.Primary"
+                                                                         AriaLabel="@Buttons.Edit"
+                                                                         Icon="@AppIcons.Outlined.Edit"
+                                                                         OnClick="@(() => NavigateToAddOrEditOrView("edit", context.Item))" />
+                                                    }
+                                                    @if (HasDeleteButtonLayoutPermission)
+                                                    {
+                                                        <StoreIconButton Color="Color.Error"
+                                                                         AriaLabel="@Buttons.Delete"
+                                                                         Icon="@AppIcons.Outlined.Delete"
+                                                                         OnClick="@(() => OnDeleteOfButtonLayoutItem(context.Item))" />
+                                                    }
+                                                </MudStack>
+                                            </CellTemplate>
+                                        </TemplateColumn>
+                                    }
+                                </Columns>
+                            </MudDataGrid>
+
+                        }
+                        else
+                        {
+                            <MudGrid Spacing="2">
+                                @foreach (var item in ButtonLayoutConfigs)
+                                {
+                                    <MudItem xs="12" sm="12" md="12" lg="6" xl="6">
+                                        <div style="border-color: #5E77912E; border-radius: 4px; border-width: 2px; overflow:hidden; padding: 8px;">
+
+                                            <MudGrid Style="padding:0px 10px;">
+                                                <MudItem xs="4" class="d-flex justify-content-start center-vertical">
+                                                    <MudText Style="font-size: 16px; font-weight:500; color: #424449">@item.Name</MudText>
+                                                </MudItem>
+                                                <MudItem xs="4" class="d-flex justify-content-center align-items-center">
+                                                    <MudText Style="font-size: 16px; font-weight:500; color: #424449">@item.Description</MudText>
+                                                </MudItem>
+                                                <MudItem xs="4" Style="display:flex;justify-content:end;align-items:center;">
+                                                    <div>
+                                                        <MudIconButton Size="@Size.Medium" Icon="@Icons.Material.Outlined.Visibility" Color="Color.Primary" OnClick="@(() => NavigateToAddOrEditOrView("view", item))" />
+                                                        @if (HasEditButtonLayoutPermission)
+                                                        {
+                                                            <MudIconButton Icon="@AppIcons.Outlined.Edit" Size="Size.Medium" Color="Color.Primary" OnClick="@(() => NavigateToAddOrEditOrView("edit", item))" />
+                                                        }
+                                                        @if (HasDeleteButtonLayoutPermission)
+                                                        {
+                                                            <MudIconButton Icon="@AppIcons.Outlined.Delete" Size="Size.Medium" Color="Color.Error" OnClick="@(() => OnDeleteOfButtonLayoutItem(item))" />
+                                                        }
+                                                    </div>
+                                                </MudItem>
+                                            </MudGrid>
+                                            <div style="background-color: #5E77912E; height: 2px; margin-bottom: 10px;" />
+                                            <div class="data-grid">
+                                                @if (item.LayoutData?.ScreenConfigs?.FirstOrDefault(x => x.Id == "MAIN") is { } layoutItem)
+                                                {
+                                                    <div style="@GetTableStyle(layoutItem)">
+                                                        @for (int i = 0; i < layoutItem.Rows; i++)
+                                                        {
+                                                            @for (int j = 0; j < layoutItem.Columns; j++)
+                                                            {
+                                                                var buttonItem = GetButtonItem(layoutItem.Buttons, i, j);
+                                                                <div class="grid-item @(buttonItem == null ? "empty-cell" : "")">
+                                                                    @if (buttonItem != null)
+                                                                    {
+                                                                        <ButtonLayoutConfiguredComponent ButtonGridDetailObj="buttonItem"
+                                                                                                         OnAddClick="VoidCallback"
+                                                                                                         OnAdditionalInfoClick="VoidCallback"
+                                                                                                         OnClickOfConfiguredButton="VoidCallback"
+                                                                                                         CustomHeight="100"
+                                                                                                         CustomFontSize="10" />
+                                                                    }
+                                                                </div>
+                                                            }
+
+                                                        }
+                                                    </div>
+                                                }
+
+                                            </div>
+                                        </div>
+                                    </MudItem>
+                                }
+                            </MudGrid>
+                        }
+                        <MudItem xs="12" Style="display: flex;place-content: center;background-color:white;">
+                            <MudPagination ShowPreviousButton="true" ShowNextButton="true" Style="display:flex;place-content:center;margin:10px;" Color="Color.Secondary" BoundaryCount="1" MiddleCount="3" Variant="MudBlazor.Variant.Text" Count="NumberOfPages" Selected="CurrentPage" ShowPageButtons="true" SelectedChanged="PageChanged" />
+                        </MudItem>
+                    }
+                    <LoaderComponent IsFullPageLoader="true" IsLoading="@IsLoading" />
+                }
+                else
+                {
+                    @*Can add a template view in future to show permission denied *@
+                    <MudItem xs="12">
+                        <MudStack Row="false" Class="center-horizontal center-vertical py-10 o-70" Style="height: 50vh">
+                            <MudText Typo="Typo.h6" Align="Align.Center">@Strings.NoPermissionToAccessPage</MudText>
+                        </MudStack>
+                    </MudItem>
+
+                }
+
+            </div>
+        </MudLayout>
+    </MudHidden>
+
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+        <MudLayout Style="background-color: #F9F9F9; height: 100vh; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden;">
+            @if(HasViewButtonLayoutPermission){
+            <div id="div1" style="background-color: #FFFFFF; padding: 16px; border-radius: 4px; flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+                <MudStack Row="true" Justify="Justify.SpaceBetween" Style="align-items: center; margin-bottom: 6px" Spacing="2">
+                    <MudText Class="screen-title-style">@Strings.ManageButtonLayout</MudText>
+                    <MudSpacer />
+                    @if (HasCreateButtonLayoutPermission)
+                    {
+                            <MudButton OnClick="@(() => NavigateToAddOrEditOrView("add"))" Class="positive-green-enabled-button" Style="height:auto;">
+                            @Strings.AddButtonLayoutWithPlusTxt
+                        </MudButton>
+                    }
+                </MudStack>
+                <div Class="horizontal-divider" Style="margin-bottom: 16px;" />
+
+                    <SearchField Placeholder="@Strings.SearchText"
+                                 Variant="Variant.Outlined"
+                                 SearchTextChanged="@OnSearchTextChanged"
+                                 IsShowProgressIndicator="@GetIsShowLoader()"
+                                 FullWidth="false"
+                                 DebounceInterval="600"
+                                 Immediate="true" />
+                    <div id="div2" style="flex: 1; overflow-y: auto;" @onscroll="OnMobileScroll" @ref="mobileScrollDiv">
+                        @foreach (var layoutItem in MobileButtonLayoutConfigs)
+                        {
+                            <div class="gray-border-block-style">
+                                <MudText Class="value-heading-style">@AppStrings.ButtonLayoutNameHint</MudText>
+                                <MudText Class="value-style">@layoutItem.Name</MudText>
+                                <div style="height: 16px" />
+                                <MudText Class="value-heading-style">@AppStrings.Description</MudText>
+                                <MudText Class="value-style">@layoutItem.Description</MudText>
+                                <MudDivider Style="margin-top: 8px; margin-bottom: 10px; height: 2px" />
+                                <MudStack Row="true" Spacing="2">
+                                    @if (HasEditButtonLayoutPermission)
+                                    {
+                                        <StoreButton FullWidth="true" Variant="Variant.Outlined" AriaLabel="@Strings.Edit"  StartIcon="@AppIcons.Outlined.Edit"  OnClick="@(() => NavigateToAddOrEditOrView("edit", layoutItem))">@AppStrings.Edit</StoreButton>
+                                    }
+                                    else
+                                    {
+                                        <StoreButton FullWidth="true" Variant="Variant.Outlined" AriaLabel="@Strings.View" StartIcon="@AppIcons.Outlined.Eye" OnClick="@(() => NavigateToAddOrEditOrView("view", layoutItem))">View</StoreButton>
+                                    }
+                                    @if (HasDeleteButtonLayoutPermission)
+                                    {
+                                        <MudButton FullWidth="true" Class="negative-gray-enabled-button-with-delete" StartIcon="@AppIcons.Outlined.Delete" Style="@GetDeleteIconStyle()" OnClick="@(() => OnDeleteOfButtonLayoutItem(layoutItem))">@AppStrings.Delete</MudButton>
+                                    }
+                                </MudStack>
+                            </div>
+                        }
+                        @if (IsMobileLoading)
+                        {
+                            <div style="display: flex; justify-content: center; padding: 16px;">
+                                <MudProgressCircular Indeterminate="true" Color="Color.Secondary" />
+                            </div>
+                        }
+                        @if (MobileAllLoaded && !MobileButtonLayoutConfigs.Any())
+                        {
+                            <MudText Typo="Typo.h5" Style="width: 500px" Align="Align.Center" Class="o-70">@Strings.NoButtonLayoutFound</MudText>
+                        }
+                    </div>
+                </div>
+                <LoaderComponent IsFullPageLoader="true" MarginTopPercentage="0" IsLoading="@IsLoading" />
+            }
+            else
+            {
+                @*Can add a template view in future to show permission denied *@
+                <MudItem xs="12">
+                    <MudStack Row="false" Class="center-horizontal center-vertical py-10" Style="height: 50vh">
+                        <MudText Style="text-align:center; color: #DADADA; font-size: 18px;">@Strings.NoPermissionToAccessPage</MudText>
+                    </MudStack>
+                </MudItem>
+            }
+        </MudLayout>
+    </MudHidden>
+</MudBreakpointProvider>
+<script>
+    window.getDivDimensions = function (dotNetHelper) {
+        var width = window.innerWidth;
+        var height = window.innerHeight;
+        dotNetHelper.invokeMethodAsync("SetCalculatedDimensions", height, width);
+    }
+</script>

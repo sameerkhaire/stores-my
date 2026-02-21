@@ -1,0 +1,243 @@
+﻿@using Nextended.Core.Extensions
+@using StoreUI.Pages.Components.Common
+@using StoreUI.Pages.Extensions
+@using StoreUI.Pages.Pages.Transaction
+@using StoreInterface.Models.Common
+@using Common.Utility.Models.Tenant
+
+@* 
+    SummaryComponent displays a summary of tenant information in two columns.
+    Each section (General, Address, Contact, License, Settings, Merchant, Payment) is rendered using SectionCardComponent.
+    Data for each section is provided via corresponding properties and models.
+    Styles are defined for label and value text.
+*@
+
+<style>
+    .label-style {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.GreyColor;
+        text-wrap: wrap;
+        word-break: break-all;
+        white-space: normal;
+    }
+
+    .value-style {
+        font-size: 14px;
+        text-wrap: wrap;
+        font-weight: 400;
+        word-break: break-all;
+        white-space: pre-line;
+        color: @AppColors.TextColor;
+    }
+
+    .mud-chip.no-margin {
+        margin: 0 !important;
+    }
+
+    .mud-chip.default {
+        font-weight: 600;
+        color: @AppColors.TextColor;
+        background-color: var(--gray-high-transparent-color);
+    }
+
+    .horizotal-padding {
+        padding-left: 8vw;
+        padding-right: 8vw;
+    }
+</style>
+
+@* 
+    Layout: 
+    - Uses MudGrid to create a two-column layout.
+    - Each column displays a set of tenant information sections.
+    - Sections are rendered using RenderSection, which selects the appropriate card and content.
+*@
+<MudGrid Class="@ContainerCSS" Spacing="4">
+    @* Column 1: Renders sections assigned to the first column *@
+    <MudItem xs="6">
+        <MudStack AlignItems="AlignItems.Stretch" Spacing="4">
+            @foreach (var section in FirstColumnInfoSections)
+            {
+                @RenderSection(section)
+            }
+        </MudStack>
+    </MudItem>
+
+    @* Column 2: Renders sections assigned to the second column *@
+    <MudItem xs="6">
+        <MudStack AlignItems="AlignItems.Stretch" Spacing="4">
+            @foreach (var section in SecondColumnInfoSections)
+            {
+                @RenderSection(section)
+            }
+        </MudStack>
+    </MudItem>
+
+    @if (ActionBar != null)
+    {
+        <MudItem xs="12">
+            @ActionBar
+        </MudItem>
+    }
+</MudGrid>
+
+@code {
+    /// <summary>
+    /// Gets or sets the optional action bar to display below the summary.
+    /// </summary>
+    [Parameter] public RenderFragment? ActionBar { get; set; }
+
+    /// <summary>
+    /// Renders the appropriate section card for the specified <see cref="TenantSection"/>.
+    /// Each section displays relevant tenant information using specialized components.
+    /// </summary>
+    /// <param name="section">The <see cref="TenantSection"/> to render.</param>
+    /// <returns>A <see cref="RenderFragment"/> containing the section's UI.</returns>
+    private RenderFragment RenderSection(TenantSection section) => section switch
+    {
+        TenantSection.General => @<SectionCardComponent Title="@Strings.GeneralInformation"
+                                                        StartIcon="@AppIcons.Outlined.GeneralInfo">
+    @* Displays general tenant information, including status chip *@
+    <LabelValueSection Columns="2" Items="@GeneralInfoSection.Take(3).ToList()">
+        <AfterContent>
+            <MudItem xs="6">
+                <LabelValueComponent Label="@GeneralInfoSection.Last().Label" Value="@GeneralInfoSection.Last().Value">
+                    <ValueTemplate Context="status">
+                        <div>
+                            <MudChip T="string" Color="@(Tenant.Active? Color.Success: Color.Error)" Variant="@Variant.Filled" Size="@Size.Small" Class="no-margin" Style="font-weight: 600">@status</MudChip>
+                        </div>
+                    </ValueTemplate>
+                </LabelValueComponent>
+            </MudItem>
+        </AfterContent>
+    </LabelValueSection>
+</SectionCardComponent>,
+        TenantSection.Address => @<SectionCardComponent Title="@Strings.AddressInformation"
+                                                        StartIcon="@AppIcons.Outlined.AddressInfo">
+    @* Displays tenant address information *@
+    <LabelValueSection Columns="2" Items="@AddressInfoSection" />
+</SectionCardComponent>,
+        TenantSection.Contact => @<SectionCardComponent Title="@Strings.ContactInformation"
+                                                        StartIcon="@AppIcons.Outlined.ContactInfo">
+    @* Displays tenant contact information *@
+    <LabelValueSection Columns="2" Items="@ContactInfoSection" />
+</SectionCardComponent>,
+        TenantSection.License => @<SectionCardComponent Title="@Strings.LicensingInformation"
+                                                        StartIcon="@AppIcons.Outlined.LicensingInfo">
+    @* Displays tenant license information in a three-column list *@
+    <TwoColumnListComponent TItem="LicenseInfoModel" Items="@Tenant.Licenses" Spacing="3">
+        <HeaderTemplate>
+            <MudItem xs="6"><MudText Class="label-style">@Strings.LicenseType</MudText></MudItem>
+            <MudItem xs="3"><MudText Class="label-style">@Strings.Status</MudText></MudItem>
+            <MudItem xs="3" Class="d-flex justify-end"><MudText Class="label-style">@Strings.Count</MudText></MudItem>
+        </HeaderTemplate>
+        <RowTemplate Context="license">
+            <MudItem xs="6"><MudText Class="value-style">@(GetLicenseName(license.LicenseCode))</MudText></MudItem>
+            <MudItem xs="3">
+                <MudChip T="string"
+                         Class="no-margin"
+                         Size="@Size.Small"
+                         Style="font-weight: 600"
+                         Color="@(license.Active? Color.Success : Color.Default)"
+                         Variant="@(license.Active? Variant.Text : Variant.Filled)">
+                    @(license.Active? Strings.Active: Strings.InActive)
+                </MudChip>
+            </MudItem>
+            <MudItem xs="3" Class="d-flex justify-end"><MudText Class="value-style">@license.Count</MudText></MudItem>
+        </RowTemplate>
+    </TwoColumnListComponent>
+</SectionCardComponent>,
+        TenantSection.Settings => @<SectionCardComponent Title="@Strings.SettingsInformation"
+                                                         StartIcon="@AppIcons.Outlined.Settings">
+    @* Displays tenant settings and authentication methods *@
+    <LabelValueSection Columns="2" Items="@SettingsInfoSection" />
+</SectionCardComponent>,
+        TenantSection.Merchat => @<SectionCardComponent Title="@Strings.MerchantInformation"
+                                                        StartIcon="@AppIcons.Outlined.MerchantInfo">
+    @* Displays tenant merchant information in a two-column list *@
+    <TwoColumnListComponent TItem="EditableTenantMerchantModel" Items="@TenantMerchants" Spacing="3">
+        <HeaderTemplate>
+            <MudItem xs="9"><MudText Class="label-style">@Strings.Name</MudText></MudItem>
+            <MudItem xs="3" Class="d-flex justify-end"><MudText Class="label-style">@Strings.Key</MudText></MudItem>
+        </HeaderTemplate>
+        <RowTemplate Context="merchant">
+            <MudItem xs="9">
+                <MudStack Row AlignItems="@AlignItems.Center" Spacing="1" Class="value-style flex-shrink-0">
+                    <MudText>@merchant.TenantMerchant.MerchantName</MudText>
+                    @if (merchant.TenantMerchant.Default)
+                                        {
+                    <MudChip T="string"
+                             Class="no-margin"
+                             Size="@Size.Small"
+                             Variant="@Variant.Text">
+                        @Strings.Default
+                    </MudChip>
+                                        }
+                </MudStack>
+            </MudItem>
+            <MudItem xs="3" Class="d-flex justify-end">
+                <MudTooltip Text="@merchant.TenantMerchant.MerchantKey">
+                    <MudText Class="value-style">@merchant.TenantMerchant.MerchantKey.ToEllipsis(16)</MudText>
+                </MudTooltip>
+            </MudItem>
+        </RowTemplate>
+    </TwoColumnListComponent>
+</SectionCardComponent>,
+        TenantSection.Payment => @<SectionCardComponent Title="@Strings.PaymentInformation"
+                                                        StartIcon="@AppIcons.Outlined.PaymentInfo">
+    @* Displays tenant payment methods as chips *@
+    <LabelValuesSection TItem="string" Items="@PaymentMethodsSectionItems">
+        <ItemTemplate Context="paymentMethod">
+            @if (string.IsNullOrEmpty(paymentMethod))
+            {
+                <MudText Class="value-style">@paymentMethod.OrDefault()</MudText>
+            }
+            else
+            {
+                <MudChip T="string" Variant="@Variant.Text" Size="@Size.Small" Class="no-margin">@paymentMethod</MudChip>
+            }
+        </ItemTemplate>
+
+        <AfterContent>
+            <MudItem xs="6">
+                <LabelValuesSection TItem="string" Items="@PaymentInfoSectionItemsForTip">
+                    <ItemTemplate Context="showAddTipFor">
+                        @if (string.IsNullOrEmpty(showAddTipFor))
+                        {
+                            <MudText Class="value-style">@showAddTipFor.OrDefault()</MudText>
+                        }
+                        else
+                        {
+                            <MudChip T="string" Variant="@Variant.Text" Size="@Size.Small" Class="no-margin">@showAddTipFor</MudChip>
+                        }
+                    </ItemTemplate>
+                </LabelValuesSection>
+            </MudItem>
+
+            <MudItem xs="6">
+                <LabelValuesSection TItem="string" Items="@PaymentInfoSectionItemsForDonation">
+                    <ItemTemplate Context="showAddDonationFor">
+                        @if (string.IsNullOrEmpty(showAddDonationFor))
+                        {
+                            <MudText Class="value-style">@showAddDonationFor.OrDefault()</MudText>
+                        }
+                        else
+                        {
+                            <MudChip T="string" Variant="@Variant.Text" Size="@Size.Small" Class="no-margin">@showAddDonationFor</MudChip>
+                        }
+                    </ItemTemplate>
+
+                </LabelValuesSection>
+            </MudItem>
+
+            <MudItem xs="12">
+                <LabelValueSection Columns="2" Items="@PaymentInfoSectionItemAllowAndShowChange" />
+            </MudItem>
+
+        </AfterContent>
+    </LabelValuesSection>
+</SectionCardComponent>,
+        _ => @<div></div>,
+    };
+}

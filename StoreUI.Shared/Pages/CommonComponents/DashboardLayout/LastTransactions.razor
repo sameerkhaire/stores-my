@@ -1,0 +1,235 @@
+﻿
+<style>
+    .list-item {
+        padding: 8px;
+        cursor: pointer;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .list-item-container {
+        background-color: #FBFBFD;
+        border: 0.5px solid #5f768f3b;
+        border-radius: 4px;
+    }
+
+    .list-item-child {
+        padding: 0px 5px;
+        gap: 2px;
+    }
+
+    .print-section {
+        background-color: #EDF2EE;
+        cursor: pointer;
+        width: 42px;
+        border-bottom-right-radius: 4px;
+        border-top-right-radius: 4px;
+        flex-shrink: 0;
+    }
+
+    .list-item-date-style {
+        color: #13181D;
+        font-size: 14px;
+        font-weight: bold;
+        color: black;
+        min-width: 0;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .list-item-text-style {
+        color: #1F2830;
+        font-size: 12px;
+        color: black;
+        min-width: 0;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .list-item-view-button {
+        color: @AppColors.SecondaryIntenseGreen;
+        background-color: transparent;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: none;
+    }
+
+    .list-item-print-button {
+        color: @AppColors.TextColor;
+        background-color: transparent;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: none;
+    }
+
+    .success-status-style {
+        background-color: #9cdd9333;
+        padding: 2px 10px;
+        border-radius: 10px;
+        font-size: 12px;
+        width: fit-content;
+        color: #4E6F4A
+    }
+
+    .failed-status-style {
+        background-color: #d92d2014;
+        padding: 2px 10px;
+        border-radius: 10px;
+        font-size: 12px;
+        width: fit-content;
+        color: #B42318
+    }
+
+    .horizontal-divider-last-transactions {
+        height: 1px !important;
+        background-color: @AppColors.BorderColor;
+    }
+
+    .retry-button-style {
+        text-transform: none;
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .error-status-chip-style {
+        background-color: @AppColors.BackgroundGrey;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .error-title-text-style {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .error-container {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px;
+    }
+
+    .last-transaction-container {
+        height: 100%;
+        overflow-y: auto;
+        padding: 10px;
+        position: relative;
+        width: 100%;
+        gap: 10px;
+    }
+
+    .no-transaction-container-style {
+        width: 100%;
+        height: 100%;
+        place-content: center;
+        align-items: center;
+    }
+
+    .print-transaction-section {
+        background-color: @AppColors.BackgroundPrimarySubtle;
+        width: 52px;
+    }
+</style>
+<MudBreakpointProvider>
+    <MudStack Class="last-transaction-container">
+        @if (HasError)
+        {
+            <!-- Error Content -->
+            <MudPaper Elevation="0"
+                      Class="error-container">
+                <MudStack Row="false"
+                          Spacing="1"
+                          AlignItems="AlignItems.Stretch"
+                          Justify="Justify.Center">
+                    <MudText Class="error-title-text-style"
+                             Style="text-align: center">
+                        @($"{Strings.LastTransactionsError}!")
+                    </MudText>
+                    <MudText Class="drawer-status-label-style"
+                             Style="text-align: center">@ErrorMessage</MudText>
+                    <MudButton Variant="Variant.Text"
+                               Class="retry-button-style"
+                               OnClick="GetLastTransactions">@Strings.Retry</MudButton>
+                </MudStack>
+            </MudPaper>
+        }
+        else
+        {
+            <MudStack Spacing="1">
+                <MudStack Row="true" AlignItems="@AlignItems.Center">
+                    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+                        <MudText Typo="Typo.body1" Style="font-weight: bold">@($"{TerminalData.DataApi.StoreUser.Terminal.Name} - {Strings.LastTransactions}")</MudText>
+                    </MudHidden>
+                    <MudSpacer />
+                    <!-- Add Settings Icon If User Have the Permission -->
+                    @if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.DashboardEdit]))
+                    {
+                        <MudIconButton Icon="@Icons.Material.Outlined.Visibility" OnClick="OnViewTransactionsClicked" />
+                    }
+                </MudStack>
+                <MudDivider Class="horizontal-divider-last-transactions" />
+            </MudStack>
+
+            @if (TransactionList.Count > 0)
+            {
+                @foreach (var item in TransactionList)
+                {
+
+                    <MudStack Row="true"
+                              Class="list-item-container"
+                              Spacing="0"
+                              StretchItems="StretchItems.Start"
+                              Justify="Justify.Center">
+
+                        <!-- Transaction Details -->
+                        <MudStack Row="true"
+                                  Class="list-item"
+                                  Spacing="0"
+                                  AlignItems="AlignItems.Center"
+                                  StretchItems="StretchItems.All"
+                                  Wrap="Wrap.Wrap"
+                                  @onclick="@(() => OnTransactionClicked(item))">
+
+                            <MudStack Spacing="1"
+                                      Style="overflow: hidden">
+                                <MudText Class="list-item-date-style">@(GetLocalTime(item.TransactionDate))</MudText>
+                                <MudText Class="list-item-text-style">@($"{item.Items.Sum(x => x.Quantity)} {Strings.Items}")</MudText>
+                            </MudStack>
+
+                            <MudStack Spacing="1"
+                                      Style="@(ComponentWidth > 450 ? "align-items:end;overflow:hidden;" : "overflow:hidden;")">
+                                <MudText Class="list-item-text-style" Style="">@($"#{item.TransactionId}")</MudText>
+                                <MudText Class="@((item.Status == TransactionStatus.Success) ? "success-status-style" : "failed-status-style")">@($"{item.PaymentMethod.ToString()} - ${item.Amount.ToString("F2")}")</MudText>
+                            </MudStack>
+                        </MudStack>
+
+                        <MudStack Spacing="0"
+                                  Class="print-section"
+                                  Justify="Justify.Center"
+                                  @onclick="@(() => PrintReceipt(item))">
+                            <MudIcon Icon="@AppIcons.Outlined.Printer"
+                                     Size="Size.Small"
+                                     Class="align-self-center" />
+                        </MudStack>
+                    </MudStack>
+                }
+            }
+            else
+            {
+                <MudStack Spacing="1" Class="no-transaction-container-style" AlignItems="AlignItems.Center">
+                    <MudText Typo="Typo.body1" Style="font-weight: bold;">@Strings.NoTransactionsAvailable</MudText>
+                </MudStack>
+            }
+            @if (IsListLoading)
+            {
+                <LoaderComponent />
+            }
+        }
+    </MudStack>
+</MudBreakpointProvider>

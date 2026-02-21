@@ -1,0 +1,192 @@
+﻿@* 
+    LabeledMultiSelect.razor
+    -------------------
+    A reusable Blazor component for rendering a labeled MudBlazor select field, supporting single and multi-selection.
+
+    Features:
+    - Displays a label with optional required indicator.
+    - Wraps MudSelect for selection functionality.
+    - Supports custom placeholder, error state, adornment icon, and multi-selection text formatting.
+    - Accepts generic type parameter TItem for flexible item types.
+    - Applies custom styling for label and select field.
+
+    Parameters:
+    - Error: Indicates error state.
+    - Label: Text for the field label.
+    - Disabled: Disables the select field.
+    - IsRequired: Shows required indicator on label.
+    - ErrorText: Error message to display.
+    - Placeholder: Placeholder text for select field.
+    - AdornmentIcon: Icon to display in select field.
+    - ChildContent: RenderFragment for select options.
+    - ToStringFunc: Custom string conversion for items.
+    - SelectedValues: Selected values (multi-selection).
+    - SelectedValuesChanged: Event callback for values changes.
+    - MultiSelectionTextFunc: Custom text for multi-selection display.
+
+    Internal methods:
+    - LabelStyleClass: Computes CSS classes for label, adds 'required' if IsRequired is true.
+    - TextFieldStyleClass: Computes CSS classes for select field, adds placeholder style if Placeholder is set.
+*@
+@using System.ComponentModel.DataAnnotations
+@using MudBlazor.Utilities
+@typeparam TItem
+
+@inherits MudComponentBase
+
+<style>
+	.label {
+		font-size: 12px;
+		font-weight: bold;
+		color: @AppColors.DarkShadeBlueGray;
+    }
+
+	.text-field {
+		font-size: 16px;
+		font-weight: normal;
+		color: @AppColors.TextColor;
+	}
+
+		.text-field input,
+		.text-field textarea {
+			margin: 0px !important;
+			padding: 9px 12px !important;
+		}
+
+			.text-field input::placeholder {
+				font-size: 16px;
+				font-weight: normal;
+				opacity: 1 !important;
+				color: @AppColors.Black_64_visible !important;
+			}
+
+	.required:after {
+		content: "*";
+		color: red;
+		margin-left: 2px;
+	}
+
+	.mud-input-control.no-margin {
+		margin: 0 !important;
+	}
+
+	.no-padding .mud-input-slot.mud-input-root-outlined.mud-input-root-adorned-end {
+		padding: 9px 0px 9px 12px !important;
+	}
+</style>
+
+<MudStack Spacing="1" Class="@Class" Style="@Style">
+
+	<MudText Typo="Typo.body2" Class="@LabelStyleClass">@Label</MudText>
+
+	<MudSelect T="TItem"
+			   Error="@(!string.IsNullOrEmpty(ErrorText))"
+			   Disabled="@Disabled"
+			   Margin="Margin.Dense"
+			   ErrorText="@ErrorText"
+			   MultiSelection="@true"
+			   Variant="Variant.Outlined"
+			   Immediate="Immediate"
+			   Placeholder="@Placeholder"
+			   Class="@TextFieldStyleClass"
+			   ChildContent="@ChildContent"
+			   ToStringFunc="@ToStringFunc"
+			   AdornmentIcon="@AdornmentIcon"
+			   SelectedValues="@SelectedValues"
+			   Adornment="Adornment.End"
+			   SelectedValuesChanged="@SelectedValuesChanged"
+			   MultiSelectionTextFunc="@MultiSelectionTextFunc" />
+
+</MudStack>
+
+@code {
+
+	/// <summary>
+	/// Indicates error state for the select field.
+	/// </summary>
+	[Parameter] public bool Error { get; set; }
+
+	/// <summary>
+	/// Text for the field label.
+	/// </summary>
+	[Parameter] public string? Label { get; set; }
+
+	/// <summary>
+	/// Disables the select field.
+	/// </summary>
+	[Parameter] public bool Disabled { get; set; }
+
+	/// <summary>
+	/// Shows required indicator on label.
+	/// </summary>
+	[Parameter] public bool IsRequired { get; set; }
+
+	/// <summary>
+    /// Immediately sends value changes as the user selects options.
+	/// </summary>
+	[Parameter] public bool Immediate { get; set; }
+	/// <summary>
+	/// Error message to display below the select field.
+	/// </summary>
+	[Parameter] public string? ErrorText { get; set; }
+
+	/// <summary>
+	/// Placeholder text for the select field.
+	/// </summary>
+	[Parameter] public string? Placeholder { get; set; }
+
+	/// <summary>
+	/// Icon to display in the select field.
+	/// </summary>
+	[Parameter] public string? AdornmentIcon { get; set; }
+
+	/// <summary>
+	/// RenderFragment for select options.
+	/// </summary>
+	[Parameter] public RenderFragment? ChildContent { get; set; }
+
+	/// <summary>
+	/// Custom string conversion for items in the select.
+	/// </summary>
+	[Parameter] public Func<TItem, string>? ToStringFunc { get; set; }
+
+	/// <summary>
+	/// Selected values for multi-selection mode.
+	/// </summary>
+	[Parameter] public IEnumerable<TItem>? SelectedValues { get; set; }
+
+	/// <summary>
+	/// Event callback for changes to selected values.
+	/// </summary>
+	[Parameter] public EventCallback<IEnumerable<TItem>> SelectedValuesChanged { get; set; }
+
+	/// <summary>
+	/// Custom text for multi-selection display.
+	/// </summary>
+	[Parameter] public Func<IEnumerable<string>, string>? MultiSelectionTextFunc { get; set; }
+
+	/// <summary>
+	/// Optional CSS class for the label element. If not provided, defaults to an empty string.
+	/// </summary>
+	[Parameter] public string LabelClass { get; set; } = string.Empty;
+	
+	/// <summary>
+	/// CSS class for the label, adds 'required' if IsRequired is true
+	/// </summary>
+	private string LabelStyleClass =>
+		new CssBuilder()
+			.AddClass("label", string.IsNullOrEmpty(LabelClass))
+			.AddClass(LabelClass, !string.IsNullOrEmpty(LabelClass))
+			.AddClass("required", IsRequired)
+			.ToString();
+
+	/// <summary>
+	/// Computes CSS classes for select field, adds placeholder style if Placeholder is set.
+	/// </summary>
+	private string TextFieldStyleClass =>
+		new CssBuilder()
+			.AddClass("no-margin")
+			.AddClass("no-padding")
+			.AddClass("text-field")
+			.ToString();
+}

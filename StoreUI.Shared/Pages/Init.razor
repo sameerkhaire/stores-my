@@ -1,0 +1,72 @@
+﻿@attribute [Route(Routes.NavRoutes.Base)]
+
+@inherits StoreUI.Pages.Pages.Base.StorePageBase
+
+<style>
+    .init-container {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: white;
+    }
+</style>
+
+<div id="init"
+     class="init-container">
+
+    <!-- Logo (same as index.html) -->
+    <img src="_content/StoreUI.Pages/Images/storeweblogo.png"
+         class="app-logo"
+         width="180"
+         height="72">
+
+    <!-- Loading Progress Bar (same classes as index.html, but fixed to 100%) -->
+    <div role="progressbar"
+         aria-valuemin="0"
+         aria-valuemax="100"
+         aria-valuenow="100"
+         aria-live="polite"
+         class="app-loading-progress"
+         style="margin-top: 16px;">
+        <div class="progress-linear-bars">
+            <!-- Lock to 100%: translateX(0%) equals 100% in your formula (percentage - 100) -->
+            <div class="progress-linear-bar" style="transform: translateX(0%); transition: none;"></div>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    protected override bool ShowAppBar => false;
+
+    protected override bool ShowHeader => false;
+
+    protected override async Task OnStoreInitializedAsync()
+    {
+        await base.OnStoreInitializedAsync();
+        await NavigateBasedOnAuth();
+    }
+
+    private async Task NavigateBasedOnAuth()
+    {
+        if (AuthenticationService == null)
+        {
+            NavigationManager?.NavigateTo(Routes.Auth.Login);
+            return;
+        }
+
+        var result = await AuthenticationService.ValidateAuthenticationAsync();
+
+        if (result.IsSuccess)
+        {
+            NavigationManager?.NavigateTo(Routes.NavRoutes.Home);
+        }
+        else
+        {
+            NavigationManager?.NavigateTo(Routes.Auth.Login);
+        }
+    }
+
+}

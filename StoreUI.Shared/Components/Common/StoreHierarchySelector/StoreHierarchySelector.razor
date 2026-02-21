@@ -1,0 +1,174 @@
+﻿@using StoreInterface.Models.Location
+@typeparam TItem
+@typeparam TKey where TKey : notnull
+@inherits ComponentBase
+
+<style>
+
+    .no-padding .mud-input-slot.mud-input-root-text,
+    .no-padding .mud-input-slot.mud-input-slot-nopadding {
+        padding: 0 !important;
+    }
+
+    .hierarchy-text input::placeholder {
+        opacity: 1 !important;
+        color: @AppColors.SurfaceTextStaticBlackSubtle !important;
+    }
+
+</style>
+
+<MudField Variant="@Variant"
+          Error="@Error"
+          ErrorText="@ErrorText"
+          Disabled="@Disabled"
+          Margin="Margin.Dense"
+          FullWidth="@FullWidth"
+          Underline="@Underline"
+          Style="@Style"
+          Class="@InnerFieldClass"
+          HelperText="@HelperText"
+          @onclick="OnFieldClick">
+
+    <MudStack AlignItems="AlignItems.Stretch"
+              Justify="Justify.Center"
+              Spacing="1">
+
+        @if (SelectionMode == SelectionMode.MultiSelection && SelectedValues != null && SelectedValues.Any())
+        {
+            <!-- Chip style for multiSelect -->
+            <MudStack Row
+                      Wrap="Wrap.Wrap"
+                      Class="mb-1"
+                      Spacing="1">
+
+                @foreach (var item in VisibleChipItems)
+                {
+                    <MudChip T="TItem"
+                             Color="Color.Primary"
+                             Variant="Variant.Text"
+                             OnClose="@(IsOrphan(item) ? null : () => RemoveSelected(item))">
+                        @GetNodeText(item)
+                    </MudChip>
+                }
+
+                @if (HiddenChipCount > 0)
+                {
+                    <MudChip T="TItem"
+                             Color="Color.Primary"
+                             Variant="Variant.Filled"
+                             OnClick="@OpenMenu">
+                        +@HiddenChipCount more
+                    </MudChip>
+                }
+
+            </MudStack>
+        }
+
+        <MudTextField @ref="_inputElementReference"
+                      T="string"
+                      Class="@InnerInputClass"
+                      Style="@LabelStyle"
+                      Underline="false"
+                      Value="@_searchText"
+                      Margin="Margin.Dense"
+                      ValueChanged="@OnSearchChanged"
+                      Placeholder="@Placeholder"
+                      Adornment="@Adornment"
+                      AdornmentIcon="@AdornmentIcon"
+                      AdornmentColor="@AdornmentColor"
+                      AdornmentText="@AdornmentText"
+                      IconSize="@IconSize"
+                      AdornmentAriaLabel="@AdornmentAriaLabel"
+                      OnAdornmentClick="@OnAdornmentClick"
+                      Disabled="@Disabled"
+                      Typo="@Typo"
+                      Variant="Variant.Text"
+                      Immediate
+                      DebounceInterval="@SearchDebounceMilliseconds"
+                      OnKeyDown="@OnKeyDownAsync"
+                      @onfocus="OnFocusAsync" />
+    </MudStack>
+
+    <!-- Overlay to close popover when clicking outside -->
+    <MudOverlay AutoClose
+                Visible="@_open"
+                OnClosed="@CloseMenu"
+                LockScroll="@LockScroll" />
+
+    <!-- Tree Popover -->
+    <MudPopover Open="@_open"
+                AnchorOrigin="Origin.BottomLeft"
+                TransformOrigin="Origin.TopLeft"
+                OverflowBehavior="OverflowBehavior.FlipAlways"
+                RelativeWidth>
+
+        @if (_open)
+        {
+            @if (!HasPopupContent)
+            {
+                @if (NoItemsTemplate != null)
+                {
+                    @NoItemsTemplate
+                }
+            }
+            else
+            {
+                <!-- Tree View-->
+                <MudTreeView @ref="@_treeView"
+                             SelectionMode="@SelectionMode"
+                             Hover
+                             Disabled="@Disabled"
+                             Color="Color.Primary"
+                             Class="@InnerTreeViewClass"
+                             Style="@TreeViewStyle"
+                             SelectedValue="@SelectedValue"
+                             SelectedValueChanged="@OnSelectedValueChanged"
+                             SelectedValues="@TreeViewSelectedValues"
+                             SelectedValuesChanged="@OnSelectedValuesChanged"
+                             Height="@HierarchyHeight"
+                             MaxHeight="@HierarchyMaxHeight"
+                             AutoExpand="@AutoExpandFiltered"
+                             ExpandOnClick="@ExpandOnClick"
+                             ExpandOnDoubleClick="@ExpandOnDoubleClick"
+                             AutoSelectParent="@EffectiveAutoSelectParent"
+                             TriState="@EffectiveTriState"
+                             T="TItem">
+
+                    <!-- Root-->
+                    @foreach (var root in Roots)
+                    {
+                        if (IsNodeVisible(root.Key))
+                        {
+                            @RenderNode(root)
+                        }
+                    }
+                </MudTreeView>
+            }
+        }
+    </MudPopover>
+
+</MudField>
+
+@code {
+
+    private RenderFragment RenderNode(TreeNode<TItem, TKey> node) =>
+    @<MudTreeViewItem @key="node.Key"
+                      T="TItem"
+                      Value="@(node.Item)"
+                      Expanded="@ShouldNodeExpand(node.Key)"
+                      ExpandButtonIcon="@(HasChildren(node) ? AppIcons.Outlined.ChevronRight : string.Empty)"
+                      ExpandButtonIconColor="Color.Secondary"
+                      Text="@(GetNodeText(node.Item))"
+                      TextClass="@InnerTreeViewTextClass">
+    <ChildContent>
+        @foreach (var child in node.Children)
+                {
+                if (IsNodeVisible(child.Key))
+                {
+        @RenderNode(child)
+                }
+                }
+    </ChildContent>
+</MudTreeViewItem>;
+
+}

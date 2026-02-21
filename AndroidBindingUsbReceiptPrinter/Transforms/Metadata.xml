@@ -1,0 +1,16 @@
+﻿<metadata>
+	<!--
+  This sample removes the class: android.support.v4.content.AsyncTaskLoader.LoadTask:
+  <remove-node path="/api/package[@name='android.support.v4.content']/class[@name='AsyncTaskLoader.LoadTask']" />
+  
+  This sample removes the method: android.support.v4.content.CursorLoader.loadInBackground:
+  <remove-node path="/api/package[@name='android.support.v4.content']/class[@name='CursorLoader']/method[@name='loadInBackground']" />
+  -->
+	<attr path="/api/package[@name='com.i3store.usb_receipt_printer']" name="managedName">BindingAndroidUsbReceiptPrinter</attr>
+	<remove-node path="/api/package[@name='com.rt.printerlibrary.cmd']/class[@name='CpclFactory']" />
+	<remove-node path="/api/package[@name='com.rt.printerlibrary.cmd']/class[@name='EscFactory']" />
+	<remove-node path="/api/package[@name='com.rt.printerlibrary.cmd']/class[@name='PinFactory']" />
+	<remove-node path="/api/package[@name='com.rt.printerlibrary.cmd']/class[@name='TscFactory']" />
+	<remove-node path="/api/package[@name='com.rt.printerlibrary.cmd']/class[@name='ZplFactory']" />
+	<!--<remove-node path="/api/package[@name='com.rt.printerlibrary.driver.usb.rw']/class[@name='PL2303Driver']" />-->
+</metadata>

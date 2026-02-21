@@ -1,0 +1,134 @@
+﻿@*
+    GeneralDialog is a reusable MudBlazor dialog component that provides a standardized UI for displaying
+    messages with customizable titles, content, and action buttons.
+
+    This component encapsulates common dialog patterns including:
+        - A title section with optional close button
+        - A message content area
+        - Action buttons (negative/cancel and positive/confirm)
+        - Consistent styling and spacing through CSS classes
+
+    The dialog is designed to be used with MudBlazor's IDialogService for modal presentations.
+    Use GetDialogOptions() static method to retrieve recommended DialogOptions for this component.
+*@
+
+@using MudBlazor.Utilities
+@using Nextended.Core.Extensions
+@using StoreUI.Pages.Components.Common
+
+<style>
+    .general-dialog.mud-typography-h6 {
+        line-height: 1.25;
+        font-weight: bold;
+        color: @AppColors.TextColor;
+    }
+
+    .general-dialog.mud-dialog .mud-dialog-content {
+        margin: 0;
+        padding: 0;
+    }
+
+    .general-dialog.mud-typography-body1 {
+        font-weight: 500;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+</style>
+
+<MudDialog Class="general-dialog">
+    <DialogContent>
+        @* Dialog Title UI *@
+        <Row Class="@TitleClass" AlignItems="@AlignItems.Center" Justify="@Justify.SpaceBetween">
+            <MudText Typo="Typo.h6" Class="general-dialog">@DialogTitle</MudText>
+            @if (string.IsNullOrEmpty(NegativeButtonText))
+            {
+                <StoreIconButton AriaLabel="@Strings.Close"
+                                 Icon="@AppIcons.Outlined.Close"
+                                 OnClick="@(() => MudDialog?.Cancel())" />
+            }
+        </Row>
+
+        @* Divider between title and content *@
+        <MudDivider />
+
+        @* Dialog Message *@
+        <MudText Typo="Typo.body1" Class="general-dialog pa-4 mb-8">@Message</MudText>
+
+        @* Divider between content and action *@
+        <MudDivider />
+
+        @* Dialog Actions *@
+        <Row Spacing="4" AlignItems="@AlignItems.Center" Justify="@Justify.FlexEnd" Class="ma-4">
+
+            @if (!string.IsNullOrEmpty(NegativeButtonText))
+            {
+                <StoreButton Color="Color.Tertiary"
+                             AriaLabel="@NegativeButtonText"
+                             OnClick="@(() => MudDialog?.Cancel())">
+                    @NegativeButtonText
+                </StoreButton>
+            }
+
+            <StoreButton AriaLabel="@ButtonText"
+                         OnClick="@(() => MudDialog?.Close())">
+                @ButtonText
+            </StoreButton>
+        </Row>
+
+    </DialogContent>
+</MudDialog>
+
+@code {
+    /// <summary>
+    /// Gets or sets the message content displayed in the dialog body.
+    /// </summary>
+    [Parameter] public string Message { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the text displayed on the positive/primary action button.
+    /// </summary>
+    [Parameter] public string ButtonText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the title text displayed at the top of the dialog.
+    /// </summary>
+    [Parameter] public string DialogTitle { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the MudDialogInstance cascading parameter used to control dialog close/cancel behavior.
+    /// </summary>
+    [CascadingParameter] private MudDialogInstance? MudDialog { get; set; }
+
+    /// <summary>
+    /// Gets or sets the text displayed on the negative/cancel action button.
+    /// When empty, a close icon button is displayed instead in the title area.
+    /// </summary>
+    [Parameter] public string NegativeButtonText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets the CSS class string for the title row based on the presence of a negative button.
+    /// Applies different padding when NegativeButtonText is present or absent.
+    /// </summary>
+    private string TitleClass => new CssBuilder()
+        .AddClass("pa-4", !string.IsNullOrEmpty(NegativeButtonText))
+        .AddClass("pl-4 py-1 pr-1", string.IsNullOrEmpty(NegativeButtonText))
+        .ToString();
+
+    /// <summary>
+    /// Provides recommended DialogOptions configuration for displaying this component via IDialogService.
+    /// Configures the dialog with no header, full width, disabled backdrop click, and escape key dismissal.
+    /// </summary>
+    /// <returns>DialogOptions configured for the GeneralDialog component.</returns>
+    public static DialogOptions GetDialogOptions(MaxWidth maxWidth)
+    {
+        return new DialogOptions
+        {
+            NoHeader = true,
+            FullWidth = true,
+            MaxWidth = maxWidth,
+            CloseButton = false,
+            BackdropClick = false,
+            CloseOnEscapeKey = false,
+            BackgroundClass = "background-blur-class"
+        };
+    }
+}

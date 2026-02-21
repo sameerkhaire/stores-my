@@ -1,0 +1,15 @@
+﻿@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+@inherits BaseWidgetComponent;
+ 
+
+
+<MudButton id="scanner_button_style" OnClick="OnClickOfScanner"  Style="@GetButtonWidthHeight()">
+    @if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.DashboardEdit]))
+    {
+        <MudIconButton Size="Size.Small" Style="@GetSettingIconColor()" Icon="@AppIcons.Outlined.Settings" OnClick="@ToggleWidgetConfiguration" />
+    }
+    <span style="display:block;">@Strings.Scanner</span>
+    <MudIcon Icon="@Icons.Material.Rounded.QrCodeScanner" Style="@GetIconStyle()" />
+</MudButton>

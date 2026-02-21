@@ -1,0 +1,73 @@
+﻿@* 
+    LabelValueSection.razor
+    Displays a grid of label-value pairs using MudBlazor components.
+    - Items: Collection of objects containing Label, Value, and IsDividerAfter.
+    - Columns: Number of columns to display.
+    - Class: Optional CSS class for the grid.
+    - AfterContent: Optional RenderFragment displayed after the grid items.
+    - Uses a divider after items where IsDividerAfter is true.
+    - Styling uses AppColors.BorderColor for divider.
+*@
+
+<style>
+    .section-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+    }
+
+    /* Label text styling */
+    .label-style {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.GreyColor;
+        text-wrap: wrap;
+    }
+
+    /* Value text styling */
+    .value-style {
+        font-size: 14px;
+        text-wrap: wrap;
+        font-weight: 400;
+        color: @AppColors.TextColor;
+    }
+
+</style>
+
+<MudGrid Spacing="3"
+         Class="@Class">
+
+    @foreach (var item in Items)
+    {
+        <MudItem xs="@(12 / Columns)">
+            <LabelValueComponent Label="@item.Label"
+                                 Value="@item.Value">
+                <LabelTemplate>
+                    <MudText Style="@(item.LabelStyle)"
+                             Class="label-style">
+                        @item.Label
+                    </MudText>
+                </LabelTemplate>
+                <ValueTemplate>
+                    <MudText Style="@(item.ValueStyle)"
+                             Class="value-style">
+                        @item.Value
+                    </MudText>
+                </ValueTemplate>
+            </LabelValueComponent>
+        </MudItem>
+
+        @if (item.IsDividerAfter)
+        {
+            <MudItem xs="12">
+                <div class="section-divider-style"></div>
+            </MudItem>
+        }
+    }
+
+    @if (AfterContent != null)
+    {
+        @AfterContent
+    }
+
+</MudGrid>

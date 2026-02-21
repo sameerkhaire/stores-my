@@ -1,0 +1,104 @@
+﻿@* 
+    StepperActionComponent.razor
+
+    This Blazor component renders a two-button stepper action bar, typically used for navigation in multi-step workflows.
+    - The "Previous" and "Next" buttons are styled using MudBlazor and custom CSS classes.
+    - Button states (enabled/disabled) are determined by the presence of the OnPrevious and OnNext event callbacks.
+    - Customizable via parameters:
+        - OnNext: EventCallback triggered when the "Next" button is clicked.
+        - OnPrevious: EventCallback triggered when the "Previous" button is clicked.
+        - OnComplete: EventCallback triggered when the "Complete" button is clicked (optional, for final step).
+        - ShowCompleteButton: If true, shows the "Complete" button instead of "Next".
+        - CompleteButtonText: Text to display on the "Complete" button.
+    - Uses application-wide color and icon resources for consistent theming.
+    - Designed for use in .NET 8 Blazor projects with MudBlazor.
+*@
+@using MudBlazor.Utilities
+@using StoreInterface.Models.Common
+
+@inherits ComponentBase
+
+<Row Spacing="0" Justify="Justify.SpaceBetween">
+    <!-- Previous Button -->
+    <StoreButton Color="@Color.Tertiary"
+                 OnClick="OnPreviousClick"
+                 AriaLabel="@Buttons.Previous"
+                 Disabled="@(OnPrevious == null)"
+                 StartIcon="@AppIcons.Outlined.ArrowLeft">
+        @Buttons.Previous
+    </StoreButton>
+
+    @if (ShowCompleteButton && !string.IsNullOrEmpty(CompleteButtonText))
+    {
+        <!-- Next or Complete Button -->
+        <StoreButton OnClick="@OnCompleteClick"
+                     AriaLabel="@CompleteButtonText"
+                     Disabled="@(OnComplete == null)">
+            @* Show the complete button text if ShowCompleteButton is true *@
+            @CompleteButtonText
+        </StoreButton>
+    }
+    
+    @if (!ShowCompleteButton)
+    {
+        <!-- Next or Complete Button -->
+        <StoreButton OnClick="@OnNextClick"
+                     AriaLabel="@Buttons.Next"
+                     Disabled="@(OnNext == null)"
+                     EndIcon="@AppIcons.Outlined.ArrowRight">
+            @* Show the next button text and icon if ShowCompleteButton is false *@
+            @Buttons.Next
+        </StoreButton>
+    }
+</Row>
+
+@code {
+    /// <summary>
+    /// Event callback triggered when the "Next" button is clicked.
+    /// </summary>
+    [Parameter] public EventCallback? OnNext { get; set; }
+
+    /// <summary>
+    /// Event callback triggered when the "Previous" button is clicked.
+    /// </summary>
+    [Parameter] public EventCallback? OnPrevious { get; set; }
+
+    /// <summary>
+    /// Event callback triggered when the "Complete" button is clicked.
+    /// </summary>
+    [Parameter] public EventCallback? OnComplete { get; set; }
+
+    /// <summary>
+    /// If true, shows the "Complete" button instead of the "Next" button.
+    /// </summary>
+    [Parameter] public bool ShowCompleteButton { get; set; } = false;
+
+    /// <summary>
+    /// The text to display on the "Complete" button.
+    /// </summary>
+    [Parameter] public string CompleteButtonText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Invokes the OnNext callback when the "Next" button is clicked.
+    /// </summary>
+    private void OnNextClick()
+    {
+        OnNext?.InvokeAsync();
+    }
+
+    /// <summary>
+    /// Invokes the OnComplete callback when the "Complete" button is clicked.
+    /// </summary>
+    private void OnCompleteClick()
+    {
+        OnComplete?.InvokeAsync();
+    }
+
+    /// <summary>
+    /// Invokes the OnPrevious callback when the "Previous" button is clicked.
+    /// </summary>
+    private void OnPreviousClick()
+    {
+        OnPrevious?.InvokeAsync();
+    }
+}

@@ -1,0 +1,31 @@
+@using StoreUI.Pages.Pages.Drawer.Components
+<style>
+    
+    .denomination-list-style {
+        scrollbar-width: none; /* For Firefox */
+        -ms-overflow-style: none; /* For Internet Explorer and Edge */
+    }
+
+    .denomination-list-style::-webkit-scrollbar {
+        display: none; /* For Chrome, Safari, and Opera */
+    }
+
+</style>
+
+<div class="denomination-list-style">
+
+    <MudStack Spacing="1"
+              Justify="Justify.Center"
+              AlignItems="AlignItems.Stretch">
+
+        @foreach (var entry in Denominations.Values)
+        {
+            <DenominationField
+                Entry="entry"
+                IsFocused="_focusedDenomination == entry.Denomination"
+                OnFocusChanged="@(() => SetFocus(entry.Denomination))"
+                OnDenominationValueChanged="UpdateDenominationValue"/>
+        }
+
+    </MudStack>
+</div>

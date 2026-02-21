@@ -1,0 +1,66 @@
+@using MudBlazor.Utilities
+@using StoreUI.Pages.Extensions
+
+@inherits MudComponentBase
+@typeparam TItem
+
+<style>
+    /* Label text styling */
+    .label-style {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.GreyColor;
+        text-wrap: wrap;
+        word-break: break-all;
+        white-space: normal;
+    }
+
+    /* Value text styling */
+    .value-style {
+        font-size: 14px;
+        text-wrap: wrap;
+        font-weight: 400;
+        word-break: break-all;
+        white-space: pre-line;
+        color: @AppColors.TextColor;
+    }
+</style>
+
+<MudStack Row="@Row"
+          Spacing="1"
+          Class="@ContainerClass">
+
+    <!-- Render label: use template if provided, otherwise plain text -->
+    @if (LabelTemplate != null)
+    {
+        @LabelTemplate?.Invoke(Label)
+    }
+    else
+    {
+        <MudText Class="label-style">@Label</MudText>
+    }
+
+    <MudStack Row Spacing="2" Class="flex-wrap">
+        <!-- Render value: use template if provided, otherwise plain text -->
+        @if(Values.Count > 0)
+        {
+            @foreach (var value in Values)
+            {
+                @if (ItemTemplate != null)
+                {
+                    @ItemTemplate?.Invoke(value)
+                }
+                else
+                {
+                    <MudText Class="value-style">@value</MudText>
+                }
+            }
+        }
+        else
+        {
+            // - text when values count is zero
+            <MudText Class="value-style">@($"".OrDefault())</MudText>
+        }
+    </MudStack>
+
+</MudStack>

@@ -1,0 +1,234 @@
+﻿@using System.ComponentModel.DataAnnotations
+@using MudBlazor.Utilities
+
+@inherits MudComponentBase
+
+<style>
+    .label {
+        font-size: 12px;
+        font-weight: bold;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .subdomain-text-field {
+        font-weight: normal;
+        font-size: 16px !important;
+        color: @AppColors.TextColor;
+    }
+
+        .subdomain-text-field input,
+        .subdomain-text-field textarea {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+            .placeholder-label,
+            .subdomain-text-field .mud-input-adornment,
+            .subdomain-text-field input::placeholder {
+                opacity: 1 !important;
+                color: @AppColors.Black_64_visible !important;
+            }
+
+    .required:after {
+        content: "*";
+        color: red;
+        margin-left: 2px;
+    }
+
+    .mud-chip.no-margin,
+    .mud-input-control.no-margin {
+        margin: 0 !important;
+    }
+
+    .no-padding-field .mud-input-slot.mud-input-root-outlined,
+    .no-padding-field .mud-input-slot.mud-input-slot-nopadding {
+        padding: 0 !important;
+    }
+</style>
+
+<MudStack Spacing="1" Class="@Class" Style="@Style">
+
+    <!-- Label for the input field -->
+    <MudText Typo="Typo.body2" Class="@LabelStyleClass">@Label</MudText>
+
+    <!-- Field containing chips and text input -->
+    <MudField Margin="Margin.None"
+              InnerPadding="false"
+              ErrorText="@ErrorText"
+              Class="@FieldStyleClass"
+              Variant="Variant.Outlined"
+              Error="@((!string.IsNullOrEmpty(ErrorText)) || ErrorForInnerText)">
+
+        <MudStack Row Spacing="0" AlignItems="AlignItems.Center" Class="px-3 py-2">
+
+            @if (!string.IsNullOrEmpty(Prefix))
+            {
+                <MudText Class="placeholder-label mud-typography-input" Style="margin-right: 1px;">@Prefix</MudText>
+            }
+
+            <!-- Text field for entering subdomain -->
+            <MudTextField T="string"
+                          Text="@Text"
+                          Lines="@Lines"
+                          Underline="false"
+                          Margin="Margin.Dense"
+                          MaxLength="@MaxLength"
+                          Immediate="@Immediate"
+                          Variant="Variant.Text"
+                          AdornmentText="@Suffix"
+                          Adornment="Adornment.End"
+                          @ref="TextFieldReference"
+                          TextChanged="@TextChanged"
+                          Placeholder="@Placeholder"
+                          Class="@TextFieldStyleClass" />
+        </MudStack>
+    </MudField>
+
+</MudStack>
+
+@code {
+
+    /// <summary>
+    /// JavaScript runtime injected for potential JS interop.
+    /// </summary>
+    [Inject] private IJSRuntime JS { get; set; }
+
+    /// <summary>
+    /// Number of lines for the text field (multiline support).
+    /// </summary>
+    [Parameter] public int Lines { get; set; } = 1;
+
+    /// <summary>
+    /// Whether the field is required (shows asterisk).
+    /// </summary>
+    [Parameter] public bool IsRequired { get; set; }
+
+    /// <summary>
+    /// Maximum allowed length for the input.
+    /// </summary>
+    [Parameter] public int MaxLength { get; set; } = 524288;
+
+    /// <summary>
+    /// Placeholder text for the input.
+    /// </summary>
+    [Parameter] public string? Placeholder { get; set; }
+
+    /// <summary>
+    /// Error message param used to show error message on chip input for wrong data.
+    /// </summary>
+    [Parameter] public string ErrorText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Event callback that accepts a string and returns a bool for custom validation.
+    /// </summary>
+    [Parameter] public Func<string, bool>? ValidationPredicate { get; set; }
+
+    /// <summary>
+    /// Whether to update the value immediately as the user types.
+    /// </summary>
+    [Parameter] public bool Immediate { get; set; } = true;
+
+    /// <summary>
+    /// Error flag for chip input view for wrong data.
+    /// </summary>
+    private bool ErrorForInnerText { get; set; } = false;
+
+    /// <summary>
+    /// Backing field for the text input.
+    /// </summary>
+    private string _text = string.Empty;
+
+    /// <summary>
+    /// The current text in the input field.
+    /// </summary>
+    [Parameter]
+    public string Text
+    {
+        get => _text;
+        set => _text = value;
+    }
+
+    /// <summary>
+    /// Event callback for when the value changes
+    /// </summary>
+    [Parameter] public EventCallback<string?> TextChanged { get; set; }
+
+    /// <summary>
+    /// The label to display above the input.
+    /// </summary>
+    [Parameter, Required] public string Label { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The prefix to display before the input field, e.g., "https://".
+    /// </summary>
+    [Parameter] public string Prefix { get; set; } = Strings.https;
+
+    /// <summary>
+    /// The suffix to display after the input field, e.g., ".domain.com".
+    /// </summary>
+    [Parameter] public string Suffix { get; set; } = Strings.Domain;
+
+    /// <summary>
+    /// Additional CSS classes to apply to the label element.
+    /// </summary>
+    [Parameter] public string LabelClass { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Additional CSS classes to apply to the field container.
+    /// </summary>
+    [Parameter] public string FieldClass { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Reference to the MudTextField for clearing the input programmatically.
+    /// </summary>
+    private MudTextField<string>? TextFieldReference;
+
+    /// <summary>
+    /// CSS class for the label, adds "required" if needed.
+    /// </summary>
+    private string LabelStyleClass =>
+        new CssBuilder()
+            .AddClass("label")
+            .AddClass("required", IsRequired)
+            .AddClass(LabelClass)
+            .ToString();
+
+    /// <summary>
+    /// CSS class for the text field, adds placeholder style if needed.
+    /// </summary>
+    private string TextFieldStyleClass =>
+        new CssBuilder()
+            .AddClass("no-margin")
+            .AddClass("subdomain-text-field")
+            .ToString();
+
+    /// <summary>
+    /// CSS class for the field container.
+    /// </summary>
+    private string FieldStyleClass =>
+        new CssBuilder("no-margin")
+            .AddClass("no-padding-field")
+            .AddClass(FieldClass)
+            .ToString();
+
+    /// <summary>
+    /// Checks if the inserted chip text passes custom validation logic.
+    /// <paramref name="insertedText"/>: The chip text to validate,
+    /// passed from the HandleKeyUp method when a user attempts to
+    /// add a chip.
+    /// Called from: HandleKeyUp method.
+    /// Return value: void. Sets the ErrorForInnerText
+    /// flag based on validation result.
+    /// </summary>
+    /// <param name="insertedText">The chip text to validate.</param>
+    private void CheckForValidationLogicIfAny(string insertedText)
+    {
+        insertedText = insertedText.Trim();
+
+        // This will invoke the callback if set, otherwise fallback to ErrorForInnerText
+        if (ValidationPredicate != null)
+        {
+            ErrorForInnerText = !(ValidationPredicate.Invoke(insertedText));
+        }
+    }
+}

@@ -1,0 +1,108 @@
+@using Common.Utility.Models.Drawer
+
+<style>
+
+    .denomination-field-container-style {
+        height: 32px !important;
+        border-radius: 4px;
+        border-width: 1px;
+        border-color: @AppColors.LighterBlack;
+        align-items: center;
+    }
+
+    .denomination-field-container-focused-style {
+        height: 32px !important;
+        border-radius: 4px;
+        border-width: 2px;
+        border-color: @AppColors.SecondaryGreen;
+        align-items: center;
+    }
+
+    .denomination-label-text-style {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.DarkTextColor;
+        padding: 8px;
+        text-align: center;
+        width: 80px;
+    }
+
+    .denomination-count-text-style {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.DarkTextColor;
+        padding: 8px;
+        border-color: transparent !important;
+        flex: 1;
+        text-align: center;
+    }
+
+        .denomination-count-text-style input::placeholder {
+            opacity: 1 !important;
+            color: @AppColors.SurfaceTextStaticBlackSubtle !important;
+        }
+
+    .denomination-total-count-text-style {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.LighterBlack;
+        padding: 8px;
+        text-align: center;
+        min-width: 110px;
+        flex-shrink: 0;
+    }
+
+    .denomination-field-div-divider-style {
+        background-color: @AppColors.LighterBlack;
+        height: 100%;
+        width: 1px;
+    }
+
+    .total-count-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 80%;
+        width: 1px;
+    }
+
+    .no-border .mud-input-outlined-border {
+        border-color: transparent !important;
+    }
+
+</style>
+
+<MudStack Class="@(IsFocused ? "denomination-field-container-focused-style" : "denomination-field-container-style")"
+          Row="true"
+          Justify="Justify.Center"
+          Spacing="0"
+          AlignItems="AlignItems.Center"
+          @onclick="OnFocusChanged">
+
+    <!-- Denomination title -->
+    <MudText Class="denomination-label-text-style">@Entry!.Denomination.ToDisplayString()</MudText>
+
+    <div class="denomination-field-div-divider-style"></div>
+
+    <!-- Denomination count -->
+    <MudNumericField Variant="Variant.Outlined"
+                     T="int?"
+                     Class="denomination-count-text-style no-border"
+                     HideSpinButtons="true"
+                     Margin="Margin.Dense"
+                     Value="@Count"
+                     Placeholder="0"
+                     Immediate="true"
+                     FullWidth="true"
+                     Pattern="@AppStrings.AllowedDigitsPattern"
+                     ValueChanged="OnCountChanged"
+                     MaxLength="5"
+                     Min="0" />
+
+    @if (Entry!.Count > 0)
+    {
+        <div class="total-count-divider-style"></div>
+
+        <!-- Denomination total count -->
+        <MudText Class="denomination-total-count-text-style">@GetFormattedTotal()</MudText>
+    }
+
+</MudStack>

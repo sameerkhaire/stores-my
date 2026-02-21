@@ -1,0 +1,91 @@
+@page "/xlsx-upload-download-demo"
+@using Microsoft.JSInterop
+@using NPOI.SS.UserModel
+@using StoreUI.Pages.Pages.InventoryFeature.Items
+@using StoreUI.Shared.Utils
+@inject IJSRuntime JS
+@inject XlsxFileCloner cloner
+
+<h3>XLSX Upload & Download Demo</h3>
+
+<MudFileUpload T="IReadOnlyList<IBrowserFile>" OnFilesChanged="OnInputFileChange" Accept=".csv, .xls, .xlsx, text/*, application/vnd.ms-excel.xlsx, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" >
+    <ActivatorContent>
+        <MudText>File Upload</MudText>
+    </ActivatorContent>
+</MudFileUpload>
+
+<br />
+@if (UploadFileName != null)
+{
+    <p>Uploaded: @UploadFileName</p>
+    <button @onclick="DownloadEditedXlsx">Download Edited XLSX</button>
+}
+@if (!string.IsNullOrEmpty(Status))
+{
+    <p>@Status</p>
+}
+
+@code {
+    private IBrowserFile? uploadedFile;
+    private string? UploadFileName;
+    private MemoryStream? editedStream;
+    private MemoryStream? downloadStream;
+    private string Status = string.Empty;
+     
+
+
+    private async Task OnInputFileChange(InputFileChangeEventArgs e)
+    {
+        Status = string.Empty;
+        uploadedFile = e.File;
+        UploadFileName = uploadedFile?.Name;
+        if (uploadedFile == null)
+        {
+            Status = "No file selected.";
+            return;
+        }
+        // Do NOT use 'using' here
+        var ms = new MemoryStream();
+        await uploadedFile.OpenReadStream(maxAllowedSize: 1024 * 1024 * 20).CopyToAsync(ms);
+        ms.Position = 0;
+
+        editedStream = cloner.CloneXlsx(ms) as MemoryStream;
+        if (editedStream == null)
+        {
+            Status = "Failed to clone file.";
+            return;
+        }
+
+        var edits = new List<ErrorModel>
+        {
+            new ErrorModel
+            {
+               ErrorMessage="first error messsage",
+               RowNumber = 1,
+               BackgroundColorIndex = (short)IndexedColors.Orange.Index
+            },
+            new ErrorModel
+            {
+               ErrorMessage="second error messsage",
+               RowNumber = 2,
+               BackgroundColorIndex = (short)IndexedColors.Orange.Index
+            }
+        };
+
+        downloadStream = cloner.EditXlsxWithColumnAndStyle(editedStream,0,0, edits, addColumnAt: 0, newColumnHeader: "Remarks") as MemoryStream;
+
+        Status = "File ready for download.";
+    }
+
+    private async Task DownloadEditedXlsx()
+    {
+        if (downloadStream == null)
+        {
+            Status = "No file to download.";
+            return;
+        }
+        downloadStream.Position = 0;
+        await cloner.DownloadXlsxAsync(JS, downloadStream, $"edited-{UploadFileName}");
+        Status = "Download started.";
+    }
+}

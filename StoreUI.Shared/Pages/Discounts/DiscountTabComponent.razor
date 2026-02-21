@@ -1,0 +1,44 @@
+﻿@using System.ComponentModel.DataAnnotations
+<style>
+    .web-mobile-tablet-tab-div {
+        border-width: 1px;
+        border-radius: 4px;
+        border-color: @AppColors.LighterGray;
+        text-align: center;
+        vertical-align: central;
+        justify-content: center;
+        background-color: @AppColors.HigherGray;
+    }
+
+    .tab-divider-style {
+        height: 38px;
+        background-color: @AppColors.LighterGray;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        width: 2px;
+        margin-top: 4px;
+    }
+</style>
+
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+        <div class="web-mobile-tablet-tab-div">
+            <MudGrid>
+                <MudItem xs="6">
+                    <MudButton 
+                        Style="@GetButtonStyle(IsDiscountTabSelected)"
+                        OnClick="@(()=>OnTabSelected(0))">
+                        @Strings.DiscountInformation
+                    </MudButton>
+                </MudItem>
+                <MudItem xs="6">
+                    <MudButton 
+                        Style="@GetButtonStyle(!IsDiscountTabSelected)"
+                               OnClick="@(()=>OnTabSelected(1))">
+                        @Strings.Promocodes
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </div>
+    </MudHidden>
+</MudBreakpointProvider>

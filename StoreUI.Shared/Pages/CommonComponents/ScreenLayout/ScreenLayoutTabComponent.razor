@@ -1,0 +1,70 @@
+﻿@using MudBlazor
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+
+<link rel="stylesheet" href="css/animation.css" />
+
+<style>
+    .web-mobile-tablet-tab-div {
+        border-width: 1px;
+        border-radius: 4px;
+        border-color: @AppColors.LighterGray;
+        text-align: center;
+        vertical-align: central;
+        justify-content: center;
+        padding: 3px;
+        background-color: @AppColors.HigherGray;
+        width: 650px;
+    }
+
+    .tab-divider-style {
+        height: 38px;
+        background-color: @AppColors.LighterGray;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        width: 2px;
+        margin-top: 4px;
+    }
+
+    .managed-space {
+        margin: 0;
+        padding: 0;
+        line-height:20px;
+    }
+</style>
+
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+        <div class="web-mobile-tablet-tab-div">
+            <MudStack Row Spacing="0" Justify="Justify.Center">
+                <MudButton 
+                    Style="@GetButtonStyle((int)ScreenLayoutDeviceTypeEnum.Web)" 
+                    StartIcon="@Icons.Material.Filled.Monitor" 
+                    OnClick="OnClickOfWebTab">
+                    <span class="managed-space">
+                        @Strings.LargeSize<br/>@Strings.LargeSizeRange
+                    </span>
+                </MudButton>
+                <div Class="tab-divider-style" />
+                @* <MudDivider Vertical="true" Class="tab-divider-style" /> *@
+                <MudButton Style="@GetButtonStyle((int)ScreenLayoutDeviceTypeEnum.Tablet)"
+                           StartIcon="@Icons.Material.Filled.TabletMac"
+                           OnClick="OnClickOfTabletTab">
+                    <span class="managed-space">
+                        @Strings.MediumSize <br/> @Strings.MediumSizeRange
+                    </span >
+                </MudButton>
+                <div Class="tab-divider-style" />
+                @* <MudDivider Vertical="true" Class="tab-divider-style" /> *@
+                <MudButton Style="@GetButtonStyle((int)ScreenLayoutDeviceTypeEnum.Mobile)"
+                           StartIcon="@Icons.Material.Filled.PhoneIphone"
+                           OnClick="OnClickOfMobileTab">
+                    <span class="managed-space">
+                        @Strings.SmallSize<br/>@Strings.SmallSizeRange
+                    </span>
+                </MudButton>
+            </MudStack>
+        </div>
+    </MudHidden>
+</MudBreakpointProvider>

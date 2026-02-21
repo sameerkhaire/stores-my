@@ -1,0 +1,308 @@
+﻿@attribute [Route(Routes.NavRoutes.AddTenant), Route(Routes.NavRoutes.Tenants + "/{tenantId}")]
+
+@using Common.Utility.Models.Tenant
+@using StoreInterface.Models.Terminal
+@using StoreUI.Pages.Components.Stepper
+@using StoreUI.Pages.Pages.Base
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+
+@inherits AuthPageBase
+
+<!--
+    AddEditTenantPage.razor
+    -----------------------
+    This page provides a multi-step wizard for adding or editing a tenant in the system.
+    It uses a stepper component to guide the user through the following steps:
+      1. General Info
+      2. Address Info
+      3. Contact Info
+      4. Licensing Info
+      5. Settings Info
+      6. Merchant Info
+      7. Payment Info
+
+    Features:
+      - Responsive layout: Only available for screens larger than 'sm'.
+      - Permission-based action buttons: Save, Preview, Cancel.
+      - Loader overlay for async operations.
+      - Stepper navigation and validation.
+      - Preview mode for reviewing tenant details before saving.
+      - Custom styling for buttons and cards.
+
+    Usage:
+      - Used for both adding and editing tenants.
+      - Relies on several child components for each step.
+      - Integrates with MudBlazor for UI elements.
+      - Only users with 'TenantView' permission can access action buttons.
+
+    Note:
+      - Small screen sizes (xs) are not supported and show a message.
+      - All business logic and data binding are handled in the code-behind or referenced components.
+-->
+
+<style>
+    .root-screen-background {
+        padding: 16px;
+        background-color: @AppColors.ScreenBackgroundGray;
+        height: calc((100vh) - (var(--mud-appbar-height)) - (var(--mud-appbar-height) / 4) + (30px));
+    }
+
+    .white-background-flat-card {
+        height: 100%;
+        padding: 16px;
+        overflow-y: auto;
+        border-radius: 4px;
+        background-color: @AppColors.White;
+    }
+
+    .div-divider-style {
+        height: 2px;
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .mud-icon-size-medium {
+        padding: 0px !important;
+    }
+
+    .outlined-secondary-button {
+        opacity: 1;
+        height: 36px;
+        font-size: 14px !important;
+        box-shadow: none !important;
+        font-weight: 700 !important;
+        padding: 0px 20px !important;
+        border-width: 2px !important;
+        border-radius: 4px !important;
+        border-style: solid !important;
+        color: var(--green-color) !important;
+        text-transform: capitalize !important;
+        border-color: var(--green-color) !important;
+        --mud-palette-action-default-hover: var(--white-color) !important;
+    }
+
+        .outlined-secondary-button:disabled,
+        .outlined-secondary-button.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: auto;
+            color: var(--green-color) !important;
+        }
+
+    .info-component-style {
+        background-color: @AppColors.ScreenBackgroundGray;
+        border-color: @AppColors.BorderColor;
+        border-radius: 4px;
+        border-width: 1px;
+        padding: 16px;
+        margin-top: 20px;
+    }
+
+    .info-component-title {
+        color: black;
+        font-weight: 700;
+        font-size: 16px;
+    }
+
+    .info-component-message {
+        font-size: 12px;
+    }
+
+    .info-component-switchLabel {
+        color: black;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+</style>
+<MudBreakpointProvider>
+    <!-- Main content for screens larger than small (sm) -->
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert>
+        <div class="root-screen-background">
+            <div class="white-background-flat-card">
+                <MudGrid Spacing="0" Class="center-vertical">
+                    @* Header with back arrow and title *@
+                    <MudItem xs="6">
+                        <Row Spacing="2" AlignItems="AlignItems.Center">
+                            <MudIconButton Icon="@AppIcons.Outlined.ArrowLeft" OnClick="@(() => OnCancel())" />
+                            <MudText Typo="Typo.h5" Style="font-weight: bold">@PageTitle</MudText>
+                        </Row>
+                    </MudItem>
+
+                    @* Action buttons: ReviewAndCreate and Cancel, shown if user has TenantView permission *@
+                    <MudItem xs="6" Class="d-flex justify-end">
+                        @if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.TenantView]))
+                        {
+                            <Row Spacing="3">
+                                <StoreButton OnClick="@OnSave"
+                                             AriaLabel="@Buttons.Save"
+                                             Disabled="@(ConfigStepper?.HasAnyError == true)">
+                                    @Buttons.Save
+                                </StoreButton>
+                                <StoreButton Color="@Color.Tertiary"
+                                             AriaLabel="@Buttons.Cancel"
+                                             OnClick="@(() => OnCancel())">
+                                    @Buttons.Cancel
+                                </StoreButton>
+                            </Row>
+                        }
+                    </MudItem>
+
+                    @* Horizontal divider *@
+                    <MudItem xs="12">
+                        <div class="div-divider-style mt-2 mb-4" />
+                    </MudItem>
+
+                    @* Stepper Component for multi-step tenant creation *@
+                    <MudItem xs="12">
+                        <StoreStepper ContentClass="p-0"
+                                      @ref="ConfigStepper"
+                                      AllowProgressWithErrors
+                                      OnStepClick="@OnStepClick"
+                                      CanClickStep="@OnAllowStepNavigation"
+                                      @bind-ActiveStepIndex="ActiveStepIndex">
+
+                            <!-- Step 1: Tenant General Info -->
+                            <StepItem Title="@Strings.General">
+                                <WizardStepTemplate>
+                                    <MudIcon Icon="@AppIcons.Outlined.GeneralInfo" />
+                                </WizardStepTemplate>
+                                <ChildContent>
+                                    <MudStack>
+                                        <GeneralInfoComponent ActionBar="@ActionBar"
+                                                              @ref="GenaralInfoComponent"
+                                                              GeneralInfo="@GeneralInfo"
+                                                              IsNewTenantCreation="@(string.IsNullOrEmpty(TenantId))" />
+                                    </MudStack>
+                                </ChildContent>
+                            </StepItem>
+
+                            <!-- Step 2: Tenant Address Info -->
+                            <StepItem Title="@Strings.Address">
+                                <WizardStepTemplate>
+                                    <MudIcon Icon="@AppIcons.Outlined.AddressInfo" />
+                                </WizardStepTemplate>
+                                <ChildContent>
+                                    <AddressInfoComponent ActionBar="@ActionBar"
+                                                          Countries="@Countries"
+                                                          Address="@TenantAddress"
+                                                          @ref="AddressInfoComponent"
+                                                          @bind-SelectedCountry="SelectedCountry" />
+                                </ChildContent>
+                            </StepItem>
+
+                            <!-- Step 3: Tenant Contact Info -->
+                            <StepItem Title="@Strings.Contact">
+                                <WizardStepTemplate>
+                                    <MudIcon Icon="@AppIcons.Outlined.ContactInfo" />
+                                </WizardStepTemplate>
+                                <ChildContent>
+                                    <ContactInfoComponent ContactInfo="@ContactInfo" @ref="ContactInfoComponent" ActionBar="@ActionBar" />
+                                </ChildContent>
+                            </StepItem>
+
+                            <!-- Step 4: Tenant Licensing Info -->
+                            <StepItem Title="@Strings.Licensing">
+                                <WizardStepTemplate>
+                                    <MudIcon Icon="@AppIcons.Outlined.LicensingInfo" />
+                                </WizardStepTemplate>
+                                <ChildContent>
+                                    <LicensingInfoComponent ActionBar="@ActionBar"
+                                                            Licenses="@EditableLicenses"
+                                                            AvailableLicenses="@Licenses"
+                                                            @ref="LicensingInfoComponent" />
+                                </ChildContent>
+                            </StepItem>
+
+                            <!-- Step 5: Tenant Settings Info -->
+                            <StepItem Title="@Strings.Settings">
+                                <WizardStepTemplate>
+                                    <MudIcon Icon="@AppIcons.Outlined.Settings" />
+                                </WizardStepTemplate>
+                                <ChildContent>
+                                    <SettingsInfoComponent ActionBar="@ActionBar"
+                                                           Timezones="@Timezones"
+                                                           AuthMethods="@AuthMethods"
+                                                           SsoSettings="@SsoSettings"
+                                                           @ref="SettingsInfoComponent"
+                                                           SettingsInfo="@SettingsInfo"
+                                                           TwoFactorAuthModes="@TwoFactorAuthModes"
+                                                           @bind-SelectedAuthMethods="SettingsInfo.TwoFactorAuthSources" />
+                                </ChildContent>
+                            </StepItem>
+
+                            <!-- Step 6: Tenant Merchant Info -->
+                            <StepItem Title="@Strings.Merchant">
+                                <WizardStepTemplate>
+                                    <MudIcon Icon="@AppIcons.Outlined.MerchantInfo" />
+                                </WizardStepTemplate>
+                                <ChildContent>
+                                    <MerchantInfoComponent ActionBar="@ActionBar"
+                                                           @ref="MerchantInfoComponent"
+                                                           TenantMerchants="@EditableTenantMerchants"
+                                                           InEditFlow="@(!string.IsNullOrEmpty(TenantId))"
+                                                           OnUpdateTenantMerchant="@OnUpdateTenantMerchant" />
+                                </ChildContent>
+                            </StepItem>
+
+                            <!-- Step 7: Tenant Payment Info -->
+                            <StepItem Title="@Strings.Payment">
+                                <WizardStepTemplate>
+                                    <MudIcon Icon="@AppIcons.Outlined.PaymentInfo" />
+                                </WizardStepTemplate>
+                                <ChildContent>
+                                    <PaymentInfoComponent ActionBar="@ActionBar"
+                                                          PaymentInfo="@PaymentInfo"
+                                                          @ref="PaymentInfoComponent"
+                                                          PaymentMethods="@PaymentMethods" />
+                                </ChildContent>
+                            </StepItem>
+
+                            <!-- Step 8: Preview Tenant Info -->
+                            <StepItem Title="@Strings.Preview">
+                                <WizardStepTemplate>
+                                    <MudIcon Icon="@AppIcons.Outlined.Eye" />
+                                </WizardStepTemplate>
+                                <ChildContent>
+                                    <PreviewComponent Tenant="@Tenant"
+                                                      Licenses="@Licenses"
+                                                      TenantMerchants="@(EditableTenantMerchants)">
+                                        <ActionBar>
+                                            @* Stepper action buttons: Next, Previous, Complete *@
+                                            <StepperActionComponent ShowCompleteButton="@(ConfigStepper?.ShowCompleteInsteadOfNext == true)"
+                                                                    OnPrevious="@((ConfigStepper?.CanGoToPreviousStep == true) ? EventCallback.Factory.Create(this, OnPrevious) : null)" />
+                                        </ActionBar>
+                                    </PreviewComponent>
+                                </ChildContent>
+                            </StepItem>
+
+                        </StoreStepper>
+                    </MudItem>
+                </MudGrid>
+            </div>
+        </div>
+        @* Loader shown when IsLoading is true *@
+        <LoaderComponent IsFullPageLoader="true" IsLoading="@IsLoading" />
+    </MudHidden>
+    <!-- Message for small screen sizes (xs) -->
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert>
+        <center style="margin-top: 200px">
+            <MudText style="color: #007fab; font-weight: 700;" Typo="Typo.h4"> Small screen size view </MudText>
+            <MudText Typo="Typo.h6">This view is not supported in small screen size.</MudText>
+        </center>
+    </MudHidden>
+</MudBreakpointProvider>
+
+@code {
+    private RenderFragment? _actionBar;
+    public RenderFragment ActionBar
+    {
+        get
+        {
+            @* Stepper action buttons: Next, Previous, Complete *@
+            return _actionBar ??= @<StepperActionComponent OnNext="@((ConfigStepper?.CanGoToNextStep == true) ? EventCallback.Factory.Create(this, OnNext) : null)"
+                                                             OnPrevious="@((ConfigStepper?.CanGoToPreviousStep == true) ? EventCallback.Factory.Create(this, OnPrevious) : null)" />;
+        }
+    }
+}

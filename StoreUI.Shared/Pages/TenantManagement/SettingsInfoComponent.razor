@@ -1,0 +1,291 @@
+﻿@* 
+    SettingsInfoComponent.razor
+    ---------------------------
+    This Blazor component displays and manages tenant settings information, including currency, timezone, auto-close drawer, timeouts, two-factor authentication, and SSO configuration.
+    - Uses MudBlazor UI components for layout and input controls.
+    - Receives settings and options via parameters.
+    - Provides a Validate() method to validate the current settings using SettingsInfoModelValidator.
+    - Supports error display for invalid fields.
+    - Optionally renders an ActionBar fragment for custom actions (e.g., Save/Cancel buttons).
+    - Intended for use in tenant management pages.
+*@
+
+@using Common.Utility.Models.Tenant
+@using StoreInterface.Models.Info
+@using StoreInterface.Models.Tenant
+@using StoresUI.Shared.Utils
+@using System.ComponentModel.DataAnnotations
+@using StoresUI.Shared.Validator.Tenant
+
+<style>
+    .item-container-style {
+        padding: 16px;
+        border-width: 1px;
+        border-radius: 4px;
+        border-color: @AppColors.BorderColor;
+    }
+
+    .div-divider-style {
+        height: 2px;
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .title {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .flex-1 {
+        flex: 1 !important;
+    }
+
+    .vertical-divider {
+        width: 1px;
+        align-self: stretch; /* makes the divider take full vertical height */
+        background-color: @AppColors.BackgroundGrey;
+    }
+</style>
+
+<MudStack Spacing="0">
+    <div class="div-divider-style mt-2" />
+    <MudGrid Spacing="0">
+        <MudItem sm="1" md="2" lg="3" />
+        <MudItem sm="10" md="8" lg="6">
+            <MudStack Spacing="6" Class="pt-9 pb-4">
+                <MudPaper Elevation="0"
+                          Outlined="true"
+                          Class="item-container-style">
+
+                    <MudGrid Spacing="0">
+                        <!-- Title -->
+                        <MudItem xs="12" Class="d-flex align-center">
+                            <MudStack Row Spacing="2" AlignItems="AlignItems.Center">
+                                <MudIcon Icon="@AppIcons.Outlined.Settings" Color="Color.Secondary" Size="Size.Small" />
+                                <MudText Class="title">@Strings.SettingsInformation</MudText>
+                            </MudStack>
+                        </MudItem>
+
+                        <!-- Horizontal Diviver -->
+                        <MudItem xs="12">
+                            <div class="div-divider-style my-4" />
+                        </MudItem>
+
+                        <!-- Currency -->
+                        <MudItem xs="3">
+                            <LabeledSelect Class="pr-2"
+                                           TItem="string"
+                                           Disabled="@true"
+                                           IsRequired="@true"
+                                           Label="@Strings.Currency"
+                                           Placeholder="@Strings.SelectCurrency"
+                                           @bind-Value="SettingsInfo.CurrencySymbol" />
+                        </MudItem>
+
+                        <!-- Timezone -->
+                        <MudItem xs="9">
+                            <LabeledSelect Class="pl-2"
+                                           IsRequired="@true"
+                                           TItem="TimezoneModel"
+                                           Label="@Strings.Timezone"
+                                           @bind-Value="SettingsInfo.Timezone"
+                                           Placeholder="@Strings.SelectTimezone">
+
+                                @foreach (var timezone in Timezones)
+                                {
+                                    <MudSelectItem T="TimezoneModel" Value="@timezone">@timezone.Name</MudSelectItem>
+                                }
+
+                            </LabeledSelect>
+                        </MudItem>
+
+                        <!-- Auto Close Drawer Switch -->
+                        <MudItem xs="3">
+                            <LabeledSwitch Class="mt-4"
+                                           IsRequired="@true"
+                                           SwitchClass="mt-3"
+                                           Label="@Strings.AutoCloseDrawer"
+                                           @bind-Value="@SettingsInfo.AutoClose"
+                                           ThumbIcon="@(SettingsInfo.AutoClose ? AppIcons.Outlined.Check : null)" />
+                        </MudItem>
+
+                        <!-- Auto Close Drawer Time -->
+                        <MudItem xs="9">
+                            <LabeledTimeInputTextField Class="mt-4 pl-2"
+                                                       Adornment="Adornment.End"
+                                                       Placeholder="@Strings.SelectTime"
+                                                       Label="@Strings.AutoCloseDrawerTime"
+                                                       IsRequired="@SettingsInfo.AutoClose"
+                                                       Disabled="@(!SettingsInfo.AutoClose)"
+                                                       @bind-Time="SettingsInfo.AutoCloseTime"
+                                                       AdornmentIcon="@AppIcons.Outlined.Clock" />
+                        </MudItem>
+
+                        <!-- Terminal Timeout -->
+                        <MudItem xs="6">
+                            <LabeledInputTextField Class="mt-4 pr-2"
+                                                   IsRequired="@true"
+                                                   Label="@Strings.TerminalTimeoutSeconds"
+                                                   @bind-Text="SettingsInfo.TerminalTimeout"
+                                                   Placeholder="@Strings.EnterTimeoutInSeconds"
+                                                   ErrorText="@SettingsInfo.TerminalTimeoutErrorText" />
+                        </MudItem>
+
+                        <!-- Web Timeout -->
+                        <MudItem xs="6">
+                            <LabeledInputTextField Class="mt-4 pl-2"
+                                                   IsRequired="@true"
+                                                   Label="@Strings.WebTimeoutSeconds"
+                                                   @bind-Text="SettingsInfo.WebTimeout"
+                                                   Placeholder="@Strings.EnterTimeoutInSeconds"
+                                                   ErrorText="@SettingsInfo.WebTimeoutErrorText" />
+                        </MudItem>
+
+                        <!-- Other info row -->
+                        <MudItem xs="12">
+
+                            <MudStack Row Spacing="0" Class="mt-4">
+
+                                <MudStack Spacing="4" Class="flex-1">
+
+                                    <!-- Two factor authetication dropdown -->
+                                    <LabeledSelect TItem="TwoFactorAuth"
+                                                   Placeholder="@Strings.SelectAuthMode"
+                                                   Label="@Strings.TwoFactorAuthentication"
+                                                   @bind-Value="SettingsInfo.TwoFactorAuth">
+                                        @foreach (var authMode in TwoFactorAuthModes)
+                                        {
+                                            <MudSelectItem T="TwoFactorAuth" Value="@authMode">@(authMode.ToString())</MudSelectItem>
+                                        }
+                                    </LabeledSelect>
+
+                                    @if (SettingsInfo.TwoFactorAuth != TwoFactorAuth.Disabled)
+                                    {
+                                        <!--  Auth methods dropdown  -->
+                                        <LabeledMultiSelect TItem="string"
+                                                            Label="@Strings.SelectAuthMethods"
+                                                            SelectedValues="SelectedAuthMethods"
+                                                            Placeholder="@Strings.SelectMultiple"
+                                                            SelectedValuesChanged="SelectedAuthMethodsChanged">
+                                            @foreach (var authMode in AuthMethods)
+                                            {
+                                                <MudSelectItem T="string" Value="@authMode">@authMode</MudSelectItem>
+                                            }
+                                        </LabeledMultiSelect>
+                                    }
+
+                                </MudStack>
+
+                                <div class="vertical-divider mx-4" />
+
+                                <MudStack Spacing="4" Class="flex-1">
+
+                                    <!-- SSO switch -->
+                                    <LabeledSelect TItem="SsoSetting"
+                                                   Label="@Strings.SSO"
+                                                   @bind-Value="SettingsInfo.Sso"
+                                                   Placeholder="@Strings.SelectSsoSetting">
+                                        @foreach (var ssoSetting in SsoSettings)
+                                        {
+                                            <MudSelectItem T="SsoSetting" Value="@ssoSetting">@(ssoSetting.ToString())</MudSelectItem>
+                                        }
+                                    </LabeledSelect>
+
+                                    @if (SettingsInfo.Sso != SsoSetting.Disabled)
+                                    {
+                                        <!-- SSO Source Name Text Field -->
+                                        <LabeledInputTextField MaxLength="64"
+                                                               IsRequired="@true"
+                                                               Label="@Strings.SSOSourceName"
+                                                               @bind-Text="SettingsInfo.SsoSource.Name"
+                                                               Placeholder="@Strings.EnterSSOSourceName"
+                                                               ErrorText="@SettingsInfo.SsoSourceNameErrorText" />
+
+                                        <!-- SSO Source Hint Text Field -->
+                                        <LabeledInputTextField MaxLength="26"
+                                                               IsRequired="@true"
+                                                               Label="@Strings.SSOSourceHint"
+                                                               @bind-Text="SettingsInfo.SsoSource.Hint"
+                                                               Placeholder="@Strings.EnterSSOSourceHint"
+                                                               ErrorText="@SettingsInfo.SsoSourceHintErrorText" />
+                                    }
+
+                                </MudStack>
+
+                            </MudStack>
+
+                        </MudItem>
+
+                    </MudGrid>
+                </MudPaper>
+                @if (ActionBar != null)
+                {
+                    @ActionBar
+                }
+            </MudStack>
+        </MudItem>
+        <MudItem sm="1" md="2" lg="3" />
+    </MudGrid>
+</MudStack>
+
+@code {
+    /// <summary>
+    /// Optional action bar fragment to render below the settings form (e.g., Save/Cancel buttons).
+    /// </summary>
+    [Parameter] public RenderFragment? ActionBar { get; set; }
+
+    /// <summary>
+    /// The settings model to display and edit.
+    /// </summary>
+    [Parameter] public SettingsInfoModel SettingsInfo { get; set; } = new();
+
+    /// <summary>
+    /// List of available SSO settings for the SSO dropdown.
+    /// </summary>
+    [Parameter, Required] public List<SsoSetting> SsoSettings { get; set; } = new();
+
+    /// <summary>
+    /// List of available timezones for the timezone dropdown.
+    /// </summary>
+    [Parameter, Required] public List<TimezoneModel> Timezones { get; set; } = new();
+
+    /// <summary>
+    /// List of available two-factor authentication modes.
+    /// </summary>
+    [Parameter, Required] public List<TwoFactorAuth> TwoFactorAuthModes { get; set; } = new();
+
+    /// <summary>
+    /// List of available two-factor authentication sources (methods).
+    /// </summary>
+    [Parameter, Required] public List<string> AuthMethods { get; set; } = new();
+
+    /// <summary>
+    /// The currently selected two-factor authentication sources.
+    /// </summary>
+    [Parameter] public IEnumerable<string>? SelectedAuthMethods { get; set; }
+
+    /// <summary>
+    /// Event callback triggered when the selected two-factor authentication sources change.
+    /// </summary>
+    [Parameter] public EventCallback<IEnumerable<string>> SelectedAuthMethodsChanged { get; set; }
+
+    /// <summary>
+    /// Validates the current settings using SettingsInfoModelValidator.
+    /// Sets error text properties for invalid fields.
+    /// </summary>
+    /// <returns>True if the settings are valid; otherwise, false.</returns>
+    public bool Validate()
+    {
+        SettingsInfo.ClearErrors();
+
+        var validationResult = new SettingsInfoModelValidator().Validate(SettingsInfo);
+        if (validationResult.Errors.Any())
+        {
+            SettingsInfo.WebTimeoutErrorText = validationResult.GetErrorForProperty(nameof(SettingsInfoModel.WebTimeout));
+            SettingsInfo.TerminalTimeoutErrorText = validationResult.GetErrorForProperty(nameof(SettingsInfoModel.TerminalTimeout));
+            SettingsInfo.SsoSourceNameErrorText = validationResult.GetErrorForProperty($"{nameof(SettingsInfoModel.SsoSource)}.{nameof(SettingsInfoModel.SsoSource.Name)}");
+            SettingsInfo.SsoSourceHintErrorText = validationResult.GetErrorForProperty($"{nameof(SettingsInfoModel.SsoSource)}.{nameof(SettingsInfoModel.SsoSource.Hint)}");
+        }
+        return validationResult.IsValid;
+    }
+}

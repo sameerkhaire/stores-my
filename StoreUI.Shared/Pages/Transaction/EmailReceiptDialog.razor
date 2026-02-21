@@ -1,0 +1,88 @@
+﻿@using StoreUI.Pages.Pages.CommonComponents.Dialog
+
+<style>
+    .default-font {
+        color: @AppColors.TextColor;
+    }
+
+    .transaction-id-text-style {
+        font-weight: 700;
+        font-size: 11px;
+        color: @AppColors.HintGray;
+    }
+
+    .description-text-style {
+        font-weight: 400;
+        font-size: 11px;
+        font-style: italic;
+        color: @AppColors.HintGray;
+    }
+
+</style>
+
+<StoreDialog IsLoading="@IsLoading">
+
+    <!-- Header content -->
+    <HeaderContent>
+        <MudStack Row="true"
+                  StretchItems="StretchItems.Start"
+                  AlignItems="AlignItems.Start">
+
+            <!-- Title -->
+            <MudStack Spacing="1">
+                <MudText Class="font-16-weight-700 default-font">@Strings.EmailReceipt</MudText>
+                <MudText Class="transaction-id-text-style">@($"Transaction ID - {TransactionId}")</MudText>
+            </MudStack>
+
+            <MudIconButton Icon="@AppIcons.Outlined.Close"
+                           Color="Color.Default"
+                           Size="Size.Small"
+                           OnClick="@Close"/>
+
+        </MudStack>
+    </HeaderContent>
+
+    <!-- Dialog content -->
+    <DialogContent>
+        <MudStack Spacing="1"
+                  Row="false"
+                  AlignItems="AlignItems.Stretch">
+
+            <!-- Email Input Section -->
+            <LabeledChipInput IsRequired="true"
+                              Placeholder="@Strings.EnterEmail"
+                              Label="@Strings.AddEmail"
+                              Values="@EmailAddresses"
+                              ValuesChanged="@OnEmailEntered"
+                              ErrorText="@EmailErrorText" 
+                              ValidationPredicate="@OnEmailValidation"/>
+
+            <!-- Description -->
+            <MudText Class="description-text-style">@Strings.ReceiptSendToEmailMessage</MudText>
+
+        </MudStack>
+    </DialogContent>
+
+    <!-- Action content -->
+    <DialogActions>
+        <MudStack Row="true"
+                  Spacing="3"
+                  Justify="Justify.FlexEnd"
+                  AlignItems="AlignItems.Center">
+
+            <!-- Send Button -->
+            <StoreButton OnClick="@SendAsync"
+                         AriaLabel="@Buttons.Send"
+                         Disabled="@(!IsShareEnabled)">
+                @Buttons.Send
+            </StoreButton>
+
+            <!-- Cancel Button -->
+            <StoreButton OnClick="@Close"
+                         Color="@Color.Tertiary"
+                         AriaLabel="@Buttons.Cancel">
+                @Buttons.Cancel
+            </StoreButton>
+        </MudStack>
+    </DialogActions>
+</StoreDialog>

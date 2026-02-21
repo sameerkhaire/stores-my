@@ -1,0 +1,302 @@
+﻿@attribute [Route(Routes.ButtonLayouts.BulkConfiguration)]
+
+@using Common.Utility.Models
+@using MudBlazor
+@using StoreUI.Pages.Components.Common
+@using StoreUI.Pages.Pages.HeaderManagement
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoreUI.Pages.Pages.CommonComponents
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+
+    .info-text-style {
+        color: @AppColors.HintGray;
+        font-size: 12px;
+    }
+
+    .button-grid-section-style {
+        border-color: @AppColors.LighterGray;
+        border-width: 2px;
+        border-radius: 4px;
+        margin-top: 12px;
+        padding: 12px;
+        height: 78vh;
+        overflow: hidden;
+    }
+
+    .bold-section-label-style {
+        font-size: 14px;
+        margin-top: 4px;
+        font-weight: 700;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding: 0px;
+        margin: 0px;
+    }
+
+    .screen-background {
+        padding: 0px;
+        width: 100vw;
+        background-color: @AppColors.ScreenBackgroundGray;
+    }
+
+    .overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        background-color: rgba(0, 0, 0, 0.5); /* Dark transparent overlay */
+    }
+
+    .checkbox {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+    }
+
+    .can-drop-class {
+        border-color: @AppColors.SecondaryGreen;
+        border-width: 2px;
+        elevation: 8px;
+        z-index: 1;
+    }
+
+    .no-drop-class {
+        background-color: @AppColors.RustyRed;
+        elevation: 8px;
+        z-index: 1;
+    }
+
+    .dropzone-style {
+        position: relative !important;
+        margin: 4px;
+        height: 120px;
+        flex: 1;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding: 0px;
+        margin: 0px;
+        overflow: hidden;
+    }
+
+</style>
+
+<MudGrid Spacing="3">
+    <MudItem xs="12">
+        <MudGrid Spacing="0" Class="center-vertical">
+            <MudItem xs="6">
+                <MudText Typo="Typo.h5" Style="font-weight: bold">@Strings.BulkConfiguration</MudText>
+            </MudItem>
+            <MudItem xs="6" Class="d-flex justify-end">
+                <MudCardActions>
+                    <StoreButton AriaLabel="@Strings.SaveAndExit" OnClick="@OnClickOfSaveButton">
+                        @Strings.SaveAndExit
+                    </StoreButton>
+                    <StoreButton Class="ml-4" AriaLabel="@Strings.Cancel" Color="@Color.Tertiary" OnClick="@OnClickOfCancelButton">
+                        @Strings.Cancel
+                    </StoreButton>
+                </MudCardActions>
+            </MudItem>
+            <MudItem xs="12">
+                <div style="background-color: @AppColors.LighterGray; height:2px;" />
+            </MudItem>
+            <MudItem xs="12" Class="button-grid-section-style">
+                <MudStack Row="false" Spacing="0">
+                    <MudStack Row Style="flex-wrap: wrap; align-items: center; padding-left: 4px;">
+                        <MudStack Spacing="0" Row="false" AlignItems="AlignItems.Start">
+                            <MudText Class="bold-section-label-style">@($"{Strings.SelectedScreen}: {SelectedButtonLayoutScreenConfig.Id}")</MudText>
+                            <MudStack Row Spacing="1">
+                                <MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" Style="margin-right: 4px;" Class="center-vertical" />
+                                <MudText Class="info-text-style center-vertical mt-1">
+                                    @Strings.ClickToSelectButtons
+                                </MudText>
+                            </MudStack>
+                        </MudStack>
+                        <MudSpacer />
+                        <MudCheckBox Style="font-size: 16px; font-weight: 400;" Dense="true" Color="@Color.Primary" UncheckedColor="Color.Secondary" @bind-Value="@IsAllItemSelected">
+                            <MudText Class="font-size-20 text-label-style-500">@Strings.SelectAll</MudText>
+                        </MudCheckBox>
+                        <StoreButton Variant="@Variant.Outlined"
+                                     OnClick="@OnClickOfAssignItems"
+                                     AriaLabel="@Strings.AssignItems"
+                                     Disabled="@IsSelectedButtonEmpty()">
+                            @Strings.AssignItems
+                        </StoreButton>
+                        <StoreButton Variant="@Variant.Outlined"
+                                     OnClick="@OnClickOfModifyButtons"
+                                     AriaLabel="@Strings.ModifyButtons"
+                                     Disabled="@IsSelectedButtonEmpty()">
+                            @Strings.ModifyButtons
+                        </StoreButton>
+                    </MudStack>
+                    <div style="background-color: @AppColors.SecondaryGreen; height:1px; margin-top: 8px; margin-bottom: 12px; margin-left: 4px;" />
+                    <div style="overflow:auto; scrollbar-width: initial; height: 65vh; padding-bottom: 16px;">
+                        <MudDropContainer T="ButtonConfigModel" Items="SelectedButtonLayoutScreenConfig.Buttons" CanDropClass="can-drop-class" NoDropClass="no-drop-class" CanDrop="@((item, identifier) => false)" ItemsSelector="@((item, dropzone) => item.Id == dropzone)" ItemDropped="ItemUpdated" Class="d-flex flex-wrap" Style="width: 1600px; overflow-x:auto">
+                            <ChildContent>
+                                @for (int i = 0; i < SelectedButtonLayoutScreenConfig.Rows; i++)
+                                {
+                                    var row = i.ToString();
+                                    @for (int j = 0; j < SelectedButtonLayoutScreenConfig.Columns; j++)
+                                    {
+                                        var col = j.ToString();
+                                        var identifier = $"{row}{col}";
+                                        <MudItem xs="1">
+                                            <MudDropZone T="ButtonConfigModel" Identifier="@identifier" Class="dropzone-style" Style="position: relative">
+                                                @if (!IsDataThereWithIdentifier(identifier))
+                                                {
+                                                    @if (!IsItemSelected(identifier))
+                                                    {
+                                                        <MudIconButton OnClick="@(() => AddButtonToSelectedItems(identifier))" Style="background-color: #5E779166;width: 100%; height: 100%; border-radius: 1px; opacity: 0.3; border-radius: 2px;" Icon="@Icons.Material.Rounded.Add" Color="Color.Secondary" Size="Size.Medium" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <MudIconButton OnClick="@(() => AddButtonToSelectedItems(identifier))" Style="background-color: #5E779166;width: 100%; height: 100%; border-radius: 1px; border-radius: 2px;" Icon="@Icons.Material.Rounded.Add" Color="Color.Secondary" Size="Size.Medium" />
+                                                        <MudCheckBox ReadOnly="true" @onclick="@(() => AddButtonToSelectedItems(identifier))" Style="font-size: 16px; font-weight: 400;z-index:8" T="bool" Class="checkbox" Dense="true" Color="@Color.Primary" CheckedIcon="@Icons.Material.Rounded.CheckBox" UncheckedColor="Color.Secondary" @bind-Value="@SetItemToCheckTrue" />
+                                                    }
+                                                }
+                                            </MudDropZone>
+                                        </MudItem>
+                                    }
+                                    <MudFlexBreak />
+                                }
+                            </ChildContent>
+                            <ItemRenderer>
+                                <div style="height:120px">
+                                    <StoreUI.Pages.Pages.CommonComponents.ButtonLayout.ButtonLayoutConfiguredComponent @key="context.ItemId"
+                                                                                                                       ButtonGridDetailObj="@context"
+                                                                                                                       IsShowOverlayOnSelection="IsItemSelected(context.Id ?? string.Empty)"
+                                                                                                                       OnClickOfConfiguredButton="@((configuredBtn)=>AddButtonToSelectedItems(context.Id ?? string.Empty))" />
+                                    @if (IsItemSelected(context.Id ?? string.Empty))
+                                    {
+                                        <MudCheckBox ReadOnly="true" @onclick="@(() => AddButtonToSelectedItems(context.Id ?? string.Empty))" Style="font-size: 16px; font-weight: 400;z-index: 8" T="bool" Class="checkbox" Dense="true" Color="@Color.Primary" UncheckedColor="Color.Secondary" @bind-Value="@SetItemToCheckTrue" />
+                                    }
+                                </div>
+                            </ItemRenderer>
+                        </MudDropContainer>
+                    </div>
+                </MudStack>
+            </MudItem>
+        </MudGrid>
+    </MudItem>
+</MudGrid>
+
+
+
+
+
+
+
+
+@* <MudLayout Class="screen-background">
+    <MudStack Row="false" Spacing="0" Style="overflow:hidden;">
+        @if (!IsHeaderVisible)
+        {
+            <div style="height: 50px;" />
+        }
+        <div class="white-background-bordered-card">
+            <MudGrid Spacing="3">
+                <MudItem xs="12">
+                    <MudGrid Spacing="0" Class="center-vertical">
+                        <MudItem xs="6">
+                            <MudText Typo="Typo.h5" Style="font-weight: bold">@Strings.BulkConfiguration</MudText>
+                        </MudItem>
+                        <MudItem xs="6" Class="d-flex justify-end">
+                            <MudCardActions>
+                                <MudButton Class="positive-green-enabled-button px-6 mr-4" OnClick="@OnClickOfSaveButton">
+                                    @Strings.SaveAndExit
+                                </MudButton>
+                                <MudButton Class="negative-gray-enabled-button px-4" Style="width: 120px;" OnClick="@OnClickOfCancelButton">
+                                    @Strings.Cancel
+                                </MudButton>
+                            </MudCardActions>
+                        </MudItem>
+                        <MudItem xs="12">
+                            <div style="background-color: @AppColors.LighterGray; height:2px;" />
+                        </MudItem>
+                        <MudItem xs="12" Class="button-grid-section-style">
+                            <MudStack Row="false" Spacing="0">
+                                <MudStack Row Style="flex-wrap: wrap; align-items: center; padding-left: 4px;">
+                                    <MudStack Spacing="0" Row="false" AlignItems="AlignItems.Start">
+                                        <MudText Class="bold-section-label-style">@($"{Strings.SelectedScreen}: {SelectedButtonLayoutScreenConfig.Id}")</MudText>
+                                        <MudStack Row Spacing="1">
+                                            <MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" Style="margin-right: 4px;" Class="center-vertical" />
+                                            <MudText Class="info-text-style center-vertical mt-1">
+                                                @Strings.ClickToSelectButtons
+                                            </MudText>
+                                        </MudStack>
+                                    </MudStack>
+                                    <MudSpacer />
+                                    <MudCheckBox Style="font-size: 16px; font-weight: 400;" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Secondary" @bind-Value="@IsAllItemSelected">
+                                        <MudText Class="font-size-20 text-label-style-500">@Strings.SelectAll</MudText>
+                                    </MudCheckBox>
+                                    @if (SelectedButtonsList.Count > 0)
+                                    {
+                                        <MudButton Class="neutral-green-border-enabled-button px-5" OnClick="@OnClickOfAssignItems">@Strings.AssignItems</MudButton>
+                                        <MudButton Class="neutral-green-border-enabled-button px-5" OnClick="@OnClickOfModifyButtons">@Strings.ModifyButtons</MudButton>
+                                    }
+                                    else
+                                    {
+                                        <MudButton Class="neutral-green-border-disabled-button px-5" Ripple="false">@Strings.AssignItems</MudButton>
+                                        <MudButton Class="neutral-green-border-disabled-button px-5" Ripple="false">@Strings.ModifyButtons</MudButton>
+                                    }
+                                </MudStack>
+                                <div style="background-color: @AppColors.SecondaryGreen; height:1px; margin-top: 8px; margin-bottom: 12px; margin-left: 4px;" />
+                                <div style="overflow:auto; scrollbar-width: initial; height: 65vh; padding-bottom: 16px;">
+                                    <MudDropContainer T="ButtonConfigModel" Items="SelectedButtonLayoutScreenConfig.Buttons" CanDropClass="can-drop-class" NoDropClass="no-drop-class" CanDrop="@((item, identifier) => false)" ItemsSelector="@((item, dropzone) => item.Id == dropzone)" ItemDropped="ItemUpdated" Class="d-flex flex-wrap" Style="width: 1600px; overflow-x:auto">
+                                        <ChildContent>
+                                            @for (int i = 0; i < SelectedButtonLayoutScreenConfig.Rows; i++)
+                                            {
+                                                var row = i.ToString();
+                                                @for (int j = 0; j < SelectedButtonLayoutScreenConfig.Columns; j++)
+                                                {
+                                                    var col = j.ToString();
+                                                    var identifier = $"{row}{col}";
+                                                    <MudItem xs="1">
+                                                        <MudDropZone T="ButtonConfigModel" Identifier="@identifier" Class="dropzone-style" Style="position: relative">
+                                                            @if (!IsDataThereWithIdentifier(identifier))
+                                                            {
+                                                                @if (!IsItemSelected(identifier))
+                                                                {
+                                                                    <MudIconButton OnClick="@(() => AddButtonToSelectedItems(identifier))" Style="background-color: #5E779166;width: 100%; height: 100%; border-radius: 1px; opacity: 0.3; border-radius: 2px;" Icon="@Icons.Material.Rounded.Add" Color="Color.Secondary" Size="Size.Medium" />
+                                                                }
+                                                                else
+                                                                {
+                                                                    <MudIconButton OnClick="@(() => AddButtonToSelectedItems(identifier))" Style="background-color: #5E779166;width: 100%; height: 100%; border-radius: 1px; border-radius: 2px;" Icon="@Icons.Material.Rounded.Add" Color="Color.Secondary" Size="Size.Medium" />
+                                                                    <MudCheckBox ReadOnly="true" @onclick="@(() => AddButtonToSelectedItems(identifier))" Style="font-size: 16px; font-weight: 400;z-index:8" T="bool" Class="checkbox" Dense="true" Color="@Color.Secondary" CheckedIcon="@Icons.Material.Rounded.CheckBox" UncheckedColor="Color.Secondary" @bind-Value="@SetItemToCheckTrue" />
+                                                                }
+                                                            }
+                                                        </MudDropZone>
+                                                    </MudItem>
+                                                }
+                                                <MudFlexBreak />
+                                            }
+                                        </ChildContent>
+                                        <ItemRenderer>
+                                            <div style="height:120px">
+                                                <StoreUI.Pages.Pages.CommonComponents.ButtonLayout.ButtonLayoutConfiguredComponent @key="context.ItemId"
+                                                                                                                                   ButtonGridDetailObj="@context"
+                                                                                                                                   IsShowOverlayOnSelection="IsItemSelected(context.Id ?? string.Empty)"
+                                                                                                                                   OnClickOfConfiguredButton="@((configuredBtn)=>AddButtonToSelectedItems(context.Id ?? string.Empty))" />
+                                                @if (IsItemSelected(context.Id ?? string.Empty))
+                                                {
+                                                    <MudCheckBox ReadOnly="true" @onclick="@(() => AddButtonToSelectedItems(context.Id ?? string.Empty))" Style="font-size: 16px; font-weight: 400;z-index: 8" T="bool" Class="checkbox" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Secondary" @bind-Value="@SetItemToCheckTrue" />
+                                                }
+                                            </div>
+                                        </ItemRenderer>
+                                    </MudDropContainer>
+                                </div>
+                            </MudStack>
+                        </MudItem>
+                    </MudGrid>
+                </MudItem>
+            </MudGrid>
+        </div>
+    </MudStack>
+    @if (IsLoading)
+    {
+        <LoaderComponent MarginTopPercentage="0" />
+    }
+</MudLayout> *@

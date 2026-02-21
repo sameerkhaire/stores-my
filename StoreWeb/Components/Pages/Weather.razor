@@ -1,0 +1,102 @@
+﻿@page "/weather"
+@attribute [StreamRendering]
+<PageTitle>Weather</PageTitle>
+<link rel="stylesheet" href="css/store-button-styles.css" />
+<MudLayout Style="padding: 16px; background-color: #F9F9F9">
+    <div style="background-color: #FFFFFF; padding: 16px; border-radius: 4px">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" Style="align-items: center; margin-bottom: 16px" Spacing="2">
+            <MudText Color="Color.Primary" Typo="Typo.h5" Style="font-weight: bold">Button Layouts</MudText>
+            <MudSpacer />
+            <MudIconButton Icon="@Icons.Material.Outlined.GridView" Color="Color.Primary" />
+            @* <MudButton Class="color-filled-green-btn">+ Add Button Layout</MudButton> *@
+            <MudButton Class="color-filled-green-btn" Color="Color.Secondary">+ Add Button Layout</MudButton> 
+            @* <MudButton Style="padding-left: 28px;
+    padding-right: 28px;
+    padding-top: 1px;
+    padding-bottom: 1px;
+    font-weight: 500;
+    border-radius: 6px;
+    box-shadow: none;
+    border-style: solid;height: 45px;
+    background-color: #3CBEAE;
+    border-color: #3CBEAE;
+    color: #FFFFFF">+ Add Button Layout</MudButton> *@
+        </MudStack>
+        <MudDivider Style="margin-bottom: 50px" />
+        <div style="background-color: #FFFFFF; padding-left: 24px; margin-top: 20px">
+            <MudGrid>
+                <MudItem xs="12">
+                    <MudGrid Justify="Justify.SpaceBetween" Style="background-color: #CFCFCF; padding-bottom: 20px">
+                        <MudItem xs="5">
+                            <MudText Style="font-weight: bold">Button Layout Name</MudText>
+                        </MudItem>
+                        <MudItem xs="5" class="d-flex justify-content-start align-items-center">
+                            <MudText Style="font-weight: bold">Description</MudText>
+                        </MudItem>
+                        <MudItem xs="2" class="d-flex justify-content-center align-items-start">
+                            <MudText Style="font-weight: bold">Actions</MudText>
+                        </MudItem>
+                    </MudGrid>
+                    
+                </MudItem>
+            </MudGrid>
+        </div>
+        <MudDivider Style="margin-bottom:20px" />
+        @code {
+            List<LayoutItem> layoutItems = new List<LayoutItem>
+                {
+                    new LayoutItem { ButtonLayoutName = "breakfast breakfast breakfast", Description = "breakfast", Actions = new List<int> { 0, 1 }},
+                    new LayoutItem { ButtonLayoutName = "HS Lunch", Description = "HS lunch", Actions = new List<int> { 0, 1 }},
+                    new LayoutItem { ButtonLayoutName = "dinner", Description = "dinner", Actions = new List<int> { 0, 1 } },         
+                    new LayoutItem { ButtonLayoutName = "breakfast", Description = "breakfast", Actions = new List<int> { 0, 1 }},
+                    new LayoutItem { ButtonLayoutName = "HS Lunch", Description = "HS lunch", Actions = new List<int> { 0, 1 }},
+                    new LayoutItem { ButtonLayoutName = "dinner", Description = "dinner", Actions = new List<int> { 0, 1 } },         
+                    new LayoutItem { ButtonLayoutName = "breakfast", Description = "breakfast", Actions = new List<int> { 0, 1 }},
+                    new LayoutItem { ButtonLayoutName = "HS Lunch", Description = "HS lunch", Actions = new List<int> { 0, 1 }},
+                    new LayoutItem { ButtonLayoutName = "dinner", Description = "dinner", Actions = new List<int> { 0, 1 } },
+                    new LayoutItem { ButtonLayoutName = "breakfast", Description = "breakfast", Actions = new List<int> { 0, 1 }},
+                    new LayoutItem { ButtonLayoutName = "HS Lunch", Description = "HS lunch", Actions = new List<int> { 0, 1 }},
+                    new LayoutItem { ButtonLayoutName = "dinner", Description = "dinner", Actions = new List<int> { 0, 1 } },         
+                    new LayoutItem { ButtonLayoutName = "breakfast", Description = "breakfast", Actions = new List<int> { 0, 1 }},
+                    new LayoutItem { ButtonLayoutName = "HS Lunch", Description = "HS lunch", Actions = new List<int> { 0, 1 }},
+                    new LayoutItem { ButtonLayoutName = "dinner", Description = "dinner", Actions = new List<int> { 0, 1 } },         
+                    new LayoutItem { ButtonLayoutName = "breakfast", Description = "breakfast", Actions = new List<int> { 0, 1 }},
+                    new LayoutItem { ButtonLayoutName = "HS Lunch", Description = "HS lunch", Actions = new List<int> { 0, 1 }},
+                    new LayoutItem { ButtonLayoutName = "dinner", Description = "dinner", Actions = new List<int> { 0, 1 } },
+                };
+            public class LayoutItem
+            {
+            public string ButtonLayoutName { get; set; }
+            public string Description { get; set; }
+            public List<int> Actions { get; set; }
+            }
+        }
+        <MudGrid >
+            @foreach (var item in layoutItems)
+            {
+                <MudItem xs="12">
+                    <MudGrid Justify="Justify.SpaceBetween" Style="padding-bottom: 16px">
+                        <MudItem xs="5">
+                            <MudText Style="padding-left: 24px">@item.ButtonLayoutName</MudText>
+                        </MudItem>
+                        <MudItem xs="5" class="d-flex align-items-start">
+                            <MudText Style="padding-left: 16px">@item.Description</MudText>
+                        </MudItem>
+                        <MudItem xs="2" class="d-flex justify-content-center align-items-lg-stretch">
+                                @if (item.Actions.Contains(0))
+                                {
+                                <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Secondary" Style="height: 32px; width: 32px; padding: 8px" />
+                                }
+                                @if (item.Actions.Contains(1))
+                                {
+                                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Style="height: 32px; width: 32px; padding: 8px" />
+                                }
+                        </MudItem>
+                    </MudGrid>
+                    <MudDivider />
+                </MudItem>
+            }
+        </MudGrid>
+        <Home /> 
+    </div>
+</MudLayout> 

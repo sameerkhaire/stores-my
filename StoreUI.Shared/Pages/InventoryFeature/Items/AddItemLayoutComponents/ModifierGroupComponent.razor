@@ -1,0 +1,61 @@
+﻿@using MudBlazor
+@using StoreUI.Pages.Components.Common;
+
+<MudGrid Spacing="0">
+
+    <MudItem sm="4" md="3" lg="2">
+        <MudStack Row="true" Spacing="0">
+            <MudText Class="font-14-weight-700 align-content-start mr-2 mt-3">@Strings.Name</MudText>
+            <MudTextField T="string"
+                          Placeholder="@Strings.ModifierGroupName"
+                          Margin="Margin.Dense"
+                          MaxLength="50"
+                          Disabled="@(IsReadOnly||Disabled)"
+                          Class="@Class"
+                          Immediate="true"
+                          @bind-Value="@ModifierGroup.Name"
+                          Error="@Validations.IsErrorForModifierGroupName"
+                          ErrorText="@Validations.ErrorForModifierGroupNameMsg"
+                          Variant="Variant.Outlined"/>
+        </MudStack>
+    </MudItem>
+
+    <MudItem sm="5" md="4" lg="3">
+        <MudStack Row="true" Spacing="0">
+            <MudText Class="font-14-weight-700 align-content-start mr-2 mt-3" Style="margin-left:12px;">@AppStrings.Description</MudText>
+            <MudTextField T="string"
+                          Placeholder="@Strings.ModifierGroupDescriptionPlaceHolder"
+                          Margin="Margin.Dense"
+                          MaxLength="250"
+                          Immediate="true"
+                          Class="@Class"
+                          Disabled="@(IsReadOnly||Disabled)"
+                          @bind-Value="@ModifierGroup.Description"
+                          Error="@Validations.IsErrorForModifierGroupDesc"
+                          ErrorText="@Validations.ErrorForModifierGroupDescMsg"
+                          Variant="Variant.Outlined" />
+        </MudStack>
+    </MudItem>
+    @if(!Disabled){
+        <MudItem sm="3" md="5" lg="7" Class="d-flex justify-content-end">
+            <MudButton Class="error-red-filled-dark-button px-4" OnClick="@OnClickOfRemove">@Strings.Remove</MudButton>
+        </MudItem>
+    }
+    <MudItem xs="12" Class="py-2">
+        <ModifierComponent @bind-ModifierGroup="@ModifierGroup"
+                           ItemData="@ItemData"
+                           Disabled="@Disabled"
+                           Class="@Class"
+                           OnClickOfCreateModifier="@OnClickOfCreateModifier"
+                           OnClickOfAddModifierOption="@OnClickOfAddModifierOption"
+                           OnClickOfRemoveModifier="@OnClickOfRemoveModifier"
+                           OnClickOfRemoveModifierOption="@OnClickOfRemoveModifierOption" />
+    </MudItem>
+    @if(!Disabled){
+        <MudItem xs="12">
+            <StoreButton StartIcon="@AppIcons.Outlined.Plus" AriaLabel="@Strings.CreateModifier"  Variant="Variant.Text" OnClick="@OnClickOfCreate">
+                @Strings.CreateModifier
+            </StoreButton>
+        </MudItem>
+    }
+</MudGrid>

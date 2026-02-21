@@ -1,0 +1,121 @@
+@using MudBlazor
+<style>
+    .modifier-title {
+        color: #1F2830;
+        font-size: var(--Typography-Sizes-font-size-200, 14px);
+        font-style: normal;
+        font-weight: 600;
+        margin: 0;
+    }
+</style>
+<div class="mb-2">
+    <!-- Group title + required asterisk -->
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+        <MudText Class="modifier-title">@Group.Name</MudText>
+        @if (Group.Required)
+        {
+            <MudText Color="Color.Error">*</MudText>
+        }
+        @if (ShowSelectionCounter && Group.SelectionLimit is int lim && lim > 0 && (Group.Options?.Count ?? 0) > 1)
+        {
+            var filledNow = _values.Values.Count(v => !string.IsNullOrWhiteSpace(v));
+            <MudText Typo="Typo.caption" Class="text-secondary">@($"({filledNow}/{lim} selected)")</MudText>
+        }
+    </MudStack>
+
+    @foreach (var opt in Group.Options)
+    {
+        var value = _values.TryGetValue(opt.OptionId, out var v) ? v : string.Empty;
+        var filledCount = _values.Count(kv => !string.IsNullOrWhiteSpace(kv.Value));
+        var limit = Group.SelectionLimit ?? 0;
+        var disable = limit > 0 && filledCount >= limit && string.IsNullOrWhiteSpace(value);
+
+
+        @if (opt.MaxLength is int ml && ml > 0)
+        {
+            <MudTextField T="string"
+                Margin="Margin.Normal"
+                          Value="@_values[opt.OptionId]"
+                          ValueChanged="@(v => OnValueChanged(opt.OptionId, v))"
+                          Variant="Variant.Outlined"
+                          Placeholder="@opt.Label"
+                          Disabled="@disable"
+                          MaxLength="@ml"
+                          MaxLines="2"
+                          Immediate="true"
+                          DebounceInterval="150"
+                          Adornment="Adornment.End"
+                          AdornmentText="@MoneyFmt.ShowImpact(opt.PriceImpact)" />
+        }
+        else
+        {
+
+            <MudTextField T="string"
+                          Margin="Margin.Normal"
+                          Value="@_values[opt.OptionId]"
+                          ValueChanged="@(v => OnValueChanged(opt.OptionId, v))"
+                          Variant="Variant.Outlined"
+                          Disabled="@disable"
+                          MaxLength="124"
+                          Placeholder="@opt.Label"
+                          Immediate="true"
+                          DebounceInterval="150"
+                          Adornment="Adornment.End"
+                          AdornmentText="@MoneyFmt.ShowImpact(opt.PriceImpact)" />
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public ModifierGroupDto Group { get; set; } = default!;
+    [Parameter] public SelectionDto Selection { get; set; } = default!;
+    [Parameter] public EventCallback<SelectionDto> OnSelectionChanged { get; set; }
+    [Parameter] public bool ShowSelectionCounter { get; set; } = false;
+
+    // optionId -> value
+    private Dictionary<string, string> _values = new();
+
+    /// <summary>
+    /// Initializes the text values from the incoming selection (or creates
+    /// empty entries for all options) and emits the initial state so the parent
+    /// can calculate price and counters.
+    /// </summary>
+    protected override void OnInitialized()
+    {
+        if (Selection.TextEntries is { Count: > 0 })
+            _values = Selection.TextEntries.ToDictionary(e => e.OptionId, e => e.Value);
+        else
+            _values = Group.Options.ToDictionary(o => o.OptionId, _ => string.Empty);
+        Emit();
+    }
+
+    /// <summary>
+    /// Handles user typing in a textbox. Stores the raw value (parent trims),
+    /// and emits the updated entries so price and counters update live.
+    /// </summary>
+    /// <param name="optionId">Textbox option id.</param>
+    /// <param name="v">New text value.</param>
+    private void OnValueChanged(string optionId, string v)
+    {
+        _values[optionId] = v;   
+        Emit();                 
+    }
+
+    /// <summary>
+    /// Emits the current set of text entries (trimmed values) to the parent
+    /// as a <see cref="SelectionDto"/> for this group.
+    /// </summary>
+    private void Emit()
+    {
+        var entries = _values
+          .Select(kv => new TextEntry { OptionId = kv.Key, Value = (kv.Value ?? string.Empty).Trim() })
+          .ToList();
+
+        OnSelectionChanged.InvokeAsync(new SelectionDto
+        {
+            GroupId = Group.GroupId,
+            Type = ModifierType.Textbox,
+            TextEntries = entries
+        });
+    }
+}

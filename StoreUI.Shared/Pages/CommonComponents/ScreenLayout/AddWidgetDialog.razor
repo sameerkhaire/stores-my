@@ -1,0 +1,357 @@
+﻿@using MudExRichTextEditor.Types
+@using StoreInterface.Models.Screen
+@using StoreUI.Pages.Pages.CommonComponents.DashboardLayout
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+@using Common.Utility.Models.ScreenLayoutModels
+@inject ICameraService CameraService
+<style>
+
+    .required:after {
+        content: "*";
+        color: red; /* Change color as needed */
+        margin-left: 4px; /* Space between text and asterisk */
+    }
+
+    .root-layout-style{
+        width: 375px;
+        border-radius: 8px;
+        background-color: @AppColors.White;
+    }
+
+    .dialog-content{
+        padding: 0px, 8px;
+    }
+
+    .dialog-title-text-style {
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .div-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+        margin-bottom: 6px;
+    }
+
+    .field-title-text-style{
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .info_icon {
+        color: @AppColors.GreyColor;
+    }
+
+    .pointer-hover-style{
+        cursor: pointer;
+    }
+
+    .sub-description-text-style{
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    .font-14-weight-400-center {
+        font-size: 14px;
+        font-weight: 400;
+        text-align: center;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding-left: 0px;
+        padding-right: 0px;
+    }
+
+</style>
+<MudDialog Style="@GetRootLayoutStyle()">
+    <DialogContent>
+        <MudGrid Spacing="0" Class="px-4 py-2">
+            <MudItem xs="12">
+                <MudText Class="dialog-title-text-style">@GetDialogTitle()</MudText>
+            </MudItem>
+            <MudItem xs="12">
+                <div class="div-divider-style my-2" />
+            </MudItem>
+            @switch (AddWidgetData.Id)
+            {
+                case (int)ScreenLayoutAddWidgetEnum.Cart:
+                    <MudItem xs="12">
+                        <MudText Class="field-title-text-style mt-3">@Strings.FontSize</MudText>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense"
+                                   ErrorText="@Strings.ItemSelectionMissing"
+                                   Placeholder="@Strings.SelectItemPlaceHolder"
+                                   @bind-Value="SelectedCartData.FontSize">
+                            @foreach (var item in AddWidgetData.CartData.FontSizeList!)
+                            {
+                                <MudSelectItem Class="field-text-style" Value="@item">@item</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudText Class="field-title-text-style mt-3">@Strings.RemoveItemBehaviour</MudText>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudRadioGroup @bind-Value="SelectedCartData.RemoveItemWithTap" T="bool" Class="pl-5">
+                            <MudGrid Spacing="0">
+                                <MudItem xs="12">
+                                    <MudRadio Value="true" T="bool" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.TapAction</MudRadio>
+                                </MudItem>
+                                <MudItem xs="12">
+                                    <MudRadio Value="false" T="bool" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.RemoveIcon</MudRadio>
+                                </MudItem>
+                            </MudGrid>
+                        </MudRadioGroup>
+                    </MudItem>
+                    <MudItem xs="12" Class="mt-3">
+                        <MudCheckBox @bind-Value="SelectedCartData.CollapsePaymentDetails" Dense="true" Size="Size.Medium" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.CollapsePayDetails</MudCheckBox>
+                    </MudItem>
+                    break;
+                case (int)ScreenLayoutAddWidgetEnum.Header:
+                    <MudItem xs="12">
+                        <MudText Class="field-title-text-style mt-3">@Strings.ShowOnHeader</MudText>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudStack Row="false" Spacing="0">
+                            <MudCheckBox @bind-Value="SelectedHeaderValues.ServerStatus" T="bool" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.ServerStatus</MudCheckBox>
+                            <MudCheckBox @bind-Value="SelectedHeaderValues.OnlineOfflineModeStatus" T="bool" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.OnlineOfflineModeStatus</MudCheckBox>
+                            <MudCheckBox @bind-Value="SelectedHeaderValues.SyncButton" T="bool" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.SyncButton</MudCheckBox>
+                            <MudCheckBox @bind-Value="SelectedHeaderValues.Clock" T="bool" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.Clock</MudCheckBox>
+                            <MudCheckBox @bind-Value="SelectedHeaderValues.TenantAndTerminalInfo" T="bool" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.TenantAndTerminalInfo</MudCheckBox>
+                            <MudCheckBox @bind-Value="SelectedHeaderValues.SalePeriod" T="bool" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.SalePeriod</MudCheckBox>
+                            <MudCheckBox @bind-Value="SelectedHeaderValues.LocationSite" T="bool" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.LocationSite</MudCheckBox>
+                        </MudStack>
+                    </MudItem>
+                    break;
+                case (int)ScreenLayoutAddWidgetEnum.ItemList:
+                    <MudItem xs="12">
+                        <MudText Class="field-title-text-style mt-3 required">@Strings.ButtonLayout</MudText>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudAutocomplete Margin="Margin.Dense"
+                                         T="ButtonLayoutInfoModel"
+                                         Variant="Variant.Outlined"
+                                         ResetValueOnEmptyText="true"
+                                         SearchFunc="@SearchButtonLayout"
+                                         @bind-Value="SelectedButtonLayoutName"
+                                         Error="@IsErrorForButtonLayoutSelection"
+                                         Placeholder="@Strings.SelectButtonLayout"
+                                         ToStringFunc="@(infoModel => infoModel.Name)"
+                                         ErrorText="@Strings.ButtonLayoutSelectionErrorMsg"
+                                         AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudStack Row Spacing="0">
+                            <MudText Class="field-title-text-style mt-3">@Strings.ViewButtonLayoutAs</MudText>
+                            <MudSpacer />
+                            <MudIconButton OnClick="@(() => ShowAdditionalInfoTip(Strings.HintTitle, Strings.ShowViewButtonAsHint, Strings.Ok, string.Empty))" Icon="@Icons.Material.Rounded.ErrorOutline" Class="info_icon" Color="Color.Secondary" Size="Size.Medium" />
+                        </MudStack>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudRadioGroup @bind-Value="SelectedViewButtonAs" T="int" Class="pl-5">
+                            <MudGrid Spacing="0">
+                                <MudItem xs="12">
+                                    <MudRadio Value="0" T="int" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.TrueToSize</MudRadio>
+                                </MudItem>
+                                <MudItem xs="12">
+                                    <MudRadio Value="1" T="int" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.FitToSize</MudRadio>
+                                </MudItem>
+                                <MudItem xs="12">
+                                    <MudRadio Value="2" T="int" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.CustomSize</MudRadio>
+                                </MudItem>
+                            </MudGrid>
+                        </MudRadioGroup>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudGrid Spacing="0">
+                            <MudItem xs="12">
+                                <MudText Class="field-title-text-style mt-3 required" Style="@GetOpacityBasedOnCondition()">@Strings.CustomButtonSize</MudText>
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                           Variant="Variant.Outlined"
+                                           Margin="Margin.Dense"
+                                           Disabled="@(SelectedViewButtonAs != (int)ButtonLayoutViewEnum.CustomSize)"
+                                           Error="@IsErrorForButtonSizeSelection"
+                                           ErrorText="@Strings.PleaseSelectButtonSize"
+                                           Placeholder="@Strings.SelectButtonSize"
+                                           @bind-Value="SelectedCustomButtonSizeText">
+                                    @foreach (var item in AddWidgetData.ItemListData.CustomButtonSizeList!)
+                                    {
+                                        <MudSelectItem Class="field-text-style" Value="@item">@item</MudSelectItem>
+                                    }
+                                </MudSelect>
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudText Class="field-title-text-style mt-3 required" Style="@GetOpacityBasedOnCondition()">@Strings.CustomTextSize</MudText>
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                           Variant="Variant.Outlined"
+                                           Margin="Margin.Dense"
+                                           Error="@IsErrorForTextSizeSelection"
+                                           Disabled="@(SelectedViewButtonAs != (int)ButtonLayoutViewEnum.CustomSize)"
+                                           ErrorText="@Strings.PleaseSelectTextSize"
+                                           Placeholder="@Strings.SelectTextSize"
+                                           @bind-Value="SelectedCustomTextSizeText">
+                                    @foreach (var item in AddWidgetData.ItemListData.CustomTextSizeList!)
+                                    {
+                                        <MudSelectItem Class="field-text-style" Value="@item">@item</MudSelectItem>
+                                    }
+                                </MudSelect>
+                            </MudItem>
+                        </MudGrid>
+                    </MudItem>
+                    <MudItem xs="12" Class="mt-3">
+                        <MudCheckBox @bind-Value="SelectedItemListData.ShowSearchBar" T="bool" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.ShowSearchBar</MudCheckBox>
+                    </MudItem>
+                    <MudItem xs="12" Class="mt-3">
+                        <MudCheckBox @bind-Value="SelectedItemListData.ShowButtonLayoutName" T="bool" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.ShowButtonLayoutName</MudCheckBox>
+                    </MudItem>
+                    <MudItem xs="12" Class="mt-3">
+                        <MudCheckBox @bind-Value="SelectedItemListData.ShowQuickFilters" T="bool" Size="Size.Medium" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">@Strings.ShowQuickFilters</MudCheckBox>
+                    </MudItem>
+                    break;
+                case (int)ScreenLayoutAddWidgetEnum.MediaUpload:
+                    <MudItem xs="12">
+
+
+                        @if (IsImageNotYetSelectedForUpload())
+                        {
+
+                            <MudPaper Outlined="true" Class="@_dragClass" Style="align-items:center; height:200px; width: 100%; display: grid;">
+                                <MudStack Row="false" StretchItems="StretchItems.End" Justify="Justify.Center" AlignItems="AlignItems.Center">
+                                    <MudStack Row>
+                                        <MudImage Src="@AppStrings.UploadFileImagePath" Height="28" Width="28" Style="mr-4" />
+                                        <MudText Class="font-14-weight-400-center">
+                                            @Strings.CaptureSelectImageInfoWidget
+                                        </MudText>
+                                    </MudStack>
+
+                                    <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Justify="Justify.Center">
+                                        <!-- Browse File button -->
+                                        <MudButton Class="negative-gray-enabled-button px-6" id="browse-files-button-style" OnClick="OpenImageLibrary" Style="width: 150px;">
+                                            @Strings.Select
+                                        </MudButton>
+
+                                        <!-- Capture Image button -->
+                                        <MudButton Class="negative-gray-enabled-button px-6" id="browse-files-button-style" OnClick="OnCaptureImageClicked" Style="width: 150px;">
+                                            @Strings.Capture
+                                        </MudButton>
+                                    </MudStack>
+                                </MudStack>
+                            </MudPaper>
+                        }
+                        else
+                        {
+                            <div style="border-width: 2px; border-color: @AppColors.BorderColor; border-radius: 6px; margin-top: 8px;">
+                                <MudStack Row="false" Spacing="0">
+                                    <MudStack Row Spacing="0" Style="padding: 8px; align-items: center; justify-items: center;">
+                                        <MudImage Src="@GetImageFromBase64()" Height="32" Width="32" Class="ml-2 mr-2" />
+                                        <MudStack Row="false" Spacing="0" Class="ml-2">
+                                            <MudText Class="field-title-text-style">@ImageFileName</MudText>
+                                            <MudText Class="sub-description-text-style">@ImageFileSize</MudText>
+                                        </MudStack>
+                                        <MudSpacer />
+                                        <MudIconButton OnClick="@ClearUploadedImage">
+                                            <MudImage Src="@AppStrings.DeleteIconPath" Width="22" Height="24" />
+                                        </MudIconButton>
+                                    </MudStack>
+                                </MudStack>
+                            </div>
+                        }
+                    </MudItem>
+
+                    break;
+                case (int)ScreenLayoutAddWidgetEnum.PageNavigation:
+                    @if (!FromDashboard)
+                    {
+                        <MudItem xs="12">
+                            <MudText Class="field-title-text-style mt-3 required">@Strings.TargetPage</MudText>
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudAutocomplete T="NavigatorInfo"
+                                             Margin="Margin.Dense"
+                                             Variant="Variant.Outlined"
+                                             ResetValueOnEmptyText="true"
+                                             SearchFunc="@SearchTargetPage"
+                                             MaxItems="100"
+                                             @bind-Value="SelectedTargetPage"
+                                             Error="@IsErrorForTargetPageSelection"
+                                             ToStringFunc="(info => info.PageName)"
+                                             Placeholder="@Strings.SelectTargetPage"
+                                             ErrorText="@Strings.TargetPageNavigationErrorMsg"
+                                             AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown" />
+                        </MudItem>
+                    }
+
+                    <LayoutSwitch Colors="@ColorModels" FontSizes="@FontSizes" LayoutSwitchModel="@SelectedLayoutSwitchModel" />
+
+                    break;
+                case (int)ScreenLayoutAddWidgetEnum.Text:
+                    <MudExRichTextEdit Class="m-2" Error="@IsTheTextSizeOverFlowLimit()" ErrorText="@Strings.TextWidgetLimitValidationMsg" Style="width:550px;" @ref="@WidgetTextEditor" Immediate="true" @bind-value="WidgetText" ReadOnly="false" Height="200" Placeholder="@Strings.EnterYourTextHere">
+                        <ToolbarContent>
+                            <select class="ql-header mb-6">
+                                <option selected=""></option>
+                                <option value="1"></option>
+                                <option value="2"></option>
+                                <option value="3"></option>
+                                <option value="4"></option>
+                                <option value="5"></option>
+                            </select>
+                            <span class="ql-formats mb-6">
+                                <button class="ql-bold"></button>
+                                <button class="ql-italic"></button>
+                                <button class="ql-underline"></button>
+                            </span>
+                            <span class="ql-formats mb-6">
+                                <select class="ql-color"></select>
+                                <select class="ql-background"></select>
+                            </span>
+                            <span class="ql-formats mb-6">
+                                <select class="ql-align">
+                                    <option selected=""></option>
+                                    <option value="center"></option>
+                                    <option value="right"></option>
+                                    <option value="justify"></option>
+                                </select>
+                            </span>
+                            <span class="ql-formats mb-6">
+                                <button class="ql-link" />
+                            </span>
+                        </ToolbarContent>
+                    </MudExRichTextEdit>
+                    break;
+                case (int)ScreenLayoutAddWidgetEnum.Switch:
+                    <LayoutSwitch Colors="@ColorModels" FontSizes="@FontSizes" LayoutSwitchModel="@SelectedLayoutSwitchModel" />
+                    break;
+                case (int)ScreenLayoutAddWidgetEnum.Scanner:
+                    <LayoutSwitch Colors="@ColorModels" FontSizes="@FontSizes" LayoutSwitchModel="@SelectedLayoutSwitchModel" />
+                    break;
+            }
+            <MudItem xs="12" Class="pb-1">
+                <MudGrid Spacing="2" Class="mt-4">
+                    <MudItem xs="6">
+                        @if (@IsTheTextSizeOverFlowLimit())
+                        {
+                            <MudButton Ripple="false" Class="positive-green-disabled-button" FullWidth="true">@AppStrings.Save</MudButton>
+                        }
+                        else
+                        {
+                            <MudButton Class="positive-green-enabled-button" Disabled="@(IsTheTextSizeOverFlowLimit())" FullWidth="true" OnClick="@OnClickOfSaveButton">@AppStrings.Save</MudButton>
+                        }
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudButton Class="negative-gray-enabled-button" OnClick="@OnClickOfCancelButton" FullWidth="true">@AppStrings.Cancel</MudButton>
+                    </MudItem>
+                </MudGrid>
+            </MudItem>
+            <LoaderComponent IsLoading="@InAsyncCall" MarginTopPercentage="0" />
+        </MudGrid>
+    </DialogContent>
+</MudDialog>

@@ -1,0 +1,1009 @@
+﻿@attribute [Route(Routes.Transaction.Transactions)]
+
+@using Common.Utility.Extensions
+@using MudBlazor
+@using StoreInterface.Enums
+@using StoreInterface.Models.Trans
+@using StoreInterface.Models.User
+@using StoreUI.Pages.Navigation
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+    .table-row {
+        width: 100px;
+        align-content: center;
+        padding: 4px 16px !important;
+        background-color: @AppColors.White;
+    }
+
+    .table-head {
+        width: 100px;
+        padding: 16px !important;
+        font-weight: bold !important;
+        align-content: center !important;
+        background-color: @AppColors.TableHeaderGray;
+    }
+
+    .mud-list-item-icon {
+        min-width: 36px;
+    }
+
+    .status-width-restrict {
+        width: fit-content;
+    }
+
+    .sticky-col {
+        left: 0;
+        z-index: 6;
+        position: sticky;
+    }
+
+    .sticky-icon-button {
+        top: 0;
+        right: 0;
+        z-index: 6;
+        height: 56px;
+        display: flex;
+        position: absolute;
+        align-items: center;
+        background-color: @AppColors.TableHeaderGray;
+        box-shadow: -8px 0 8px -4px rgba(0,0,0,0.15);
+    }
+
+    .date-text-color {
+        color: @AppColors.HintGray;
+    }
+
+    .min-button-width{
+        min-width: 150px;
+    }
+</style>
+
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert>
+        <MudLayout Class="screen-background-style no-print">
+            <div class="screen-white-card-style">
+                <MudGrid Spacing="0" Class="center-vertical">
+                    <MudItem xs="6">
+                        <MudText Typo="Typo.h5" Style="font-weight: bold">@Strings.Transactions</MudText>
+                    </MudItem>
+                    <MudItem xs="6" Class="d-flex justify-end">
+                        <MudStack Row Spacing="3">
+                            <StoreButton OnClick="@OnClickOfExport"
+                                         AriaLabel="@Strings.Export"
+                                         StartIcon="@Icons.Material.Outlined.InsertDriveFile">
+                                @Strings.Export
+                            </StoreButton>
+                            <StoreButton Variant="Variant.Outlined"
+                                         OnClick="@OnClickOfPrintList"
+                                         AriaLabel="@Strings.PrintList"
+                                         StartIcon="@Icons.Material.Outlined.Print"
+                                         Disabled="@(TransactionApi.TransactionsList.Count == 0)">
+                                @Strings.PrintList
+                            </StoreButton>
+                            <StoreButton Variant="Variant.Outlined"
+                                         OnClick="@OnClickOfEmailList"
+                                         AriaLabel="@Strings.EmailList"
+                                         StartIcon="@Icons.Material.Outlined.Email"
+                                         Disabled="@(TransactionApi.TransactionsList.Count == 0)">
+                                @Strings.EmailList
+                            </StoreButton>
+                        </MudStack>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <div class="div-divider-style mb-4 mt-2" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <div class="screen-white-card-style pa-0 ma-0">
+                            <MudGrid Spacing="0">
+                                <MudItem xs="12">
+                                    <MudStack Row="true" Spacing="3" Class="mx-4 mt-4">
+                                        <div style="width:300px;" class="align-content-end">
+                                            <StoreUI.Pages.Pages.CommonComponents.SearchField Placeholder="@Strings.SearchText"
+                                                                                              Variant="MudBlazor.Variant.Outlined"
+                                                                                              SearchTextChanged="@OnSearchTextChanged"
+                                                                                              FullWidth="false"
+                                                                                              IsShowProgressIndicator="@GetIsShowLoader()"
+                                                                                              Immediate="true" />
+                                        </div>
+                                        <MudStack Row="false" Spacing="0" Class="mb-3">
+
+                                            <MudText Class="font-12-weight-700">@Strings.StartDate</MudText>
+                                            <MudDatePicker Margin="Margin.Dense"
+                                                           Class="mt-1 font-12-weight-400"
+                                                           Adornment="Adornment.Start"
+                                                           Clearable="true"
+                                                           AdornmentIcon="@AppIcons.Outlined.Calendar"
+                                                           @bind-Date="StartDate"
+                                                           Mask="@(new DateMask("MM/dd/yyyy"))"
+                                                           DateFormat="MM-dd-yyyy"
+                                                           Placeholder="@Strings.DateForrmat"
+                                                           MaxDate="@EndDate"
+                                                           Variant="Variant.Outlined" />
+
+                                        </MudStack>
+
+                                        <MudIcon Icon="@Icons.Material.Rounded.ArrowForward" Class="align-self-end mb-6" />
+
+                                        <MudStack Row="false" Spacing="0" Class="mb-3">
+
+                                            <MudText Class="font-12-weight-700">@Strings.EndDate</MudText>
+                                            <MudDatePicker Margin="Margin.Dense"
+                                                           Class="mt-1 font-12-weight-400"
+                                                           Adornment="Adornment.Start"
+                                                           Clearable="true"
+														   AdornmentIcon="@AppIcons.Outlined.Calendar"
+                                                           @bind-Date="EndDate"
+                                                           Mask="@(new DateMask("MM/dd/yyyy"))"
+                                                           DateFormat="MM-dd-yyyy"
+                                                           Placeholder="@Strings.DateForrmat"
+                                                           MinDate="@StartDate"
+                                                           Variant="Variant.Outlined" />
+
+                                        </MudStack>
+                                        <MudSpacer />
+                                        <div class="align-content-end mb-5">
+                                            <MudHidden Breakpoint="Breakpoint.MdAndUp" Invert>
+                                                @if (FilterApplied)
+                                                {
+                                                    <MudChip T="string"
+                                                             Class="selected-chip"
+                                                             Variant="Variant.Outlined"
+                                                             OnClose="ToggleFilterSideSheet"
+                                                             OnClick="ToggleFilterSideSheet"
+                                                             CloseIcon="@Icons.Material.Rounded.Check">
+                                                        @Strings.AppliedFilters
+                                                    </MudChip>
+                                                }
+                                                else
+                                                {
+                                                    <MudChip T="string"
+                                                             Class="normal-chip"
+                                                             Color="Color.Default"
+                                                             Variant="Variant.Outlined"
+                                                             OnClose="ToggleFilterSideSheet"
+                                                             OnClick="ToggleFilterSideSheet"
+                                                             CloseIcon="@Icons.Material.Outlined.FilterAlt">
+                                                        @Strings.ApplyFilters
+                                                    </MudChip>
+                                                }
+                                            </MudHidden>
+                                            <MudHidden Breakpoint="Breakpoint.Sm" Invert>
+                                                @if (FilterApplied)
+                                                {
+                                                    <div @onclick="ToggleFilterSideSheet" style="padding:4px;border-radius: 16px;" class="selected-chip">
+                                                        <MudIcon Icon="@Icons.Material.Outlined.FilterAlt" Color="Color.Primary" />
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div @onclick="ToggleFilterSideSheet" style="padding:4px;border-radius: 16px;">
+                                                        <MudIcon Icon="@Icons.Material.Outlined.FilterAlt" />
+                                                    </div>
+                                                }
+                                            </MudHidden>
+                                        </div>
+
+                                    </MudStack>
+                                </MudItem>
+                                @if (TransactionApi.TransactionsList.Count > 0)
+                                {
+                                    <MudItem xs="12">
+                                        <div style="position:relative; height: 65vh;">
+                                            <div class="sticky-icon-button px-3 pt-1 align-items-center justify-items-center">
+                                                <MudMenu PositionAtCursor="true">
+                                                    <ActivatorContent>
+                                                        <MudIconButton Color="Color.Secondary" Size="Size.Medium" Icon="@Icons.Material.Rounded.Tune" Style="transform: rotate(90deg);" />
+                                                    </ActivatorContent>
+                                                    <ChildContent>
+                                                        <MudStack Row="false" Spacing="0" Style="width: 300px; height: 500px; overflow:hidden;">
+                                                            <MudText Class="font-16-weight-700 pa-5">@Strings.SelectColumnsToDisplay</MudText>
+                                                            <div class="div-divider-style" />
+                                                            <div class="px-4 py-3" style="overflow-y:auto">
+                                                                @foreach (var column in TransactionApi.TableColumnFields)
+                                                                {
+                                                                    <StoreCheckBox Disabled="@DisableCheckBoxIfSingleCheckLeft(column)" Text="@column.ColumnName" Class="py-1 font-14-weight-400" Color="Color.Primary" UncheckedColor="Color.Default" TriState="false" Dense="true" SelectionChanged="@((value) => OnChangeOfColumnSelection(column, value))" Selection="@column.IsSelected">
+                                                                        @* <MudText Class="font-14-weight-400">@column.ColumnName</MudText> *@
+                                                                    </StoreCheckBox>
+                                                                }
+                                                            </div>
+                                                        </MudStack>
+                                                    </ChildContent>
+                                                </MudMenu>
+                                            </div>
+                                            <div style="overflow-x:auto;" id="tablerecord">
+                                                <MudTable Items="@TransactionApi.TransactionsList"
+                                                          Dense="true"
+                                                          Hover="true"
+                                                          Bordered="false"
+                                                          Striped="false"
+                                                          RowClass="table-row"
+                                                          CurrentPage="@CurrentPage"
+                                                          Class="box-border-style">
+                                                    <ColGroup>
+                                                        <col style="width: 100px !important;" />
+                                                        @foreach (var column in TransactionApi.TableColumnFields)
+                                                        {
+                                                            if (column.IsSelected)
+                                                            {
+                                                                <col style="width: 250px; min-width: 250px;" />
+                                                            }
+                                                        }
+                                                    </ColGroup>
+                                                    <HeaderContent>
+                                                        <MudTh Class="table-head sticky-col">
+                                                            <MudText Class="font-16-weight-700">
+                                                                @Strings.Actions
+                                                            </MudText>
+                                                        </MudTh>
+                                                        @foreach (var column in TransactionApi.TableColumnFields)
+                                                        {
+                                                            if (column.IsSelected)
+                                                            {
+                                                                if (column.ColumnType == TransactionsListColumnField.TransactionIDAndDateTime)
+                                                                {
+                                                                    <MudTh Class="table-head align-self-center" Style="width: 300px; min-width: 300px;">
+                                                                        <MudStack Row>
+                                                                            <MudText Class="font-16-weight-700">@column.ColumnName</MudText>
+                                                                            @if (IsSortByDescendingOrder)
+                                                                            {
+                                                                                <MudTooltip Text="@Strings.ShowOldTransactionsFirst">
+                                                                                    <MudIconButton Icon="@Icons.Material.Rounded.ArrowDownward"
+                                                                                                   Color="Color.Default"
+                                                                                                   Size="Size.Small"
+                                                                                                   OnClick="@OnClickOfOrderChange" />
+                                                                                </MudTooltip>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <MudTooltip Text="@Strings.ShowNewTransactionsFirst">
+                                                                                    <MudIconButton Icon="@Icons.Material.Rounded.ArrowUpward"
+                                                                                                   Color="Color.Default"
+                                                                                                   Size="Size.Small"
+                                                                                                   OnClick="@OnClickOfOrderChange" />
+                                                                                </MudTooltip>
+                                                                            }
+                                                                        </MudStack>
+                                                                    </MudTh>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <MudTh Class="table-head font-16-weight-700 align-self-center" Style="width: 250px; min-width: 250px;">
+                                                                        @column.ColumnName
+                                                                    </MudTh>
+                                                                }
+                                                            }
+                                                        }
+                                                    </HeaderContent>
+                                                    <RowTemplate Context="context">
+                                                        <MudTd Class="table-row sticky-col ">
+                                                            <MudText Class="font-14-weight-400">
+                                                                <MudMenu Icon="@Icons.Material.Filled.MoreHoriz" IconColor="Color.Secondary" Dense>
+                                                                    <MudMenuItem Icon="@Icons.Material.Outlined.Visibility" OnClick="@(() => OnClickOfViewDetails(context.TransactionId))">
+                                                                        <MudText Class="font-12-weight-700">@Strings.ViewDetails</MudText>
+                                                                    </MudMenuItem>
+                                                                    <MudMenuItem Icon="@Icons.Material.Outlined.Print" OnClick="@(() => OnClickOfPrintReceipt(context.TransactionId))">
+                                                                        <MudText Class="font-12-weight-700">@Strings.PrintReceipt</MudText>
+                                                                    </MudMenuItem>
+                                                                    <MudMenuItem Icon="@Icons.Material.Outlined.Email" OnClick="@(() => OnClickOfEmailReceipt(context.TransactionId))">
+                                                                        <MudText Class="font-12-weight-700">@Strings.EmailReceipt</MudText>
+                                                                    </MudMenuItem>
+                                                                </MudMenu>
+                                                            </MudText>
+                                                        </MudTd>
+                                                        @foreach (var column in TransactionApi.TableColumnFields)
+                                                        {
+                                                            if (column.IsSelected)
+                                                            {
+                                                                @switch (column.ColumnType)
+                                                                {
+                                                                    case TransactionsListColumnField.CustomerName:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @GetCustomerName(context)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.TransactionIDAndDateTime:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudStack Row="false" Spacing="0" Style="cursor: pointer;" @onclick="(() => OnClickOfViewDetails(context.TransactionId))">
+                                                                                <MudText Class="font-14-weight-400">@context?.TransactionId</MudText>
+                                                                                <MudText Class="font-12-weight-400 date-text-color">
+                                                                                    @GetLocalDateTime(context.TransactionDate)
+                                                                                </MudText>
+                                                                            </MudStack>
+                                                                        </MudTd>
+                                                                        break;
+                                                                    case TransactionsListColumnField.UserId:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudStack Row="false" Spacing="0">
+                                                                                <MudText Class="font-14-weight-400"> @(context?.UserName != null && context.UserName.Length > 0 ? context.UserName : Strings.Dash)</MudText>
+                                                                                <MudText Class="font-12-weight-400 date-text-color">
+                                                                                    @(context?.UserId != null && context.UserId.Length > 0 ? context.UserId : Strings.Dash)
+                                                                                </MudText>
+                                                                            </MudStack>
+                                                                        </MudTd>
+                                                                        break;
+                                                                    case TransactionsListColumnField.MerchantAccount:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @(context?.MerchantName != null && context.MerchantName.Length > 0 ? context.MerchantName : Strings.Dash)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.Amount:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @Utilities.GetPriceRange(context?.Amount ?? 0m, null)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.ConvenienceFee:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @Utilities.GetPriceRange(context?.ConvenienceFee ?? 0m, null)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.Status:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="@GetStatusStyle(context.Status)">
+                                                                                @GetEnumText(context.Status)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.PaymentType:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @GetEnumText(context.PaymentMethod)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.EmailAddress:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @GetDataOrDash(context.CustomerEmail)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.Last4:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @(context?.LastFour.Length > 0 ? string.Format(Strings.Last4DigitsValue, context?.LastFour) : Strings.Dash)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.CardType:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @GetCardType(context.PaymentSubType)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.AVSResponse:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @GetDataOrDash(context.AvsResponse)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.CVVResponse:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @GetDataOrDash(context.CvvResponse)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.StatusDate:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @GetLocalDateTime(context.StatusDate)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.StatusMessage:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @GetDataOrDash(context.StatusMessage)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.BillingAddress:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @(context.BillingAddress?.ToFullAddress() ?? Strings.Dash)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.Location:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-12-weight-400">
+                                                                                @GetLocationData(context)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.Event:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-12-weight-400">
+                                                                                @GetEventData(context)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.Terminal:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-12-weight-400">
+                                                                                @GetTerminalData(context)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+
+                                                                    case TransactionsListColumnField.Phone:
+                                                                        <MudTd Class="table-row">
+                                                                            <MudText Class="font-14-weight-400">
+                                                                                @GetDataOrDash(context.CustomerPhone)
+                                                                            </MudText>
+                                                                        </MudTd>
+                                                                        break;
+                                                                }
+                                                            }
+                                                        }
+                                                    </RowTemplate>
+                                                    <PagerContent>
+                                                        <MudStack Row="false" Spacing="0">
+                                                            <div class="div-divider-style mb-2" />
+                                                            <MudPagination ShowPreviousButton="true"
+                                                                           ShowNextButton="true"
+                                                                           Style="display:flex;place-content:center;margin:10px 10px 20px 10px;"
+                                                                           Color="Color.Secondary"
+                                                                           BoundaryCount="1"
+                                                                           MiddleCount="3"
+                                                                           Variant="MudBlazor.Variant.Text"
+                                                                           Count="NumberOfPages"
+                                                                           Selected="CurrentPage"
+                                                                           ShowPageButtons="true"
+                                                                           SelectedChanged="PageChanged" />
+                                                        </MudStack>
+                                                    </PagerContent>
+                                                </MudTable>
+                                            </div>
+                                        </div>
+                                    </MudItem>
+                                }
+                                else
+                                {
+                                    <MudItem xs="12">
+                                        <MudStack Row="false" Class="center-horizontal center-vertical py-10" Style="height: 70vh">
+                                            <MudImage Src="@AppStrings.ItemListIconPath" Height="36" Width="36" Style="opacity: 0.3" />
+                                            <MudText Style="font-size: 24px; font-weight: 700; text-align:center; color: #767676; width: 500px;">@Strings.NoTransactionsFound</MudText>
+                                        </MudStack>
+                                    </MudItem>
+                                }
+                            </MudGrid>
+                        </div>
+                    </MudItem>
+                    @*  *@
+                </MudGrid>
+                @if (IsLoading)
+                {
+                    <LoaderComponent IsFullPageLoader="true" />
+                }
+            </div>
+            <MudDrawer Width="350px"
+                       Height="100%"
+                       OverlayAutoClose="false"
+                       Anchor="Anchor.End"
+                       @bind-Open="OpenFilters"
+                       Variant="DrawerVariant.Temporary">
+
+                <MudStack Spacing="0" Class="h-full">
+
+                    <!-- Title Bar -->
+                    <MudStack Row Class="ma-4" AlignItems="AlignItems.Center">
+                        <MudText Typo="Typo.h6" Class="drawer-title">Filters</MudText>
+                        <MudSpacer />
+                        <MudIconButton OnClick="@OnClickOfCloseFilter" Size="Size.Small" Icon="@Icons.Material.Rounded.Close" />
+                    </MudStack>
+
+                    <div class="div-divider-style" />
+
+                    <!-- Scrollable middle section -->
+                    <div style="overflow-y: auto; flex-grow: 1; min-height: 0;">
+                        <!-- Price Range -->
+                        <div class="my-4 mx-2">
+                            <StoreUI.Pages.Pages.CommonComponents.RangeInputComponent @bind-Minimum="@MinimumPrice"
+                                                                                      @bind-Maximum="@MaximumPrice"
+                                                                                      Immediate="true"
+                                                                                      Title="Price Range" />
+                        </div>
+
+                        <div class="div-divider-style mb-4 mt-2" />
+
+                        <MudStack Row="false" Spacing="0" Class="ma-4">
+                            <MudText Class="font-14-weight-700">@Strings.MerchantAndPayment</MudText>
+
+                            <MudText Class="font-12-weight-700 mt-4">@Strings.MerchantAccount</MudText>
+                            <MudAutocomplete Placeholder="@Strings.AllMerchantAccounts"
+                                             AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                             Variant="Variant.Outlined"
+                                             Margin="Margin.Dense"
+                                             Immediate="true"
+                                             Clearable="true"
+                                             MaxItems="100"
+                                             @bind-Value="@SelectedMerchantName"
+                                             SearchFunc="@SearchMerchant"
+                                             ResetValueOnEmptyText="true" />
+
+                            <MudText Class="font-12-weight-700 mt-2">@Strings.PaymentType</MudText>
+                            <MudSelect Variant="Variant.Outlined"
+                                       MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                                       MultiSelection="true"
+                                       Margin="Margin.Dense"
+                                       @bind-Value="@SelectedPaymentType"
+                                       @bind-SelectedValues="@SelectedPaymentTypeOptions"
+                                       Immediate="true"
+                                       Clearable="true"
+                                       Placeholder="@Strings.AllPaymentTypes"
+                                       AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                                @foreach (var text in TransactionApi.GetEnumAndTextList<PaymentMethodType>()!)
+                                {
+                                    <MudSelectItem Class="font-14-weight-400" Value="@text.EnumText">@text.EnumText</MudSelectItem>
+                                }
+                            </MudSelect>
+
+                            <MudText Class="font-12-weight-700 mt-2">@Strings.CardType</MudText>
+                            <MudSelect Variant="Variant.Outlined"
+                                       MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                                       MultiSelection="true"
+                                       Margin="Margin.Dense"
+                                       @bind-Value="@SelectedCardType"
+                                       @bind-SelectedValues="@SelectedCardTypeOptions"
+                                       Immediate="true"
+                                       Clearable="true"
+                                       Placeholder="@Strings.AllCarTypes"
+                                       AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                                @foreach (var text in TransactionApi.GetCardTypes()!)
+                                {
+                                    <MudSelectItem Class="font-14-weight-400" Value="@text.EnumText">@text.EnumText</MudSelectItem>
+                                }
+                            </MudSelect>
+
+                            <MudText Class="font-12-weight-700 mt-2">@Strings.PaymentStatus</MudText>
+                            <MudSelect Variant="Variant.Outlined"
+                                       MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                                       MultiSelection="true"
+                                       Margin="Margin.Dense"
+                                       @bind-Value="@SelectedPaymentStatus"
+                                       @bind-SelectedValues="@SelectedPaymentStatusOptions"
+                                       Immediate="true"
+                                       Clearable="true"
+                                       Placeholder="@Strings.AllStatus"
+                                       AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                                @foreach (var text in TransactionApi.GetEnumAndTextList<TransactionStatus>()!)
+                                {
+                                    <MudSelectItem Class="font-14-weight-400" Value="@text.EnumText">@text.EnumText</MudSelectItem>
+                                }
+                            </MudSelect>
+
+                        </MudStack>
+
+                        <div class="div-divider-style mb-4 mt-2" />
+
+                        <MudStack Row="false" Spacing="0" Class="ma-4">
+
+                            <MudText Class="font-14-weight-700">@Strings.TransactionDetails</MudText>
+
+                            <MudText Class="font-12-weight-700 mt-4">@Strings.TransactionID</MudText>
+                            <MudTextField InputType="InputType.Text"
+                                          InputMode="InputMode.text"
+                                          Clearable="true"
+                                          Immediate="true"
+                                          Variant="Variant.Outlined"
+                                          @bind-Value="@TransactionId"
+                                          Placeholder="@Strings.EnterTransactionID"
+                                          T="string"
+                                          Margin="Margin.Dense" />
+
+                            <MudText Class="font-12-weight-700 mt-2">@Strings.Last4Digits</MudText>
+                            <MudNumericField HideSpinButtons="true"
+                                             InputMode="InputMode.numeric"
+                                             Clearable="true"
+                                             Variant="Variant.Outlined"
+                                             Immediate="true"
+                                             Error="@IsErrorForProperLast4Digit"
+                                             ErrorText="@IsErrorForProperLast4DigitMsg"
+                                             @bind-Value="Last4Digits"
+                                             Placeholder="@Strings.EnterLast4Digits"
+                                             T="string"
+                                             MaxLength="4"
+                                             Margin="Margin.Dense" />
+
+                            <MudText Class="font-12-weight-700 mt-2">@Strings.LastName</MudText>
+                            <MudTextField InputType="InputType.Text"
+                                          InputMode="InputMode.text"
+                                          Clearable="true"
+                                          Immediate="true"
+                                          Variant="Variant.Outlined"
+                                          @bind-Value="@LastName"
+                                          Placeholder="@Strings.EnterLastName"
+                                          T="string"
+                                          Margin="Margin.Dense" />
+
+                            <MudText Class="font-12-weight-700 mt-2">@Strings.Location</MudText>
+                            <MudSelect Variant="Variant.Outlined"
+                                       MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                                       MultiSelection="true"
+                                       Margin="Margin.Dense"
+                                       @bind-Value="@SelectedLocation"
+                                       @bind-SelectedValues="@SelectedLocationOptions"
+                                       Immediate="true"
+                                       Clearable="true"
+                                       Placeholder="@Strings.AllLocations"
+                                       AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                                @foreach (var location in TransactionApi.LocationList!)
+                                {
+                                    <MudSelectItem Class="font-14-weight-400" Value="@location.Name">@location.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+
+                            <MudText Class="font-12-weight-700 mt-2">@Strings.Event</MudText>
+                            <MudSelect Variant="Variant.Outlined"
+                                       MultiSelectionTextFunc="@(new Func<List<string>, string>(GetMultiSelectionString))"
+                                       MultiSelection="true"
+                                       Margin="Margin.Dense"
+                                       @bind-Value="@SelectedEvent"
+                                       @bind-SelectedValues="@SelectedEventOptions"
+                                       Immediate="true"
+                                       Clearable="true"
+                                       Placeholder="@Strings.AllEvents"
+                                       AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                                @foreach (var eventData in TransactionApi.EventsList!)
+                                {
+                                    <MudSelectItem Class="font-14-weight-400" Value="@eventData.Name">@eventData.Name</MudSelectItem>
+                                }
+                            </MudSelect>
+
+                            <MudText Class="font-12-weight-700 mt-2">@Strings.Terminal</MudText>
+                            <MudAutocomplete Placeholder="@Strings.AllTerminals"
+                                             AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                             Variant="Variant.Outlined"
+                                             Margin="Margin.Dense"
+                                             Immediate="true"
+                                             Clearable="true"
+                                             MaxItems="100"
+                                             @bind-Value="@SelectedTerminalName"
+                                             SearchFunc="@SearchTerminal"
+                                             ResetValueOnEmptyText="true" />
+
+                            <MudText Class="font-12-weight-700 mt-2">@Strings.User</MudText>
+                            <MudSelect MultiSelection="true"
+                                       @bind-Value="@SelectedUser"
+                                       @bind-SelectedValues="@SelectedUserList"
+                                       Adornment="Adornment.End"
+                                       Variant="Variant.Outlined"
+                                       Placeholder="@Strings.AllUsers"
+                                       Margin="Margin.Dense"
+                                       Immediate="true"
+                                       Clearable="true"
+                                       AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                                       ToStringFunc="@(location => location.Name)">
+                                @foreach (var location in TransactionApi.UsersList)
+                                {
+                                    <MudSelectItem T="UserModel" Value="@location">
+                                        <MudStack Row="false" Spacing="0">
+                                            <MudText Class="font-14-weight-400"> @location.Name </MudText>
+                                            <MudText Class="font-12-weight-400"> @location.UserId </MudText>
+                                        </MudStack>
+                                    </MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudStack>
+
+                    </div>
+
+                    <div class="div-divider-style mb-4" />
+
+                    <MudStack Row="false" Spacing="0">
+                        <MudText Class="font-14-weight-700 mx-4">@Strings.Other</MudText>
+                        <MudCheckBox Size="Size.Small" Class="ma-3 mb-10" Color="Color.Primary" UncheckedColor="Color.Default" Dense="true" T="bool" @bind-Value="@VoidRefundOnly">
+                            <MudText Class="font-12-weight-700">@Strings.VoidRefundsOnly</MudText>
+                        </MudCheckBox>
+                    </MudStack>
+
+                    <div class="div-divider-style mb-4 mt-2" />
+
+                    <!-- Bottom Action Buttons -->
+                    <MudStack Row Class="px-4 pt-1 mb-5" AlignItems="AlignItems.Center">
+                        <MudSpacer />
+                        <MudButton Class="negative-gray-enabled-button px-5"
+                                   OnClick="@OnClickOfResetFilters">
+                            @Strings.Reset
+                        </MudButton>
+                        <MudButton Class="positive-green-enabled-button px-5"
+                                   OnClick="@OnClickOfApplyFilters">
+                            @Strings.ApplyFilter
+                        </MudButton>
+                    </MudStack>
+
+                </MudStack>
+            </MudDrawer>
+
+        </MudLayout>
+    </MudHidden>
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert>
+        <MudLayout Class="no-print">
+            <center style="margin-top: 200px">
+                <MudText style="color: #007fab; font-weight: 700;" Typo="Typo.h4"> Small screen size view </MudText>
+                <MudText Typo="Typo.h6">This view is not supported in small screen size.</MudText>
+            </center>
+        </MudLayout>
+    </MudHidden>
+</MudBreakpointProvider>
+
+<div class="only-print">
+    <MudLayout Class="screen-background-style pb-8" Style="overflow-y: visible !important; height: 100%;">
+        <MudStack Row="false" Class="screen-white-back my-4 justify-items-center">
+            <MudStack Row="true"
+                      Justify="Justify.SpaceBetween"
+                      AlignItems="AlignItems.Center">
+
+                <MudImage Src="@AppIcons.ImageAssets.StoreWebLogoPath"
+                          Fluid="true"
+                          Width="178"
+                          Height="70"
+                          ObjectFit="@ObjectFit.Cover"
+                          ObjectPosition="ObjectPosition.Center" />
+
+                <MudPaper Outlined="true"
+                          Class="info-container-style">
+                    <MudStack Row="true"
+                              Spacing="3"
+                              AlignItems="AlignItems.Center">
+
+                        <!-- Tenant Info -->
+                        <MudStack Spacing="1">
+                            <MudText Class="font-16-weight-400">@Strings.TenantName</MudText>
+                            <MudText Class="font-16-weight-700">@TerminalData.LocalTerminalConfig.TenantName</MudText>
+                        </MudStack>
+
+                        <!-- Terminal Info -->
+                        <MudStack Spacing="1">
+                            <MudText Class="font-16-weight-400">@Strings.TerminalName</MudText>
+                            <MudText Class="font-16-weight-700">@TerminalData.LocalTerminalConfig.TerminalName</MudText>
+                        </MudStack>
+
+                        <!-- User Info -->
+                        <MudStack Spacing="1">
+                            <MudText Class="font-16-weight-400">@Strings.User</MudText>
+                            <MudText Class="font-16-weight-700">@TerminalData.DataApi.StoreUser.Email</MudText>
+                        </MudStack>
+                    </MudStack>
+                </MudPaper>
+            </MudStack>
+            <MudText Typo="Typo.h5" Class="py-2" Style="font-weight: bold; justify-content:center; display: flex;">@Strings.Transactions</MudText>
+            <MudText Typo="Typo.h5" Class="font-16-weight-400" Style="justify-content:center; display: flex;">(@(string.Format(Strings.GeneratedDate, DateTime.Now)))</MudText>
+            <MudTable Items="@TransactionApi.TransactionsListForPrint"
+                      Dense="true"
+                      Hover="true"
+                      Bordered="false"
+                      Striped="false"
+                      RowClass="table-row"
+                      Class="box-border-style" Style="height: 100% !important;">
+                <ColGroup>
+                    @foreach (var column in TransactionApi.TableColumnFields)
+                    {
+                        if (column.IsSelected)
+                        {
+                            <col style="width: auto; min-width: 50px;" />
+                        }
+                    }
+                </ColGroup>
+                <HeaderContent>
+                    @foreach (var column in TransactionApi.TableColumnFields)
+                    {
+                        if (column.IsSelected)
+                        {
+                            <MudTh Class="table-head font-12-weight-700 align-self-center" Style="width: auto; min-width: 50px;">
+                                @column.ColumnName
+                            </MudTh>
+                        }
+                    }
+                </HeaderContent>
+                <RowTemplate Context="context">
+                    @foreach (var column in TransactionApi.TableColumnFields)
+                    {
+                        if (column.IsSelected)
+                        {
+                            @switch (column.ColumnType)
+                            {
+                                case TransactionsListColumnField.CustomerName:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @GetCustomerName(context)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.TransactionIDAndDateTime:
+                                    <MudTd Class="table-row">
+                                        <MudStack Row="false" Spacing="0" Style="cursor: pointer;">
+                                            <MudText Class="font-12-weight-400">@context?.TransactionId</MudText>
+                                            <MudText Class="font-12-weight-400 date-text-color">
+                                                @GetLocalDateTime(context.TransactionDate)
+                                            </MudText>
+                                        </MudStack>
+                                    </MudTd>
+                                    break;
+                                case TransactionsListColumnField.UserId:
+                                    <MudTd Class="table-row">
+                                        <MudStack Row="false" Spacing="0">
+                                            <MudText Class="font-14-weight-400"> @(context?.UserName != null && context.UserName.Length > 0 ? context.UserName : Strings.Dash)</MudText>
+                                            <MudText Class="font-12-weight-400 date-text-color">
+                                                @(context?.UserId != null && context.UserId.Length > 0 ? context.UserId : Strings.Dash)
+                                            </MudText>
+                                        </MudStack>
+                                    </MudTd>
+                                    break;
+                                case TransactionsListColumnField.MerchantAccount:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @(context?.MerchantName != null && context.MerchantName.Length > 0 ? context.MerchantName : Strings.Dash)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.Amount:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @context?.Amount
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.ConvenienceFee:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @context?.ConvenienceFee
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.Status:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="@GetStatusStyle(context.Status)">
+                                            @GetEnumText(context.Status)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.PaymentType:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @GetEnumText(context.PaymentMethod)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.EmailAddress:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @GetDataOrDash(context.CustomerEmail)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.Last4:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @(context?.LastFour.Length > 0 ? string.Format(Strings.Last4DigitsValue, context?.LastFour) : Strings.Dash)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.CardType:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @GetCardType(context.PaymentSubType)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.AVSResponse:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @GetDataOrDash(context.AvsResponse)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.CVVResponse:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @GetDataOrDash(context.CvvResponse)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.StatusDate:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @GetLocalDateTime(context.StatusDate)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.StatusMessage:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @GetDataOrDash(context.StatusMessage)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.BillingAddress:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @(context.BillingAddress?.ToFullAddress() ?? Strings.Dash)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.Location:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @GetLocationData(context)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.Event:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @GetEventData(context)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.Terminal:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @GetTerminalData(context)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+
+                                case TransactionsListColumnField.Phone:
+                                    <MudTd Class="table-row">
+                                        <MudText Class="font-12-weight-400">
+                                            @GetDataOrDash(context.CustomerPhone)
+                                        </MudText>
+                                    </MudTd>
+                                    break;
+                            }
+                        }
+                    }
+                </RowTemplate>
+            </MudTable>
+        </MudStack>
+    </MudLayout>
+
+</div>

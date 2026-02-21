@@ -1,0 +1,196 @@
+@attribute [Route(Routes.Drawers.OpenOtherDayDrawer)]
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+
+    .other-day-drawer-container {
+        padding: 24px 0;
+    }
+
+    .title-style {
+        font-size: 22px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .calender-tabs-style {
+        border-color: @AppColors.LighterGray;
+        border-radius: 2px;
+        border-width: 1px;
+        padding: 3px;
+        margin-left: auto;
+        align-items: stretch;
+    }
+
+    .calender-selected-button-style {
+        border-radius: 2px;
+        color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreenHighTranparent;
+        padding: 10px 24px;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: none;
+    }
+
+    .calender-button-style {
+        border-radius: 2px;
+        color: @AppColors.LighterBlack;
+        padding: 10px 24px;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: none;
+    }
+
+    .other-day-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+    }
+
+    .drawer-calender-item-chip-style {
+        background-color: @AppColors.IntenseGrey;
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.White;
+    }
+
+    .drawer-history-container {
+        height: 692px;
+    }
+
+    .screen-background {
+        padding: 0;
+        height: 100vh;
+        overflow-y: auto;
+        background-color: @AppColors.ScreenBackgroundGray;
+    }
+
+    .white-background-bordered-card {
+        background-color: @AppColors.White;
+        border-width: 1px;
+        border-color: @AppColors.LighterGray;
+        border-radius: 4px;
+        margin-bottom: 24px;
+        padding: 12px;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding: 0px;
+        margin: 0px;
+    }
+
+    .center-vertical {
+        align-content: center;
+        align-self: center;
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .other-drawer-back-arrow {
+        color: @AppColors.VeryDarkShade;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding: 0px;
+        margin: 0px;
+        overflow: hidden;
+    }
+</style>
+
+<MudBreakpointProvider OnBreakpointChanged="OnBreakPointChanged">
+    <MudStack Spacing="0" Row="false" Class="screen-background">
+
+        <div style="margin:24px;">
+            <MudGrid Spacing="3"
+                     Class="white-background-bordered-card other-day-drawer-container">
+
+                <!-- Title -->
+                <MudItem xs="12">
+                    <MudText Class="title-style">
+                        <MudIconButton Icon="@Icons.Material.Rounded.ArrowBack" Size="Size.Small"
+                                       OnClick="@Cancel" /> @Strings.OpenOtherDayDrawer
+                    </MudText>
+                </MudItem>
+
+                <!-- Divider -->
+                <MudItem xs="12">
+                    <div class="other-day-divider-style"></div>
+                </MudItem>
+
+                <MudBreakpointProvider>
+                    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+                        <MudItem xs="@(ShowDrawerHistory ? 7 : 12)"
+                                 lg="@(ShowDrawerHistory ? 8 : 12)"
+                                 xl="@(ShowDrawerHistory ? 9 : 12)">
+                            <OtherDayCalendar T="CalenderItem"
+                                              Elevation="0"
+                                              Items="@DrawersCalendarItems"
+                                              ShowTodayButton="true"
+                                              ShowWeek="false"
+                                              ShowDay="false"
+                                              bind-CurrentDay="@UserToday"
+                                              ButtonVariant="Variant.Outlined"
+                                              Color="Color.Primary"
+                                              MonthCellMinHeight="60"
+                                              CellClicked="OnDateSelection"
+                                              Outlined="true"
+                                              Height="680"
+                                              HighlightToday="false"
+                                              SelectedDay="@SelectedDate"
+                                              DateRangeChanged="DateRangeChanged"
+                                              OnMonthAddAction="OnMonthCellAddAction"
+                                              ShowCompactCellContent="ShowCompactCellContent"
+                                              ShowAddIcon="ShowQuickAddDrawerButton">
+                                <MonthTemplate>
+
+                                    @if (ShowCompactCellContent)
+                                    {
+                                        <MudChip T="string"
+                                                 Class="drawer-calender-item-chip-style">
+                                            @context.Text
+                                        </MudChip>
+                                    }
+                                    else
+                                    {
+                                        <MudChip T="string"
+                                                 Class="drawer-calender-item-chip-style">
+                                            @($"{context.Text} Drawers")
+                                        </MudChip>
+                                    }
+                                </MonthTemplate>
+                            </OtherDayCalendar>
+                        </MudItem>
+
+                        @if (ShowDrawerHistory)
+                        {
+                            <MudItem xs="5"
+                                     lg="4"
+                                     xl="3"
+                                     Class="drawer-history-container">
+                                <DrawerHistoryPanel Drawers="@DrawersForSelectedDate"
+                                                    OnDrawerAction="OnDrawerAction"
+                                                    OnOpenNewDrawer="OpenNewOtherDayDrawer"
+                                                    HistoryDate="@(SelectedDate ?? DateOnly.FromDateTime(DateTime.Now))" />
+                            </MudItem>
+                        }
+                    </MudHidden>
+                    <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+                        <center style="margin-top: 150px; margin-bottom: 150px;">
+                            <MudText style="color: #007fab; font-weight: 700;" Typo="Typo.h6">
+                                Small screen size
+                                view
+                            </MudText>
+                            <MudText Typo="Typo.body1">This view is not supported in small screen size.</MudText>
+                        </center>
+                    </MudHidden>
+                </MudBreakpointProvider>
+            </MudGrid>
+        </div>
+    </MudStack>
+    @if (IsLoading)
+    {
+        <LoaderComponent IsFullPageLoader="true" />
+    }
+</MudBreakpointProvider>

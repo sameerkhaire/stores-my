@@ -1,0 +1,179 @@
+﻿@using System.ComponentModel.DataAnnotations
+@using MudBlazor.Utilities
+@using System.Linq.Expressions
+@inherits MudComponentBase
+
+<style>
+    .label {
+        font-size: 12px;
+        font-weight: bold;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .text-field {
+        font-size: 16px;
+        font-weight: normal;
+        color: @AppColors.TextColor;
+    }
+
+        .text-field input,
+        .text-field textarea {
+            margin: 0px !important;
+            padding: 8px 12px !important;
+        }
+
+            .text-field input::placeholder {
+                font-size: 16px;
+                font-weight: normal;
+                opacity: 1 !important;
+                color: @AppColors.Black_64_visible !important;
+            }
+
+    .required:after {
+        content: "*";
+        color: red;
+        margin-left: 2px;
+    }
+
+    .mud-input-control.no-margin {
+        margin: 0 !important;
+    }
+</style>
+
+<MudStack Spacing="1" Class="@Class" Style="@Style">
+
+    <!-- Label for the input field, with required indicator if needed -->
+    <MudText Typo="Typo.body2" Class="@LabelStyleClass">@Label</MudText>
+
+    <!-- Main text field input, supports adornments, placeholder, and multi-line -->
+    <MudTimePicker AmPm="@AmPm"
+                   Time="@Time"
+                   @ref="_picker"
+                   AutoClose="@false"
+                   Editable="@Editable"
+                   Disabled="@Disabled"
+                   Margin="Margin.Dense"
+                   ErrorText="@ErrorText"
+                   Adornment="@Adornment"
+                   TimeFormat="@TimeFormat"
+                   Placeholder="@Placeholder"
+                   Variant="Variant.Outlined"
+                   TimeChanged="@TimeChanged"
+                   Class="@TextFieldStyleClass"
+                   AdornmentIcon="@AdornmentIcon"
+                   PickerVariant="@PickerVariant"
+                   Error="@(!string.IsNullOrEmpty(ErrorText))">
+        @* <PickerActions>
+            <MudButton Variant="Variant.Outlined" Color="Color.Secondary" Style="font-weight: 700;" OnClick="@(() => _picker?.CloseAsync(false))">@Strings.Cancel</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Secondary" Style="font-weight: 700;" OnClick="@(() => _picker?.CloseAsync())">@Strings.Ok</MudButton>
+        </PickerActions> *@
+    </MudTimePicker>
+</MudStack>
+
+@code {
+    private MudTimePicker? _picker;
+
+    /// <summary>
+    /// <summary>
+    /// Indicates whether the time picker uses AM/PM format (12-hour) or 24-hour format.
+    /// </summary>
+    [Parameter] public bool AmPm { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the number of lines for the text field (1 for single-line, >1 for multi-line).
+    /// </summary>
+    [Parameter] public int Lines { get; set; } = 1;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether editing the time value is allowed.
+    /// </summary>
+    [Parameter] public bool Editable { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the input field is disabled.
+    /// </summary>
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether value changes are sent immediately as the user types.
+    /// </summary>
+    [Parameter] public bool Immediate { get; set; }
+
+    /// <summary>
+    /// Gets or sets the value of the time field.
+    /// </summary>
+    [Parameter] public TimeSpan? Time { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether to show a required indicator on the label.
+    /// </summary>
+    [Parameter] public bool IsRequired { get; set; }
+
+    /// <summary>
+    /// Gets or sets the placeholder text for the input field.
+    /// </summary>
+    [Parameter] public string? Placeholder { get; set; }
+
+    /// <summary>
+    /// Gets or sets the optional text to show as an adornment (e.g., units).
+    /// </summary>
+    [Parameter] public string? AdornmentText { get; set; }
+
+    /// <summary>
+    /// Gets or sets the optional icon to show as an adornment.
+    /// </summary>
+    [Parameter] public string? AdornmentIcon { get; set; }
+
+    /// <summary>
+    /// Gets or sets the maximum allowed length for the input.
+    /// </summary>
+    [Parameter] public int MaxLength { get; set; } = 524288;
+
+    /// <summary>
+    /// Gets or sets the format string for displaying time.
+    /// </summary>
+    [Parameter] public string TimeFormat { get; set; } = "hh:mm tt";
+
+    /// <summary>
+    /// Gets or sets the error message to display below the input field.
+    /// </summary>
+    [Parameter] public string ErrorText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the adornment position for the input field.
+    /// </summary>
+    [Parameter] public Adornment Adornment { get; set; } = Adornment.End;
+
+    /// <summary>
+    /// Event callback for when the time value changes.
+    /// </summary>
+    [Parameter] public EventCallback<TimeSpan?> TimeChanged { get; set; }
+
+    /// <summary>
+    /// Gets or sets the label to display above the input (required).
+    /// </summary>
+    [Parameter, Required] public string Label { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the picker variant for the time picker dialog.
+    /// </summary>
+    [Parameter] public PickerVariant PickerVariant { get; set; } = PickerVariant.Dialog;
+
+    /// <summary>
+    /// Gets the CSS class for the label, adds 'required' if <see cref="IsRequired"/> is true.
+    /// </summary>
+    private string LabelStyleClass =>
+        new CssBuilder()
+            .AddClass("label")
+            .AddClass("required", IsRequired)
+            .ToString();
+
+    /// <summary>
+    /// Gets the CSS class for the text field, adds placeholder styling if needed.
+    /// </summary>
+    private string TextFieldStyleClass =>
+        new CssBuilder()
+            .AddClass("no-margin")
+            .AddClass("text-field")
+            .ToString();
+}

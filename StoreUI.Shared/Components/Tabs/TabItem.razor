@@ -1,0 +1,122 @@
+<style>
+    
+    .tab-item-container {
+        display: flex;
+        flex-wrap: nowrap;
+        padding: 0;
+    }
+
+    .tab-item-container.flexible {
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: 0;
+        min-width: 0;
+    }
+
+    .tab-item-container.scrollable {
+        flex-grow: 0;
+        flex-shrink: 0;
+    }
+
+    .tab-text-style {
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: none;
+        color: @AppColors.LighterBlack;
+        max-lines: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .tab-sub-text-style{
+        text-transform: none;
+        color: @AppColors.LighterBlack;
+        max-lines: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .tab-text-style.active {
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .tab-text-style.error {
+        color: @AppColors.Red;
+    }
+
+    .tab-badge-style {
+        background-color: @AppColors.BackgroundGrey;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    .tab-button-style {
+        border-radius: 2px;
+        padding: 8px;
+        background-color: transparent !important;
+    }
+
+    .tab-button-style.active {
+        border-radius: 2px;
+        background-color:  @AppColors.SecondaryGreen_9 !important;
+    }
+    
+    .tab-item-divider {
+        background-color: @AppColors.LighterGray;
+        height: 70%;
+        width: 2px;
+        align-self: center;
+    }
+
+</style>
+
+<MudStack Class="@ContainerClass"
+          Spacing="0"
+          StretchItems="StretchItems.Start"
+          AlignItems="AlignItems.Stretch"
+          Row="true">
+
+    <!-- Tab Button -->
+    <MudButton Variant="Variant.Filled"
+               Class="@ButtonClass"
+               DropShadow="false"
+               OnClick="@HandleClick">
+        <MudStack Row="true"
+                  Spacing="1"
+                  AlignItems="AlignItems.Center"
+                  Justify="Justify.Center">
+
+            @if (IsShowErrorIconOnTab)
+            {
+                <MudIcon Icon="@Icons.Material.Rounded.WarningAmber" Color="Color.Error" />
+            }
+
+            <MudStack Row="false" Spacing="0">
+                <MudText Class="@TextClass">@Title</MudText>
+                <MudText Class="@SubTextClass">@SubTitle</MudText>
+            </MudStack>
+
+            <!-- Badge -->
+            @if (BadgeTemplate != null)
+            {
+                @BadgeTemplate
+            }
+            else if (!string.IsNullOrEmpty(BadgeData))
+            {
+                <MudChip T="string"
+                         Class="@ComputedBadgeClass"
+                         Value="@BadgeData"/>
+            }
+            
+        </MudStack>
+    </MudButton>
+    
+    <!-- Vertical Divider -->
+    @if (ShowDivider)
+    {
+        <div class="tab-item-divider"></div>
+    }
+
+</MudStack>

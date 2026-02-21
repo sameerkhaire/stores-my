@@ -1,0 +1,111 @@
+﻿@using StoresUI.Shared.Resources
+
+
+<MudStack Class="px-2">
+
+    <MudText Typo="Typo.subtitle2" Style="font-weight: bold;">@Title</MudText>
+
+    <MudStack Row AlignItems="AlignItems.Center">
+
+        <MudStack Spacing="0">
+
+            <MudText Typo="Typo.body2" Style="font-size: 12px; font-weight: bold;">Minimum</MudText>
+
+            <MudNumericField T="string"
+                             @bind-Value="Minimum"
+                             Immediate="@Immediate"
+                             Margin="Margin.Dense"
+                             InputMode="InputMode.numeric"
+                             MaxLength="7"
+                             HideSpinButtons="true"
+                             Style="font-size: 14px;"
+                             Placeholder="00"
+                             Variant="Variant.Outlined"
+                             Adornment="Adornment.Start"
+                             AdornmentText="$" />
+
+        </MudStack>
+
+
+        @*<LabeledInputTextField @key="123" @bind-Text="@Minimum" Label="Minimum" Placeholder="00" AdornmentText="$" MaxLength="7" />*@
+
+        <div style="height: 2px; width: 16px;margin-top:16px; background-color: @StoresUI.Shared.AppColors.DarkGrayColor" />
+
+        @*<LabeledInputTextField @key="456" @bind-Text="@Maximum"  Label="Maximum" Placeholder="00" AdornmentText="$" MaxLength="7" />*@
+
+
+        <MudStack Row AlignItems="AlignItems.Center">
+
+            <MudStack Spacing="0">
+
+                <MudText Typo="Typo.body2" Style="font-size: 12px; font-weight: bold;">Maximum</MudText>
+
+                <MudNumericField T="string"
+                                 @bind-Value="Maximum"
+                                 Immediate="@Immediate"
+                                 Margin="Margin.Dense"
+                                 InputMode="InputMode.numeric"
+                                 MaxLength="7"
+                                 HideSpinButtons="true"
+                                 Style="font-size: 14px;"
+                                 Placeholder="00"
+                                 Variant="Variant.Outlined"
+                                 Adornment="Adornment.Start"
+                                 AdornmentText="$" />
+
+            </MudStack>
+
+        </MudStack>
+
+    </MudStack>
+</MudStack>
+
+@code {
+
+    [Parameter]
+    public string Title { get; set; } = "";
+
+    private string minimum = string.Empty;
+
+    [Parameter]
+    public bool Immediate { get; set; } = false;
+
+    [Parameter]
+    public string Minimum
+    {
+        get => minimum;
+        set
+        {
+            if (minimum != value)
+            {
+                minimum = value;
+                MinimumChanged.InvokeAsync(value);
+                Console.WriteLine("Minimum updated");
+            }
+        }
+    }
+
+    private string maximum = string.Empty;
+
+    [Parameter]
+    public string Maximum
+    {
+        get => maximum;
+        set
+        {
+            if (maximum != value)
+            {
+                maximum = value;
+                MaximumChanged.InvokeAsync(value);
+                Console.WriteLine("aximum updated");
+            }
+        }
+    }
+
+    [Parameter]
+    public EventCallback<string> MinimumChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<string> MaximumChanged { get; set; }
+
+}

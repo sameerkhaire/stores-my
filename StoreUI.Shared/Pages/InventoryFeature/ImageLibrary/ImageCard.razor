@@ -1,0 +1,200 @@
+@using StoreUI.Pages.Pages.InventoryFeature.ImageLibrary
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using MudBlazor
+@using Microsoft.AspNetCore.Components
+@using StoreUI.Pages.Pages.CommonComponents
+
+<style>
+  .card { border:1px solid @AppColors.BorderColor; border-radius:10px; overflow:hidden; background:@AppColors.White; }
+  .thumb { position:relative; width:100%; height:180px; overflow:hidden; background:#f6f7f8; }
+  .thumb img { width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
+  .busy {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.65); z-index:3;
+  }
+
+  .checkbox-overlay { width:20px; height:20px; border-radius:4px; position:absolute; top:10px; left:10px; box-sizing:border-box; cursor:pointer; z-index:2; }
+  .checkbox-overlay.unchecked { background-color:#FFF; border:1px solid #647077; }
+  .checkbox-overlay.checked { background-color:#287F74; border:1px solid #287F74; }
+  .checkbox-overlay.checked::after { content:''; position:absolute; left:6px; top:2px; width:6px; height:10px; border:solid white; border-width:0 2px 2px 0; transform:rotate(45deg); }
+
+  .chip-no-hover, .chip-no-hover:hover, .chip-no-hover:active, .chip-no-hover:focus { box-shadow:none !important; cursor:default !important; opacity:1 !important; transition:none !important; outline:none !important; user-select:text !important; }
+  .chip-no-hover .mud-chip-ripple, .chip-no-hover:active::after, .chip-no-hover:focus::after, .chip-no-hover::after { display:none !important; background:none !important; }
+
+  .overlay-right { position:absolute; top:10px; right:10px; z-index:2; display:flex; gap:6px; background:transparent; }
+  .overlay-right .mud-icon-button { background:rgba(255,255,255,.95); border-radius:8px; width:34px; height:34px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .overlay-right .mud-icon-button.icon-pill--danger { color:#FFFFFF !important; background:#1F2830 !important; }
+  .overlay-right .mud-icon-button.icon-pill--danger:hover,
+  .overlay-right .mud-icon-button.icon-pill--danger:focus,
+  .overlay-right .mud-icon-button.icon-pill--danger:active { color:#FFFFFF !important; background:#1F2830 !important; box-shadow:0 1px 2px rgba(0,0,0,.12); }
+
+  .body { padding:12px 14px 16px 14px; }
+  .title { font-weight:700; font-size:17px; margin:6px 0 8px 0; }
+  .meta { color:#68707A; font-size:12px; margin:8px 0; display:flex; justify-content:space-between; }
+  .tags { display:flex; flex-wrap:wrap; gap:8px; }
+</style>
+
+<div class="card">
+  <div class="thumb">
+    @if (!Model.IsEditing)
+    {
+      <div class="checkbox-overlay @(IsSelected ? "checked" : "unchecked")"
+           title="Select"
+           @onclick:stopPropagation="true"
+           @onclick="ToggleSelect">
+      </div>
+    }
+
+    <div class="overlay-right">
+      @if (Model.IsEditing)
+      {
+        <MudButton Size="Size.Small"
+                   Variant="Variant.Filled"
+                   Style="background:#287F74; color:#fff; border-radius:8px;"
+                   Disabled="@Model.IsSaving"
+                   Ripple="false"
+                   OnClick="@(() => OnSave.InvokeAsync(Model))">
+          <MudIcon Icon="@AppIcons.Outlined.Check" Size="Size.Small" Class="mr-1" />
+          @Strings.Save
+        </MudButton>
+
+        <MudIconButton Icon="@Icons.Material.Filled.Close"
+                       Color="Color.Default"
+                       Size="@Size.Small"
+                       Class="icon-pill--danger"
+                       Ripple="false"
+                       OnClick="@(() => Cancel())"
+                       Disabled="@Model.IsSaving" />
+      }
+      else
+      {
+        <MudIconButton Icon="@AppIcons.Outlined.Edit"
+                       Color="Color.Default"
+                       Size="@Size.Small"
+                       Ripple="false"
+                       OnClick="@(() => EnterEdit())"
+                       Disabled="@Model.IsDeleting" />
+        <MudIconButton Icon="@AppIcons.Outlined.Delete"
+                       Color="Color.Default"
+                       Size="@Size.Small"
+                       Class="icon-pill--danger"
+                       Ripple="false"
+                       OnClick="@(() => OnDelete.InvokeAsync())"
+                       Disabled="@Model.IsDeleting" />
+      }
+    </div>
+
+    @if (_thumbLoading || IsPageLoading || Model.IsSaving)
+    {
+      <div class="busy">
+        <LoaderComponent MarginTopPercentage="0" />
+      </div>
+    }
+
+    <img src="@Model.Url"
+         alt="@Model.Name"
+         @onload="() => _thumbLoading = false"
+         @onerror="() => _thumbLoading = false" />
+  </div>
+
+  <div class="body">
+    @if (!Model.IsEditing)
+    {
+      <MudText Class="title">@Model.Name</MudText>
+      <div class="meta">
+        <span>@($"{Math.Max(1, Model.SizeBytes / 1024)} KB")</span>
+        <span>@((MarkupString)$"{Model.Width}&times;{Model.Height}")</span>
+      </div>
+      <div class="tags">
+        @foreach (var tag in Model.Tags)
+        {
+          <MudChip T="string"
+                   Class="chip-no-hover"
+                   Style="color:#13181D; font-weight:400; font-size:12px; background-color:#5E779117; margin:2px;"
+                   Size="Size.Small">@tag.Trim()</MudChip>
+        }
+      </div>
+    }
+    else
+    {
+      <MudTextField T="string"
+                    @bind-Value="Model.EditName"
+                    Placeholder=@Strings.ImageName
+                    Variant="Variant.Outlined"
+                    Margin="Margin.Dense"
+                    FullWidth="true"
+                    MaxLength="50"
+                    OnKeyDown="HandleNameKeyDown"
+                    Immediate="true" />
+      @if (!string.IsNullOrWhiteSpace(Model.Errors.Name))
+      {
+        <MudText Style="color:#EB3C3C; font-size:12px; margin-top:4px;">@Model.Errors.Name</MudText>
+      }
+
+      <div class="meta">
+        <span>@($"{Math.Max(1, Model.SizeBytes / 1024)} KB")</span>
+       <span>@((MarkupString)$"{Model.Width}&times;{Model.Height}")</span>
+      </div>
+
+      <LabeledChipInput
+          Placeholder=@Strings.ImageTagPlaceholder
+          Values="@Model.EditTags"
+          ValuesChanged="@(tags => { Model.EditTags = new List<string>(tags); Model.Errors.Tags = null; StateHasChanged(); })"
+          MaxLength="25"
+          Immediate="true"
+          ValidationPredicate="@(TagIsValid)"
+          FieldClass="no-margin" />
+      @if (!string.IsNullOrWhiteSpace(Model.Errors.Tags))
+      {
+        <MudText Style="color:#EB3C3C; font-size:12px; margin-top:4px;">@Model.Errors.Tags</MudText>
+      }
+      @if (!string.IsNullOrWhiteSpace(Model.Errors.Api))
+      {
+        <MudText Style="color:#EB3C3C; font-size:12px; margin-top:4px;">@Model.Errors.Api</MudText>
+      }
+    }
+  </div>
+</div>
+
+@code {
+  [Parameter] public ImageCardVM Model { get; set; } = default!;
+  [Parameter] public bool IsSelected { get; set; }
+  [Parameter] public EventCallback<bool> SelectedChanged { get; set; }
+  [Parameter] public EventCallback<ImageCardVM> OnSave { get; set; }
+  [Parameter] public EventCallback OnDelete { get; set; }
+  [Parameter] public bool IsPageLoading { get; set; }
+
+  private bool _thumbLoading = true;
+
+private void EnterEdit()
+{
+    // initialize edit buffers from current saved values
+    Model.EditName = Model.Name;
+    Model.EditTags = new List<string>(Model.Tags);
+    Model.Errors.Name = null;
+    Model.Errors.Tags = null;
+    Model.Errors.Api  = null;
+    Model.IsEditing = true;
+}
+
+private void Cancel()
+{
+    // discard in-progress edits and restore buffers
+    Model.EditName = Model.Name;
+    Model.EditTags = new List<string>(Model.Tags);
+    Model.Errors.Name = null;
+    Model.Errors.Tags = null;
+    Model.Errors.Api  = null;
+    Model.IsSaving = false;
+    Model.IsEditing = false;
+}
+  private Task ToggleSelect() => SelectedChanged.InvokeAsync(!IsSelected);
+  private static bool TagIsValid(string text) => !string.IsNullOrWhiteSpace(text) && text.Trim().Length <= 25;
+
+   private async Task HandleNameKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !Model.IsSaving)
+            await OnSave.InvokeAsync(Model);
+    }
+}

@@ -1,0 +1,60 @@
+<style>
+
+    .card-style {
+        flex: 1;
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.BackgroundGreyDark;
+        border-radius: 4px;
+        padding: 16px;
+    }
+
+    .title-label {
+        color: @AppColors.TextColor;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .highlighted-label-style {
+        font-weight: 400 !important;
+        font-size: 12px;
+        color: @AppColors.GreyColor;
+        text-align: center;
+    }
+
+</style>
+
+<MudPaper Outlined="true"
+          Class="@CardClass">
+
+    <MudStack Row="false"
+              Spacing="6">
+
+        <!--Title-->
+        <MudStack Row="true"
+                  Spacing="2"
+                  AlignItems="AlignItems.Center"
+                  StretchItems="StretchItems.End">
+
+            <MudIcon Icon="@StartIcon"
+                     Size="Size.Small"/>
+
+            <MudText Class="title-label">@Title</MudText>
+
+        </MudStack>
+
+        <!-- Empty Content -->
+        @if (ShowEmptyContent)
+        {
+            <MudContainer MaxWidth="MaxWidth.Medium">
+                <MudText Class="highlighted-label-style">@Strings.NoData</MudText>
+            </MudContainer>
+        }
+        else
+        {
+            <!-- Content -->
+            @ChildContent
+        }
+
+    </MudStack>
+
+</MudPaper>

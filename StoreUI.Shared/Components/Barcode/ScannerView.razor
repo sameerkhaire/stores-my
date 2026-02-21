@@ -1,0 +1,68 @@
+﻿@using ZXingBlazor.Components
+
+<style>
+
+    .scanner-view-camera-switch {
+        position: absolute;
+        background-color: white;
+        height: 42px;
+        width: 42px;
+        border-radius: 4px;
+        top: 10px;
+        right: 182px;
+        fill: @(AppColors.Black_64_visible) !important;
+    }
+
+    .scanner-view-camera-select-wrapper {
+        width: 0;
+        height: 0;
+        background-color: transparent;
+        display: flex; /* Kept hidden */
+        place-items: center;
+        overflow: hidden;
+        position: absolute;
+        bottom: 0;
+    }
+
+</style>
+
+<MudLayout>
+    @if (ShowScanner)
+    {
+        <BarcodeReader ScanResult="OnResult"
+                       OnError="@OnError"
+                       Close="CloseScanner"
+                       Decodeonce="false"
+                       SaveDeviceID="false"
+                       UseBuiltinDiv="false"
+                       @ref="barcodeReaderCustom"/>
+        <div @ref="barcodeReaderCustom.Element">
+            <div>
+
+                <div>
+                    <video id="video" playsinline autoplay style="width:700px;height:450px"></video>
+                </div>
+                
+                <!-- The following div is used to select the camera source handle from the library side -->
+                <div data-action="sourceSelectPanel" style="display:none">
+
+                    <MudIconButton Icon="@AppIcons.Outlined.CameraSwitch"
+                                   OnClick="@OnCameraSwitch"
+                                   Class="scanner-view-camera-switch"/>
+
+                    <div class="scanner-view-camera-select-wrapper">
+                        <select data-action="sourceSelect"
+                                style="height:30px;width:328px; font-size:12px; padding:5px; text-align:center;"
+                                class="form-control">
+                        </select>
+                    </div>
+                </div>
+                <button style="display:none" data-action="startButton">Scan</button>
+                <button style="display:none" data-action="resetButton">Reset</button>
+                <button style="display:none" @onclick="(async () => await barcodeReaderCustom.Reload())">Reload</button>
+                <button style="display:none" type="button" data-action="closeButton">Close</button>
+            </div>
+        </div>
+    }
+
+</MudLayout>

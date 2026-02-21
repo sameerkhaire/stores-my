@@ -1,0 +1,17 @@
+﻿<MudNavMenu>
+    <MudNavLink Href="/" Icon="@Icons.Material.Filled.Home" Match="NavLinkMatch.All">Home</MudNavLink>
+    <MudNavLink Href="/counter" Icon="@Icons.Material.Filled.Numbers" Match="NavLinkMatch.All">counter</MudNavLink>
+    <MudNavLink Href="/weather" Icon="@Icons.Material.Filled.Cloud" Match="NavLinkMatch.Prefix">Weather</MudNavLink>
+    <MudNavGroup Title="Payment Process" Icon="@Icons.Material.Filled.Payments" Expanded="true">
+        <MudNavLink Href="/PaymentProcess" Icon="@Icons.Material.Filled.CreditCard" Match="NavLinkMatch.Prefix"> Credit Card Payment</MudNavLink>
+    </MudNavGroup>
+    <MudNavGroup Title="Cart Payment" Icon="@Icons.Material.Filled.ShoppingCart" Expanded="true">
+        <MudNavLink Href="/ManageICFCharges" Icon="@Icons.Material.Filled.CreditCard" Match="NavLinkMatch.Prefix"> ICF Charges</MudNavLink>
+        <MudNavLink Href="/LegalEntity" Icon="@Icons.Material.Filled.CreditCard" Match="NavLinkMatch.Prefix">Legal Entity</MudNavLink>
+    </MudNavGroup>
+    <MudNavGroup Title="Culture">
+        <MudNavLink Href="/CultureServer" Match="NavLinkMatch.All">Culture Server (Non-MAUI)</MudNavLink>
+        <MudNavLink Href="/CultureClient" Match="NavLinkMatch.All">Culture Client (Non-MAUI)</MudNavLink>
+    </MudNavGroup>
+    <MudNavLink Href="/StyleGuide" Match="NavLinkMatch.Prefix">StyleGuide</MudNavLink>
+</MudNavMenu>

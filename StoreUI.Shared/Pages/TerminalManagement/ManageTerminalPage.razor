@@ -1,0 +1,348 @@
+﻿@attribute [Route(Routes.Terminal.Terminals)]
+
+@using StoreInterface.Models.Terminal
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+    .background-blur-class {
+        backdrop-filter: blur(5px);
+    }
+
+    .root-screen-background {
+        padding: 16px;
+        background-color: @AppColors.ScreenBackgroundGray;
+        height: calc((100vh) - (var(--mud-appbar-height)) - (var(--mud-appbar-height) / 4) + (30px));
+    }
+
+    .white-background-flat-card {
+        height: 100%;
+        padding: 16px;
+        overflow-y: auto;
+        border-radius: 4px;
+        background-color: @AppColors.White;
+    }
+
+    .div-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+    }
+
+    .center-vertical {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        align-self: center;
+    }
+
+    .center-horizontal {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        justify-items: center;
+        justify-self: center;
+    }
+
+    .end-horizontal {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: right;
+        justify-items: right;
+        justify-self: right;
+    }
+
+    .secondary-color {
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .white-color {
+        color: @AppColors.White;
+    }
+
+    .items-table-header-style {
+        font-weight: 600;
+        background-color: @AppColors.NegativeButtonBackGray;
+        color: @AppColors.PrimaryGray;
+    }
+
+    .header-text-style {
+        padding: 4px;
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    .cell-text-style {
+        font-size: 14px;
+        font-weight: 400;
+        word-wrap: break-word;
+    }
+
+    .set-content-equal-legth {
+        width: 20%;
+    }
+
+    .mud-icon-root {
+        padding: 0px !important;
+    }
+
+    .column-header,
+    .sortable-column-header {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    #disabled-green-colored-button {
+        background-color: @AppColors.SecondaryGreenHighTranparent;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.SecondaryGreenLowTranparent;
+        width: auto;
+        height: 38px;
+        gap: 0px;
+        opacity: 0.5;
+    }
+
+    #delete-item-button-style {
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 38px;
+        background-color: @AppColors.RustyRed;
+        border-color: @AppColors.Red;
+        color: @AppColors.Red;
+        border-width: 2px;
+    }
+
+    .grid-container-small-size {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid-item {
+        text-align: center;
+    }
+
+    .header {
+        font-weight: bold;
+        background-color: #DADADA;
+        color: #424449;
+    }
+
+    .default-btn {
+        padding: 2px 7px;
+        background-color: #f5f8fc;
+        color: #4a74a8;
+        font-size: 12px;
+        width: fit-content;
+        border-radius: 15px;
+        margin: 0px 5px;
+    }
+
+    .allocate {
+        height: 32px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 0px 12px;
+        border-radius: 16px;
+        text-transform: none;
+        color: @AppColors.BlueColor;
+        background-color: @AppColors.BlueColorHighTransparent;
+        --mud-palette-action-default-hover: @AppColors.BlueColorHighTransparent;
+    }
+    
+    .allocate.disabled {
+        opacity: 0.32;
+        color: @AppColors.BlueColor !important;
+        background-color: @AppColors.BlueColorHighTransparent !important;
+        cursor: not-allowed;
+        pointer-events: auto;
+    }
+
+    .allocated {
+        height: 32px;
+        font-size: 12px;
+        color: @AppColors.FeedbackTextPositveIntense;
+        font-weight: 600;
+        padding: 0px 8px;
+        border-radius: 16px;
+        text-transform: none;
+        align-content: center;
+        background-color: #9CDD9317;
+        --mud-palette-action-default-hover: #9CDD9317;
+    }
+
+    .deallocate {
+        height: 32px;
+        min-width: 0px;
+        padding: 8px 12px;
+        border-radius: 16px;
+        color: @AppColors.TextColor;
+        background-color: @AppColors.BackgroundGrey;
+        --mud-palette-action-default-hover: @AppColors.BackgroundGrey;
+    }
+</style>
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert>
+        <MudLayout Class="root-screen-background">
+            <div class="white-background-flat-card">
+                <MudGrid Spacing="0" Class="center-vertical">
+                    <MudItem xs="6">
+                        <MudText Typo="Typo.h5" Style="font-weight: bold">@Strings.ManageTerminals</MudText>
+                    </MudItem>
+                    <MudItem xs="6" Class="d-flex justify-end">
+                        @if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.TerminalCreate]))
+                        {
+                            <MudStack Row Spacing="3">
+                                <StoreButton AriaLabel="@Strings.AddTerminal"
+                                             StartIcon="@AppIcons.Outlined.Plus"
+                                             OnClick="@(() => OnAddOrEditTerminal(null))">
+                                    @Strings.AddTerminal
+                                </StoreButton>
+                            </MudStack>
+                        }
+                    </MudItem>
+                    <MudItem xs="12">
+                        <div class="div-divider-style mb-4 mt-2" />
+                    </MudItem>
+                    <MudItem sm="5" md="3">
+
+                        <SearchField Placeholder="@Strings.SearchText"
+                                     Variant="MudBlazor.Variant.Outlined"
+                                     SearchTextChanged="@OnSearchTextChanged"
+                                     FullWidth="false"
+                                     IsShowProgressIndicator="@GetIsShowLoader()"
+                                     Immediate="true" />
+                    </MudItem>
+                    @if (Terminals.Count > 0)
+                    {
+                        <MudItem xs="12">
+                            <MudTable ReadOnly
+                                      Height="70vh"
+                                      Items="@Terminals"
+                                      @ref="_terminalsGrid"
+                                      HeaderClass="header"
+                                      SelectOnRowClick="false"
+                                      LoadingProgressColor="Color.Default"
+                                      SelectedItemsChanged="@((HashSet<TerminalModel> items) => OnSelectedItemsChanged(items))"
+                                      MultiSelection="@(TerminalData.DataApi.StoreUser.HasAnyPermissions([Permission.TerminalDelete, Permission.TerminalEdit]))">
+                                <HeaderContent>
+                                    <MudTh Class="header-text-style" Style="font-weight:bold">@Strings.TerminalName</MudTh>
+                                    <MudTh Class="header-text-style" Style="font-weight:bold">@Strings.Description</MudTh>
+                                    <MudTh Class="header-text-style" Style="font-weight:bold; padding-left: 16px;">@Strings.Status</MudTh>
+                                    @if (TerminalData.DataApi.StoreUser.HasAnyPermissions([Permission.TerminalDelete, Permission.TerminalEdit]))
+                                    {
+                                        <MudTh Class="header-text-style" Style="font-weight:bold; padding-left: 16px;">@Strings.Actions</MudTh>
+                                    }
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <MudTd Style="width: 30%;word-wrap:anywhere;padding:5px" DataLabel="@Strings.TerminalName">@context.Name</MudTd>
+                                    <MudTd Style="width: 40%;word-wrap:anywhere;padding:5px" DataLabel="@Strings.Description">@context.Description</MudTd>
+                                    <MudTd Style="width: 30%;word-wrap:anywhere;padding:5px" DataLabel="@Strings.Status">
+                                        @if (context.TerminalAllocated)
+                                        {
+                                            <MudStack Row Spacing="1" AlignItems="AlignItems.Center">
+                                                <MudStack Row Spacing="0" Class="allocated" AlignItems="AlignItems.Center" Justify="Justify.Center">
+                                                    <MudIcon Icon="@AppIcons.Outlined.Check" Size="Size.Small" />
+                                                    <MudText Style="color: #4E6F4A">@Strings.Allocated</MudText>
+                                                </MudStack>
+                                                
+                                                @if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.TerminalDeallocate]))
+                                                {
+                                                    <MudTooltip Text="@Strings.DeallocateTerminal">
+                                                        <MudButton Class="deallocate" OnClick="@(() => OnDeallocateTerminal(context))">
+                                                            <MudIcon Icon="@AppIcons.Outlined.Deallocate" ViewBox="0 0 15 16" Size="Size.Small" />
+                                                        </MudButton>
+                                                    </MudTooltip>
+                                                }
+                                            </MudStack>
+                                        }
+                                        else if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.TerminalAllocate]))
+                                        {
+                                            <MudButton Class="@(context.Active ? "allocate" : "allocate disabled")" 
+                                                       OnClick="@(() => OnAllocateTerminal(context))"
+                                                       Disabled="@(!context.Active)">@Strings.Allocate</MudButton>
+                                        }
+                                    </MudTd>
+                                    @if (TerminalData.DataApi.StoreUser.HasAnyPermissions([Permission.TerminalDelete, Permission.TerminalEdit]))
+                                    {
+                                        <MudTd Style="width: fit-content; word-wrap:anywhere; padding:5px 0px" DataLabel="@Strings.Actions">
+                                            <Row Spacing="0" AlignItems="@AlignItems.Center">
+                                                <StoreIconButton Color="Color.Primary"
+                                                                 AriaLabel="@Buttons.Edit"
+                                                                 Icon="@AppIcons.Outlined.Edit"
+                                                                 OnClick="@(() => OnAddOrEditTerminal(context))" />
+
+                                                <StoreIconButton Color="Color.Error"
+                                                                 AriaLabel="@Buttons.Delete"
+                                                                 Icon="@AppIcons.Outlined.Delete"
+                                                                 OnClick="@(() => OnDeleteTerminal(context))" />
+
+                                                <StoreSwitch T="bool"
+                                                             Class="mx-3"
+                                                             Value="@context.Active"
+                                                             ThumbIcon="@(context.Active ? AppIcons.Outlined.Check : null)"
+                                                             ValueChanged="@((value) => OnTerminalActivationSwitchChange(value, context))" />
+                                            </Row>
+                                        </MudTd>
+                                    }
+                                </RowTemplate>
+                            </MudTable>
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudPagination ShowNextButton
+                                           ShowPageButtons
+                                           MiddleCount="3"
+                                           BoundaryCount="1"
+                                           ShowPreviousButton
+                                           Color="Color.Secondary"
+                                           Count="_availablePages"
+                                           Variant="Variant.Text"
+                                           Selected="_currentPageNumber"
+                                           SelectedChanged="PageChanged"
+                                           Style="display:flex; place-content:center; margin:10px;" />
+                        </MudItem>
+                    }
+                    else
+                    {
+                        <MudItem xs="12">
+                            <MudStack Row="false" Class="center-horizontal center-vertical py-10 o-70" Style="height: 70vh">
+                                <MudImage Src="@AppStrings.ItemListIconPath" Height="36" Width="36" />
+                                <MudText Typo="Typo.h5" Style="width: 500px;" Align="Align.Center">@Strings.NoTerminalFoundMessage</MudText>
+                            </MudStack>
+                        </MudItem>
+                    }
+
+                </MudGrid>
+            </div>
+            @if (SelectedTerminals.Count > 0)
+            {
+                <BottomActionButtonBar ActivateDisable="@(!CheckForActiveOrInactiveTerminal(false))"
+                                       DeactivateDisable="@(!CheckForActiveOrInactiveTerminal(true))"
+                                       OnDelete="@(EventCallback.Factory.Create(this, OnDeleteSelected))"
+                                       OnActivate="@(EventCallback.Factory.Create(this, OnActivateSelected))"
+                                       OnDeactivate="@(EventCallback.Factory.Create(this, OnDeactivateSelected))" />
+            }
+            <LoaderComponent IsFullPageLoader="true" IsLoading="@IsLoading" />
+        </MudLayout>
+    </MudHidden>
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert>
+        <center style="margin-top: 200px">
+            <MudText style="color: #007fab; font-weight: 700;" Typo="Typo.h4"> Small screen size view </MudText>
+            <MudText Typo="Typo.h6">This view is not supported in small screen size.</MudText>
+        </center>
+    </MudHidden>
+</MudBreakpointProvider>

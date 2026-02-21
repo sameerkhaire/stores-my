@@ -1,0 +1,223 @@
+.only-print {
+    display: none !important;
+}
+
+@media print {
+
+    * {
+        background-color: white !important;
+        background-image: none !important;
+        box-shadow: none !important;
+    }
+
+    html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        box-sizing: border-box;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .only-print {
+        display: block !important;
+    }
+
+    /* Ask the browser to print backgrounds exactly as you’ve specified */
+    .print-background,
+    .print-background * {
+        -webkit-print-color-adjust: exact !important; /* Chrome, Safari */
+        print-color-adjust: exact !important; /* Firefox, Edge */
+    }
+
+    .allow-break {
+        page-break-inside: auto !important;
+        break-inside: auto !important;
+    }
+
+    .no-break {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+}
+
+/* Transaction detail related css */
+@media print {
+
+    .transaction-detail-status-chip-style {
+        color: #13181D !important;
+        font-size: 12px;
+        font-weight: 400;
+        background-color: transparent !important;
+    }
+}
+
+
+/*
+.transaction-detail-root-screen-background {
+    padding: 16px;
+    background-color: #F2F4F9;
+    height: calc(100vh - (var(--mud-appbar-height) - var(--mud-appbar-height) / 4) - 2px);
+}
+
+.transaction-detail-white-background-flat-card {
+    height: 100%;
+    padding: 16px;
+    overflow-y: auto;
+    border-radius: 4px;
+    background-color: white;
+}
+
+@media print {
+
+    @page {
+        size: auto;
+        margin: 0.5in;
+    }
+
+    .mud-main-content {
+        padding-top: 0 !important;
+    }
+
+    !* -- transaction detail page style-- *!
+    .transaction-detail-root-screen-background {
+        !* Remove background color for printing *!
+        padding: 0;
+        overflow-y: visible !important;
+        background-color: transparent !important;
+        height: calc(100vh - (var(--mud-appbar-height) - var(--mud-appbar-height) / 4) - 2px);
+    }
+
+    .transaction-detail-white-background-flat-card {
+        !* Remove background color, border, and shadow for printing *!
+        padding: 0;
+        height: auto !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow-y: visible !important;
+        background-color: transparent !important;
+    }
+
+    !* Default to a single column layout for smaller paper *!
+    .transaction-detail-sections-container {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    !* Define order for single-column layout *!
+    .transaction-detail-section-TransactionSummary {
+        order: 1;
+    }
+
+    .transaction-detail-section-TransactionDetails {
+        order: 2;
+    }
+
+    .transaction-detail-section-Items {
+        order: 3;
+    }
+
+    .transaction-detail-section-PaymentInformation {
+        order: 4;
+    }
+
+    .transaction-detail-section-TechnicalDetails {
+        order: 5;
+    }
+
+    .transaction-detail-section-CustomerInformation {
+        order: 6;
+    }
+
+    !* 2-Column Layout for standard paper sizes *!
+    @media (min-width: 7.5in) {
+        .transaction-detail-sections-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        !* Unset flexbox order as grid placement is now used *!
+        .transaction-detail-sections-container > div {
+            order: unset !important;
+            display: flex;
+        }
+
+        !* Column 1 *!
+        .transaction-detail-section-TransactionSummary {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        .transaction-detail-section-Items {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .transaction-detail-section-TechnicalDetails {
+            grid-column: 1;
+            grid-row: 3;
+        }
+
+        !* Column 2 *!
+        .transaction-detail-section-TransactionDetails {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .transaction-detail-section-PaymentInformation {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        .transaction-detail-section-CustomerInformation {
+            grid-column: 2;
+            grid-row: 3;
+        }
+    }
+
+    !* 3-Column Layout for wider paper sizes *!
+    @media (min-width: 10in) {
+        .transaction-detail-sections-container {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        !* Column 1 *!
+        .transaction-detail-section-TransactionSummary {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        .transaction-detail-section-Items {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        !* Column 2 *!
+        .transaction-detail-section-PaymentInformation {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .transaction-detail-section-TechnicalDetails {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        !* Column 3 *!
+        .transaction-detail-section-TransactionDetails {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        .transaction-detail-section-CustomerInformation {
+            grid-column: 3;
+            grid-row: 2;
+        }
+    }
+}*/

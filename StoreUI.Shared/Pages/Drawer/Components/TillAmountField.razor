@@ -1,0 +1,25 @@
+﻿<style>
+
+    .till-amount-field-label-style {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+    
+</style>
+
+<MudStack Spacing="2">
+    <MudText Class="till-amount-field-label-style">@Title</MudText>
+
+    <MudNumericField Variant="Variant.Outlined"
+                     Adornment="Adornment.Start"
+                     T="string"
+                     ReadOnly="@ReadOnly"
+                     HideSpinButtons="true"
+                     DebounceInterval="100"
+                     Margin="Margin.Dense"
+                     Placeholder="0.00"
+                     Disabled="@Disabled"
+                     @bind-Value="@Amount"
+                     AdornmentIcon="@Icons.Material.Filled.AttachMoney"/>
+</MudStack>

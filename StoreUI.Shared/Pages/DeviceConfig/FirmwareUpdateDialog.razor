@@ -1,0 +1,86 @@
+﻿@using Nextended.Core.Extensions
+@using StoreUI.Pages.Components.Common
+
+<MudDialog Class="device-config">
+    <DialogContent>
+        @* Dialog Title UI *@
+        <MudText Typo="Typo.h6" Class="device-config mx-4 my-4">@Titles.DeviceFirmwareUpdate</MudText>
+
+        <MudDivider />
+
+        <MudText Typo="Typo.body1" Class="pa-4">
+            @switch(_currentFirmwareUpdate.State)
+            {
+                case FirmwareUpdateState.Started:
+                case FirmwareUpdateState.InProgress:
+                    @(Messages.FirmwareUpdateInProgress.FormatWith(DeviceName, _currentFirmwareUpdate.Progress.ToString("F0")))
+                    break;
+                case FirmwareUpdateState.Finished:
+                    @(Messages.FirmwareUpdateFinished.FormatWith(DeviceName))
+                    break;
+            }
+        </MudText>
+    </DialogContent>
+</MudDialog>
+
+@code {
+    /// <summary>
+    /// Stores the current firmware update event data, including progress and state information.
+    /// Updated whenever a firmware update event is received from the CardReaderService.
+    /// </summary>
+    private FirmwareUpdateEventArgs _currentFirmwareUpdate = new();
+
+    /// <summary>
+    /// Gets or sets the name of the device currently undergoing the firmware update.
+    /// This value is displayed in status messages shown to the user.
+    /// </summary>
+    [Parameter] public string DeviceName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the MudDialogInstance cascaded from the parent dialog component.
+    /// Used to control dialog actions such as closing or canceling the firmware update dialog.
+    /// </summary>
+    [CascadingParameter] MudDialogInstance? MudDialog { get; set; }
+
+    /// <summary>
+    /// Gets or sets the card reader service used to listen for firmware update events.
+    /// The service provides firmware update notifications via the OnFirmwareUpdate event.
+    /// </summary>
+    [Inject] public ICardReaderService? CardReaderService { get; set; }
+
+    /// <summary>
+    /// Initializes the component and subscribes to firmware update events from the CardReaderService.
+    /// This method is called once when the component is first initialized.
+    /// </summary>
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        if (CardReaderService != null)
+        {
+            CardReaderService.OnFirmwareUpdate += OnFirmwareUpdate;
+        }
+    }
+
+    /// <summary>
+    /// Handles firmware update events received from the CardReaderService.
+    /// Updates the current firmware update state and closes the dialog when the update completes.
+    /// </summary>
+    /// <param name="sender">The source of the event (typically the CardReaderService instance).</param>
+    /// <param name="e">Event arguments containing the current firmware update state and progress information.</param>
+    /// <remarks>
+    /// The handler ignores Started events and only processes InProgress and Finished states.
+    /// When the firmware update finishes, the dialog is automatically closed.
+    /// </remarks>
+    private void OnFirmwareUpdate(object? sender, FirmwareUpdateEventArgs e)
+    {
+        if (e.State != FirmwareUpdateState.Started)
+        {
+            _currentFirmwareUpdate = e;
+        }
+
+        if (_currentFirmwareUpdate.State == FirmwareUpdateState.Finished)
+        {
+            MudDialog?.Clone();
+        }
+    }
+}

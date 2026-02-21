@@ -1,0 +1,57 @@
+﻿@using StoreUI.Pages.Pages.Transaction
+
+@inherits MudComponentBase
+@typeparam TItem
+
+<style>
+    /* Divider style for section separation */
+    .section-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+    }
+</style>
+
+<!--
+    LabelValuesSection Component
+
+    Purpose:
+    - Renders a grid of label-value pairs using MudGrid and MudItem.
+    - Each item in the Items collection is displayed in its own column.
+    - The number of columns is determined by the Columns parameter.
+
+    Type Parameters:
+    - TItem: The type of the items being displayed.
+
+    Parameters (expected to be provided by parent):
+    - Items: IEnumerable<SectionItems<TItem>>; the collection of items to display.
+    - Columns: int; the number of columns to display.
+    - Class: string; optional CSS class for the MudGrid.
+    - ItemTemplate: RenderFragment<TItem>; optional template for rendering item values.
+    - LabelTemplate: RenderFragment<string>; optional template for rendering labels.
+
+    Child Components:
+    - LabelValuesComponent: Responsible for rendering individual label-value pairs.
+-->
+
+<MudGrid Spacing="3"
+         Class="@Class">
+
+    @foreach (var item in Items)
+    {
+        <!-- Render each SectionItems<TItem> in its own MudItem column -->
+        <MudItem xs="@(12 / Columns)">
+            <LabelValuesComponent TItem="TItem"
+                                  Label="@item.Label"
+                                  Values="@item.Values"
+                                  ItemTemplate="@ItemTemplate"
+                                  LabelTemplate="@LabelTemplate" />
+        </MudItem>
+    }
+
+    @if (AfterContent != null)
+    {
+        @AfterContent
+    }
+
+</MudGrid>

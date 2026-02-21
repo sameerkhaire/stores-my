@@ -1,0 +1,89 @@
+﻿@using MudBlazor
+
+<MudStack Row="false" Spacing="0">
+    @foreach (var modifierOption in Modifier.Options ?? [])
+    {
+        var option = modifierOption;
+        var validations = Validations.FirstOrDefault(data => data.OptionId == option.OptionId) ?? new Common.Utility.Models.Inventory.Item.OptionsValidationFlag();
+        <MudStack Row="true" Spacing="3" Class="my-2 ml-6">
+
+            <MudStack Row="false" Spacing="0" Style="@GetFieldStyle()">
+                <MudText Class="required font-12-weight-700 align-content-start mr-2">@Strings.OptionLabel</MudText>
+                <MudTextField T="string"
+                              Placeholder="@Strings.EnterLabel"
+                              Margin="Margin.Dense"
+                              MaxLength="50"
+                              FullWidth="true"
+                              Immediate="true"
+                              Disabled="@Disabled"
+                              Class="@GetFont14Class()"
+                              @bind-Value="option.Name"
+                              Error="@validations.IsErrorForOptionName"
+                              ErrorText="@validations.ErrorForOptionNameMsg"
+                              Variant="MudBlazor.Variant.Outlined" />
+            </MudStack>
+
+            <MudStack Row="false" Spacing="0" Style="@GetFieldStyle()">
+                <MudText Class="font-12-weight-700 align-content-start mr-2">@Strings.Amount</MudText>
+                <MudNumericField Lines="1"
+                                 MaxLength="8"
+                                 Margin="Margin.Dense"
+                                 HideSpinButtons="true"
+                                 Adornment="Adornment.Start"
+                                 AdornmentIcon="@Icons.Material.Rounded.AttachMoney"
+                                 Error="@validations.IsErrorForOptionAmount"
+                                 ErrorText="@validations.ErrorForOptionAmountMsg"
+                                 T="decimal?"
+                                 Disabled="@Disabled"
+                                 Class="@GetFont14Class()"
+                                 Value="@(option.Price == default ? null : option.Price)"
+                                 ValueChanged="@((value)=>OnChangeOfPrice(Convert.ToDecimal(value), option))"
+                                 Format="F2"
+                                 Variant="MudBlazor.Variant.Outlined"
+                                 Placeholder="@Strings.PricePlaceHolder" />
+            </MudStack>
+
+            @if (Modifier.Type != ModifierType.Text)
+            {
+                <MudStack Row="false" Spacing="0">
+                    <MudText Class="font-12-weight-700 align-content-start mr-2">@Strings.Default</MudText>
+                    <StoreSwitch T="bool"
+                                 Style="width: 5%"
+                                 Disabled="@Disabled"
+                                 Class="mt-3"
+                                 Value="@option.Default"
+                                 ThumbIcon="@(option.Default? AppIcons.Outlined.Check : null)"
+                                 ValueChanged="@((value)=>OnSwitchChangeForOption(value, option))" />
+                </MudStack>
+            }
+            else
+            {
+                <MudStack Row="false" Spacing="0" Style="@GetFieldStyle()">
+                    <MudText Class="font-12-weight-700 align-content-start mr-2">@Strings.TextCharacterLimit</MudText>
+                    <MudNumericField Lines="1"
+                                     Placeholder="@Strings.EnterTextCharacterLimit"
+                                     Margin="Margin.Dense"
+                                     Error="@validations.IsErrorForOptionMaxLength"
+                                     ErrorText="@validations.ErrorForOptionMaxLength"
+                                     Immediate="false"
+                                     MaxLength="3"
+                                     T="int?"
+                                     HideSpinButtons="true"
+                                     Disabled="@Disabled"
+                                     Class="@GetFont14Class()"
+                                     Value="@(option.MaxLength == default ? null : option.MaxLength)"
+                                     ValueChanged="@(async (int? v) => OnTextCharacterLimitChange(v, option))"
+                                     OnBlur="@(async (FocusEventArgs e) => OnTextCharacterLimitChange(option.MaxLength, option))"
+                                     Variant="Variant.Outlined" />
+                </MudStack>
+            }
+
+            @if (Modifier.Options.Count > 1 && !Disabled)
+            {
+                <MudButton Class="@DeleteIconButtonClass" OnClick="@(() => OnClickOfDeleteButton(option))" Style="width: 50px; min-width: 50px;">
+                    <MudImage Src="@AppStrings.DeleteIconPath" />
+                </MudButton>
+            }
+        </MudStack>
+    }
+</MudStack>

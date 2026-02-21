@@ -1,0 +1,35 @@
+﻿@inherits LayoutComponentBase
+
+<style>
+    
+    /* To remove the extra padding of main content */
+    .mud-main-content {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    
+</style>
+
+<CascadingValue Value="this">
+    <MudLayout Class="print-page-container">
+        
+        <HeadContent>
+            @Header
+        </HeadContent>
+        
+        <MudMainContent>
+            @Body
+        </MudMainContent>
+        
+    </MudLayout>
+</CascadingValue>
+
+@code {
+
+    #region Properties
+
+    [Parameter] public RenderFragment? Header { get; set; }
+
+    #endregion
+
+}

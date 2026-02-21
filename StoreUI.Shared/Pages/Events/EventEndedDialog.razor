@@ -1,0 +1,35 @@
+﻿@using StoresUI.Shared
+<style>
+
+    .mud-dialog .mud-dialog-content {
+        padding-left: 0px;
+        padding-right: 0px;
+    }
+</style>
+<MudDialog>
+    <TitleContent>
+        <MudStack Row="true">
+            <MudText Style="font-size: 18px; font-weight: bold;">@($"{EventName} has expired ")</MudText>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        <MudStack>
+            @if (IsLoading)
+            {
+                <div style="display:flex; height:100px; justify-content:center; align-items:center">
+                    <MudProgressCircular Color="Color.Secondary" Indeterminate="true"  Size="Size.Medium"/>
+                </div>
+            }
+            else
+            {
+                <MudText Typo="Typo.body1" Class="ml-6 mb-4">@Strings.EventEndedMessage</MudText>
+            }
+        </MudStack>
+        
+    </DialogContent>
+    <DialogActions>
+        <MudButton Class="neutral-green-border-enabled-button" OnClick="@CurrentEventClicked">@Strings.ContinueWithCurrentEvent</MudButton>
+        <MudButton Class="positive-green-enabled-button" OnClick="@NewEventClicked">@Strings.StartNewEvent</MudButton>
+        <MudButton Class="negative-gray-enabled-button" OnClick="@NoEventClicked">@Strings.ContinueWithNoEvent</MudButton>
+    </DialogActions>
+</MudDialog>

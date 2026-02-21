@@ -1,0 +1,267 @@
+﻿@attribute [Route(Routes.NavRoutes.DeviceConfig)]
+
+@using Nextended.Core.Extensions
+@using StoreUI.Pages.Components.Common
+@using StoreUI.Pages.Pages.Base
+@using StoresUI.Shared.Models.DeviceConfig
+
+@inherits AuthPageBase
+
+@* 
+Component Documentation:
+- Purpose: UI for configuring connected hardware devices (card readers and printers).
+- Route: Uses `Routes.NavRoutes.DeviceConfig`.
+- Expectations:
+  - The page displays two groups of devices:
+    1) Card readers (CardReaders collection)
+    2) Printers (Printers collection)
+  - Each device is rendered using the `DeviceComponent` child component.
+  - DeviceComponent contract:
+      - Parameter `Device` (type: `Device`) — model representing a physical device.
+      - Event `OnConnect` (EventCallback<Device>) — invoked when the user connects the device.
+      - Event `OnDisconnect` (EventCallback<Device>) — invoked when the user disconnects the device.
+  - Page-level actions:
+      - `OnAddCardReader()` — invoked when the "Add Card Reader" button is clicked.
+      - `OnAddPrinter()` — invoked when the "Add Printer" button is clicked.
+  - Styling and localisation resources referenced:
+      - `Titles.DeviceConfig`, `Labels.CardReader`, `Labels.Printers`, `Buttons.Add`, `AppIcons`, `AppColors`
+  - Note: Actual implementations for collections and handlers are provided in the component's code-behind or inherited base class.
+*@
+
+<style>
+    /* Styles for the Device Configuration page.
+    These classes style typography, buttons and chips used in device tiles. */
+    .device-config.mud-typography-h5 {
+        font-weight: 600;
+        color: @AppColors.TextColor;
+    }
+
+    .device-config.mud-typography-h6 {
+        font-size: 18px;
+        line-height: 1.25;
+        font-weight: bold;
+        color: @AppColors.TextColor;
+    }
+
+    .mud-typography-body1.bold {
+        font-weight: bold;
+    }
+
+    .device-config.mud-typography-body2 {
+        font-weight: bold;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .device-config.mud-button {
+        font-weight: bold;
+        text-transform: capitalize;
+    }
+
+    .device-config.mud-button-filled-size-small {
+        font-size: 12px;
+        line-height: 1.5;
+        padding: 6px 12px;
+    }
+
+    .device-config.mud-button-filled-secondary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: auto;
+        color: var(--mud-palette-secondary-text) !important;
+        background-color: var(--mud-palette-secondary) !important;
+    }
+
+    .device-config.mud-button-filled-size-medium {
+        padding: 8px 20px;
+        line-height: 1.43;
+    }
+
+    .device-config.mud-chip {
+        margin: 0px;
+    }
+
+        .device-config.mud-chip.mud-chip-size-small {
+            height: 20px;
+        }
+
+        .device-config.mud-chip.mud-chip-size-medium {
+            font-size: 13px;
+            min-height: 30px;
+            padding: 3px 12px;
+        }
+
+    .device-config .mud-checkbox .mud-typography-body1 {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .device-config.no-device {
+        background-color: @AppColors.BorderGrayColor;
+    }
+    
+    .device-config.mud-paper {
+        background-color: @AppColors.BorderGrayColor;
+    }
+
+    .device-config.mud-dialog .mud-dialog-content {
+        margin: 0;
+        padding: 0;
+    }
+
+    .device-config.mud-progress-circular.mud-progress-small {
+        width: 30px;
+        height: 30px;
+    }
+</style>
+
+<MudPaper Class="pa-4 ma-4" Style="background-color: white" Elevation="0">
+
+    @* Page Title
+       - Renders the main heading for the device configuration screen.
+       - Uses localized `Titles.DeviceConfig`. *@
+    <MudText Typo="Typo.h5" Class="device-config">@Titles.DeviceConfig</MudText>
+
+    @* Divider between title and content *@
+    <MudDivider Class="mt-2 mb-4" />
+
+    @if (CardReaders.Count == 0 && Printers.Count == 0)
+    {
+        <NoDeviceComponent Class="py-10 px-4 device-config no-device" MessageText="@NoDeviceMessage">
+            <Icons>
+                <MudIcon Icon="@AppIcons.Outlined.CardReader" Size="Size.Large" />
+                <MudIcon Icon="@AppIcons.Outlined.Printer" Size="Size.Large" Color="@Color.Default" />
+            </Icons>
+            <Actions>
+                @AddCardReaderButton
+                @AddPrinterButton
+            </Actions>
+        </NoDeviceComponent>
+    }
+    else
+    {
+        @if (CardReaders.Count == 0)
+        {
+            <NoDeviceComponent Class="py-10 px-4 device-config no-device" MessageText="@NoDeviceMessage">
+                <Icons>
+                    <MudIcon Icon="@AppIcons.Outlined.CardReader" Size="Size.Large" />
+                </Icons>
+                <Actions>
+                    @AddCardReaderButton
+                </Actions>
+            </NoDeviceComponent>
+        }
+        else
+        {
+            <MudPaper Elevation="0" Class="device-config pa-4">
+
+                @* Card Readers Section Header
+                   - Displays section label and an "Add Card Reader" button.
+                   - Clicking the button triggers the page's `OnAddCardReader` action. *@
+                <MudStack Row AlignItems="@AlignItems.Center" Justify="@Justify.SpaceBetween" Class="mb-4">
+                    <MudText Typo="Typo.body2" Class="device-config">@Labels.CardReader</MudText>
+                    @AddCardReaderButton
+                </MudStack>
+
+                @* Card Reader Devices Grid
+                   - Iterates over the `CardReaders` collection.
+                   - For each `device`, renders a `DeviceComponent`.
+                   - The component receives:
+                   - `Device` model.
+                   - `OnConnect` and `OnDisconnect` callbacks wired to the page handlers.
+                   - Note: `CardReaders` must be provided by the code-behind or base class. *@
+                <MudGrid Spacing="4">
+                    @foreach (var device in CardReaders)
+                    {
+                        <MudItem xs="12" sm="6" md="4" lg="3">
+                            <DeviceComponent Device="@device"
+                                             OnConnect="@(GetOnConnectEventCallback(device))"
+                                             OnDelete="@(EventCallback.Factory.Create<Device>(this, OnDelete))"
+                                             OnDisconnect="@(EventCallback.Factory.Create<Device>(this, OnDisconnect))"/>
+                        </MudItem>
+                    }
+                </MudGrid>
+
+            </MudPaper>
+        }
+
+        @* Divider between card readers and printers *@
+        <MudDivider Class="my-6" />
+
+        @if (Printers.Count == 0)
+        {
+            <NoDeviceComponent Class="py-10 px-4 device-config no-device" MessageText="@NoDeviceMessage">
+                <Icons>
+                    <MudIcon Icon="@AppIcons.Outlined.Printer" Size="Size.Large" />
+                </Icons>
+                <Actions>
+                    @AddPrinterButton
+                </Actions>
+            </NoDeviceComponent>
+        }
+        else
+        {
+            <MudPaper Elevation="0" Class="device-config pa-4">
+                @* Printers Section Header
+                   - Displays section label and an "Add Printer" button.
+                   - Clicking the button triggers the page's `OnAddPrinter` action. *@
+                <MudStack Row AlignItems="@AlignItems.Center" Justify="@Justify.SpaceBetween" Class="mb-4">
+                    <MudText Typo="Typo.body2" Class="device-config">@Labels.Printers</MudText>
+                    @AddPrinterButton
+                </MudStack>
+
+                @* Printer Devices Grid
+                   - Iterates over the `Printers` collection and renders `DeviceComponent` for each.
+                   - Uses the same event wiring as the card readers grid. *@
+                <MudGrid Spacing="4">
+                    @foreach (var device in Printers)
+                    {
+                        <MudItem xs="12" sm="6" md="4" lg="3">
+                            <DeviceComponent Device="@device"
+                                             OnConnect="@(GetOnConnectEventCallback(device))"
+                                             OnDelete="@(EventCallback.Factory.Create<Device>(this, OnDelete))"
+                                             OnDisconnect="@(EventCallback.Factory.Create<Device>(this, OnDisconnect))"
+                                             OnDefaultChanged="@(EventCallback.Factory.Create<Device>(this, OnDefaultChanged))" />
+                        </MudItem>
+                    }
+                </MudGrid>
+            </MudPaper>
+        }
+    }
+
+    <LoaderComponent IsFullPageLoader IsLoading="@IsLoading" />
+
+</MudPaper>
+
+@code {
+    private RenderFragment? _addCardReaderButton;
+    private RenderFragment AddCardReaderButton
+    {
+        get
+        {
+            return _addCardReaderButton ??=
+                @<MudButton Class="device-config"
+                            Color="Color.Primary"
+                            Variant="Variant.Filled"
+                            OnClick="@OnAddCardReader"
+                            StartIcon="@AppIcons.Outlined.Plus">
+            @Buttons.AddWithArg.FormatWith(Labels.CardReader)
+            </MudButton>;
+        }
+    }
+
+    private RenderFragment? _addPrinterButton;
+    private RenderFragment AddPrinterButton
+    {
+        get
+        {
+            return _addPrinterButton ??=
+                @<MudButton Class="device-config"
+                            Color="Color.Primary"
+                            OnClick="@OnAddPrinter"
+                            Variant="Variant.Filled"
+                            StartIcon="@AppIcons.Outlined.Plus">
+            @Buttons.AddWithArg.FormatWith(Labels.Printers)
+            </MudButton>;
+        }
+    }
+}

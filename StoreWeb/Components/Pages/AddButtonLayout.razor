@@ -1,0 +1,335 @@
+﻿@page "/addbutton"
+@using MudBlazor;
+@using Common.resources;
+@using System.ComponentModel.DataAnnotations
+@using Common.Components;
+@inject NavigationManager navigationManager;
+@inject IDialogService DialogService;
+@using StoreWeb.Components.UiFragments;
+@inject IJSRuntime jsRunTime;
+
+<MudDialogProvider/>
+<AppBarComponent AppBarTitle="@AppStrings.Settings" IsShowMenu="false" />
+
+<div class="center-card">
+        <MudCard Style="height: 95%; width: 98%; overflow: hidden;">
+            <!-- Set overflow: hidden to prevent overflow -->
+            <MudCardHeader>
+                <MudGrid class="align-items-center" Spacing="1">
+                    <MudItem xs="6">
+                        <MudText Typo="Typo.h6">Add Button Layouts</MudText>
+                    </MudItem>
+                    <MudItem xs="6" class="d-flex justify-end">
+                        <MudCardActions>
+                            <MudButton Style="background-color: #3CBEAE; color: white; width: 109px; margin-right: 8px; height: 36px; gap: 0px; opacity: 1;" OnClick="@OnSaveLayout">
+                                Save
+                            </MudButton>
+                            <MudButton Style="background-color: #78868F2E; color: #000000; width: 109px; height: 36px; gap: 0px; opacity: 1;" OnClick="@Cancel">
+                                Cancel
+                            </MudButton>
+                        </MudCardActions>
+                    </MudItem>
+                    <MudItem xs="12">
+                      <MudDivider />
+                    </MudItem>
+                </MudGrid>
+            </MudCardHeader>
+
+            
+            <MudCardContent  Style="overflow-y: auto; max-height: calc(90vh - 64px);padding-top:0px;">
+                    <!-- Use max-height to constrain content -->
+                    <MudGrid Spacing="1">
+                        <MudItem xs="5" md="3">
+                        <div class="block-border-background">
+                                <MudLayout Style="background:#ffffff;">
+                                <MudText Class="margin-left text-label-style-700">Button Layout Configuration</MudText>
+                                <div style="height: 2px; margin-bottom:16px; background-color: @AppColors.SecondaryGreen; margin-top: 2px" />
+
+                                       <MudForm @ref="form" @bind-IsValid="@IsValidate" @bind-Errors="@errors">
+
+                                            <div class="margin-left" Style="margin-top:5px;">
+
+                                        <MudText Class="text-label-style-500 required">@AppStrings.Name</MudText>
+                                                  <MudTextField 
+                                                      Lines="1"
+                                                      MaxLines="1"
+                                                      Placeholder="@AppStrings.ButtonLayoutNameHint"
+                                                      Margin="Margin.Dense"
+                                                      MaxLength="50"
+                                                      @bind-Value="model.ButtonLayoutName"
+                                                      Variant="Variant.Outlined"
+                                                      Validation="@(new Func<string, IEnumerable<string>>(ValidateInput))"
+                                                      Required="true"
+                                                      RequiredError="Name is required" />
+
+                                            </div>
+
+                                        <div class="margin-left" style="margin-top:5px;">
+                                        <MudText Class="text-label-style-500" >@AppStrings.Description</MudText>
+                                        <MudTextField Lines="3"
+                                                      Placeholder="@AppStrings.DescriptionAboutButtonLayout"
+                                                      Margin="Margin.Normal"
+                                                      @bind-Value="model.Description"
+                                                      MaxLength="250"
+                                                      MaxLines="5"
+                                                      Variant="Variant.Outlined"
+                                                      Validation="@(new Func<string, IEnumerable<string>>(ValidateDesc))"
+                                                      Required="false"
+                                                     />
+                                         @*       <StoreTextField Value="@model.Description"
+                                                                Lines="1"
+                                                                Label="@AppStrings.DescriptionAboutButtonLayout"
+                                                                TopLabel="@AppStrings.Description"
+                                                                Margin="Margin.Dense"
+                                                                IsError="@IsValidateDesc"
+                                                                ErrorMessage="@ErrorDescription"
+                                                                /> *@
+                                            </div>
+
+                                    <MudCheckBox Style="margin-top:10px;" Class="margin-bottom font-size-20" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@model.ShowImage">
+                                        <MudText Class="font-size-20 text-label-style-500">@AppStrings.ShowImageButton</MudText>
+                                    </MudCheckBox>
+
+                                    <MudCheckBox Class="margin-bottom font-size-20 text-label-style-300" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@model.ShowPrice">
+                                        <MudText Class="font-size-20 text-label-style-500" Style="align-self:center">@AppStrings.ShowPriceButton</MudText>
+                                    </MudCheckBox>
+
+                                    <MudCheckBox Class="margin-bottom font-size-20" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@model.AdditionalInfo">
+                                        <MudText Class="font-size-20 text-label-style-500">@AppStrings.ShowAdditionalInfoButton</MudText>
+                                    </MudCheckBox>
+
+                                    <MudCheckBox Class="margin-bottom font-size-20" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@model.AddButton">
+                                        <MudText Class="font-size-20 text-label-style-500">@AppStrings.ShowAddButton</MudText>
+                                    </MudCheckBox>
+
+                                    <MudCheckBox Class="margin-bottom font-size-20" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@model.ItemName">
+                                        <MudText Class="font-size-20 text-label-style-500">@AppStrings.ShowItemNameButton</MudText>
+                                    </MudCheckBox>
+                                </MudForm>
+                         </MudLayout>
+
+                            </div>
+                        </MudItem>
+                    </MudGrid>
+                </MudCardContent>
+            </MudCard>
+      
+     
+</div>
+
+<style>
+    .center-card {
+        display: flex;
+        justify-content: center; /* Center horizontally */
+        align-items: center; /* Center vertically */
+        height: 100vh; /* Full viewport height */
+        background-color: #f5f5f5; /* Optional: light gray background */
+    }
+    .margin-left {
+        margin-left: 5px;
+        margin-right: 5px;
+    }
+
+    .margin-bottom {
+        margin-top: 5px; /* Reduced top margin for compactness */
+        margin-bottom: 5px; /* Reduced bottom margin for compactness */
+    }
+
+    .custom-divider {
+        background-color: #3CBEAE; /* Custom color */
+        height: 2px; /* Set height if needed */
+    }
+
+    .font-size-20 {
+        font-size: 10px; /* Set font size to 10px */
+    }
+
+    .font-size-12 {
+        font-size: 12px;
+    }
+
+    .text-field-label {
+        font-size: 10px; /* Set text field label size to 10px */
+        border-color: 1px #8E9AA2;
+    }
+
+    .mud-input {
+        font-size: 10px; /* Set MudTextField input size to 10px */
+        padding: 2px; /* Reduce padding to decrease height */
+    }
+
+    .custom-text-field {
+        height: 30px; /* Set a custom height for the text field */
+       
+    }
+
+    .text-label-style-700 {
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .text-label-style-500 {
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .text-label-style-300 {
+        font-size: 14px;
+        margin-top: 20px;
+        font-weight: 300;
+    }
+
+    .required:after {
+        content: "*";
+        color: red; /* Change color as needed */
+        margin-left: 4px; /* Space between text and asterisk */
+    }
+      .block-border-background {
+        background-color: @AppColors.White;
+        border-color: @AppColors.NegativeButtonBackGray;
+        border-width: 2px;
+        border-radius: 8px;
+        padding: 16px;
+    }
+
+    .mud-card-content {
+        flex-grow: 1;
+        padding-left: 16px;
+    }
+
+    .background-blur-class {
+        backdrop-filter: blur(5px);
+    }
+</style>
+
+
+@code {
+        string[] errors = { };
+        MudForm form;
+    private string selectedScreen = "MAIN";
+    private string screenId = "MAIN";
+    private string selectedOption = "ClickToEdit";
+    private string copyFrom = "Breakfast-MAIN";
+    private int rows = 10;
+    private int columns = 10;
+
+    private void UpdateLayout() { /* Handle update */ }
+    private void DeleteLayout() { /* Handle delete */ }
+    private void CopyLayout() { /* Handle copy */ }
+
+    string allowedPattern = @"^[a-zA-Z0-9\s\-_:\;\'\""\.\(\)]*$";
+
+
+    private  void OnSaveLayout()
+    {
+        Console.WriteLine("OnSaveLayout", "true");
+        form?.Validate();
+        Console.WriteLine("model" + model.ToString());
+        model.Actions = new List<int> { 0, 1 };
+        if (errors.Length == 0)
+        {
+            var serializedText =  System.Text.Json.JsonSerializer.Serialize(model);
+            navigationManager.NavigateTo($"/buttonlistinglayout?buttonLayout={serializedText}");
+        }
+    }
+    private async void Cancel() {
+        if (model.Id == 0 && (!string.IsNullOrEmpty(model.ButtonLayoutName) || !string.IsNullOrEmpty(model.Description) ||
+            model.ShowImage || model.ShowPrice || model.ItemName || model.AdditionalInfo || model.AddButton))
+        {
+            ShowCancelDialog();
+        }
+        else if (model.Id > 0 && (IsThereAnyChangeInData()))
+        {
+            ShowCancelDialog();
+        }
+        else
+        {
+            //  navigationManager.NavigateTo("/buttonlistinglayout");
+            await jsRunTime.InvokeVoidAsync("history.back");
+        }
+    }
+
+    private bool IsThereAnyChangeInData()
+    {
+        return (!model.ButtonLayoutName.Equals(oldData.ButtonLayoutName) ||
+                    !model.Description.Equals(oldData.Description) ||
+                    !model.AdditionalInfo.Equals(oldData.AdditionalInfo) ||
+                    !model.ShowPrice.Equals(oldData.ShowPrice) ||
+                    !model.ShowImage.Equals(oldData.ShowImage) ||
+                    !model.Actions.Equals(oldData.Actions) ||
+                    !model.ItemName.Equals(oldData.ItemName) ||
+                    !model.AddButton.Equals(oldData.AddButton));
+    }
+
+    private async void ShowCancelDialog()
+    {
+        var parameters = new DialogParameters<StoreGeneralDialog>
+            {
+                 { dialog => dialog.ContentText, AppStrings.DeleteButtonLayoutConfirmation },
+                 { dialog => dialog.PositiveBtnTxt, AppStrings.Yes },
+                 { dialog => dialog.NegativeBtnTxt, AppStrings.No},
+                 { dialog => dialog.Color, Color.Error },
+                 { dialog => dialog.IsShowNegativeButton, true},
+                 { dialog => dialog.DialogTitle, AppStrings.ChangesNotSavedTitle}
+            };
+
+        var options = new DialogOptions() { CloseButton = true, MaxWidth = MaxWidth.Small, CloseOnEscapeKey = true, FullWidth = true, BackgroundClass = "background-blur-class" };
+
+        var confirmationDialog = await DialogService.ShowAsync<StoreGeneralDialog>(null, parameters, options);
+
+        var result = await confirmationDialog.Result;
+
+        if (result != null && !result.Canceled)
+        {
+            confirmationDialog.Close();
+            navigationManager.NavigateTo("/buttonlistinglayout");
+        }
+        else
+        {
+            confirmationDialog.Close();
+        }
+    }
+
+    private IEnumerable<string> ValidateInput(string value)
+    {
+        
+        string input = model.ButtonLayoutName;
+
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            yield return AppStrings.MSG_ENTER_NAME;
+            yield break;
+        }
+        if (!string.IsNullOrEmpty(input) && 50 < input?.Length)
+        { 
+            yield return "Max 50 characters allowed";
+            yield break;
+        }
+
+        if (IsValidInput(input) == false)
+        {
+            yield return AppStrings.MSG_VALID_NAME;
+        }
+    }
+
+    private IEnumerable<string> ValidateDesc(string input)
+    {
+        if (!string.IsNullOrWhiteSpace(input) && input?.Length > 250)
+        {
+
+            yield return "Max 250 characters allowed";
+            yield break;
+        }
+
+        if (!string.IsNullOrWhiteSpace(input) && IsValidInput(input) == false)
+        {
+            yield return AppStrings.MSG_VALID_DESCRIPTION;    
+        }
+
+    }
+
+    private bool IsValidInput(string input)
+    {
+        return System.Text.RegularExpressions.Regex.IsMatch(input, allowedPattern);
+    }
+}

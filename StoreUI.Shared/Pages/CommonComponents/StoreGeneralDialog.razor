@@ -1,0 +1,49 @@
+﻿@using StoresUI.Shared
+<style>
+    .nutral-button {
+        box-shadow: none;
+        font-weight: bold;
+        border-radius: 4px;
+        border-style: solid;
+        text-transform: capitalize;
+        color: @AppColors.PrimaryGray;
+        border-color: @AppColors.NegativeButtonBackGray;
+        background-color: @AppColors.NegativeButtonBackGray;
+        --mud-palette-action-default-hover: @AppColors.NegativeButtonBackGray;
+    }
+
+    .secondary-button {
+        box-shadow: none;
+        font-weight: bold;
+        border-radius: 4px;
+        border-style: solid;
+        color: @AppColors.White;
+        text-transform: capitalize;
+        border-color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreen;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreen;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding-left: 0px;
+        padding-right: 0px;
+    }
+</style>
+
+<MudDialog>
+    <TitleContent>
+        <MudStack Row="true">
+            <MudText Style="font-size: 18px; font-weight: bold;">@DialogTitle</MudText>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        <MudText Typo="Typo.body1" Class="ml-6 mb-4">@((MarkupString)ContentText)</MudText>
+    </DialogContent>
+    <DialogActions>
+        @if (IsShowNegativeButton)
+        {
+            <MudButton Class="negative-gray-enabled-button px-6" OnClick="Cancel">@NegativeBtnTxt</MudButton>
+        }
+        <MudButton Class="positive-green-enabled-button px-6" OnClick="Submit">@PositiveBtnTxt</MudButton>
+    </DialogActions>
+</MudDialog>

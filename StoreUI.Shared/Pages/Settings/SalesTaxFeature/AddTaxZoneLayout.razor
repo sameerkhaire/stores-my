@@ -1,0 +1,342 @@
+@using StoreUI.Pages.Components.Tabs
+@using StoreUI.Pages.Pages.TenantManagement
+@attribute [Route(Routes.SalesTax.AddSalesTaxZone), Route(Routes.SalesTax.EditSalesTaxZone)]
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+    .background-blur-class {
+        backdrop-filter: blur(5px);
+    }
+
+    .root-screen-background {
+        padding: 16px;
+        background-color: @AppColors.ScreenBackgroundGray;
+        height: calc((100vh) - (var(--mud-appbar-height)) - (var(--mud-appbar-height) / 4) + (30px));
+    }
+
+    .white-background-flat-card {
+        height: 100%;
+        padding: 16px;
+        overflow-y: hidden;
+        border-radius: 4px;
+        display: flex;
+        flex-direction: column;
+        background-color: @AppColors.White;
+    }
+
+    #save-think-button-style {
+        background-color: @AppColors.SecondaryGreen;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: white;
+        width: auto;
+        height: 38px;
+        gap: 0px;
+        opacity: 1;
+    }
+
+    #cancel-thik-button-style {
+        background-color: @AppColors.NegativeButtonBackGray;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.PrimaryGray;
+        width: auto;
+        height: 38px;
+        gap: 0px;
+        opacity: 1;
+    }
+
+    #colored-border-white-back-button {
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 38px;
+        width: auto;
+        background-color: @AppColors.White;
+        border-radius: 4px;
+        border-width: 2px;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .div-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+    }
+
+    .center-vertical {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        align-self: center;
+    }
+
+    .center-horizontal {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        justify-items: center;
+        justify-self: center;
+    }
+
+    .end-horizontal {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: right;
+        justify-items: right;
+        justify-self: right;
+    }
+
+    .secondary-color {
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .white-color {
+        color: @AppColors.White;
+    }
+
+    .items-table-header-style {
+        font-weight: 600;
+        background-color: @AppColors.NegativeButtonBackGray;
+        color: @AppColors.PrimaryGray;
+    }
+
+    .header-text-style {
+        font-size: 15px;
+        font-weight: bold;
+        padding: 5px;
+    }
+
+    .cell-text-style {
+        font-size: 14px;
+        font-weight: 400;
+        word-wrap: break-word;
+    }
+
+    .set-content-equal-legth {
+        width: 20%;
+    }
+
+    .mud-icon-root {
+        padding: 0px !important;
+    }
+
+    .column-header,
+    .sortable-column-header {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    #disabled-green-colored-button {
+        background-color: @AppColors.SecondaryGreenHighTranparent;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.SecondaryGreenLowTranparent;
+        width: auto;
+        height: 38px;
+        gap: 0px;
+        opacity: 0.5;
+    }
+
+    #delete-item-button-style {
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 38px;
+        background-color: @AppColors.RustyRed;
+        border-color: @AppColors.Red;
+        color: @AppColors.Red;
+        border-width: 2px;
+    }
+
+    .grid-container-small-size {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid-item {
+        text-align: center;
+    }
+
+    .name-column {
+        width: 50%;
+    }
+
+    .description-column {
+        width: 35%;
+    }
+
+    .actions-column {
+        width: 15%;
+    }
+
+    .header {
+        font-weight: bold;
+        background-color: #DADADA;
+        color: #424449;
+    }
+
+    .default-btn {
+        padding: 2px 7px;
+        background-color: #f5f8fc;
+        color: #4a74a8;
+        font-size: 12px;
+        width: fit-content;
+        border-radius: 15px;
+        margin: 0px 5px;
+    }
+
+    .chip-no-hover,
+    .chip-no-hover:hover,
+    .chip-no-hover:active,
+    .chip-no-hover:focus {
+        box-shadow: none !important;
+        cursor: default !important;
+        opacity: 1 !important;
+        transition: none !important;
+        outline: none !important;
+        user-select: text !important;
+    }
+
+        .chip-no-hover .mud-chip-ripple,
+        .chip-no-hover:active::after,
+        .chip-no-hover:focus::after,
+        .chip-no-hover::after {
+            display: none !important;
+            background: none !important;
+        }
+
+    .scrollable-component-style {
+        height: 100%;
+        max-height: calc(100vh - 275px);
+        overflow-y: auto;
+    }
+
+    .horizontal-divider {
+        height: 1px !important;
+        background-color: @AppColors.BorderColor;
+    }
+
+    .item-container-style-details {
+        padding-top: 16px;
+        padding-bottom: 16px;
+        padding-left: 200px;
+        padding-right: 200px;
+    }
+</style>
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+        <MudLayout Class="root-screen-background">
+            <div class="white-background-flat-card">
+                <MudGrid Spacing="4">
+
+                    <!-- Title -->
+                    <MudItem xs="10" Class="align-content-center">
+                        <MudText Typo="Typo.h5" Style="font-weight: bold">@ScreenTitle</MudText>
+                    </MudItem>
+
+                    <!-- Buttons -->
+                    <MudItem xs="2" Class="justify-content-end d-flex">
+                        <MudStack Row="true"
+                                  AlignItems="AlignItems.Center"
+                                  Spacing="2"
+                                  Justify="Justify.Center">
+
+                            <!-- Save Button -->
+                            <MudButton OnClick="@OnSave"
+                                       Class="positive-green-enabled-button px-8">@Strings.Save</MudButton>
+
+                            <!-- Cancel Button -->
+                            <MudButton OnClick="@OnClickOfCancelButton"
+                                       Class="negative-gray-enabled-button px-8">@Strings.Cancel</MudButton>
+
+                        </MudStack>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <div class="div-divider-style mb-25" />
+                    </MudItem>
+                     <MudItem xs="12">
+                        <StoreTabs @ref="StoreTabs" TabChanged="OnTabChanged">
+                            <!-- Tax Details section of tab -->
+                            <TabItem Title="@Strings.TaxDetails" IsShowErrorIconOnTab="@IsErrorOnZoneDetails">
+
+                                <div class="scrollable-component-style item-container-style-details">
+                                    <MudItem xs="12">
+                                    <TaxZoneDetailsComponent TaxZoneCreateUpdateRequest="@TaxZoneCreateUpdateRequest"
+                                                                 ValidationAttempted="@_detailsValidationAttempted"
+                                                                 @ref="TaxZoneDetailsComponent">
+                                        <ActionBar>
+                                            @* Stepper action buttons: Next, Previous, Complete *@
+                                            <StepperActionComponent OnNext="@(EventCallback.Factory.Create(this, OnNext))"
+                                                                    OnPrevious="null"/>
+                                        </ActionBar>
+                                        </TaxZoneDetailsComponent>
+                        </MudItem>
+                    </div>
+                            </TabItem>
+                            <!-- Tax locations section of tab -->
+                            <TabItem Title="@Strings.TaxLocations" IsShowErrorIconOnTab="@IsErrorOnLocations">
+
+                                <div class="scrollable-component-style">
+                                    <TaxZoneLocationsComponent TaxZoneLocations="@EditableTaxZoneLocations"
+                                                               IsDefaultZone="@TaxZoneCreateUpdateRequest.Default"
+                                                               @ref="TaxZoneLocationsComponent">
+                                        <ActionBar>
+                                            <StepperActionComponent OnNext="@(EventCallback.Factory.Create(this, OnNext))"
+                                                                    OnPrevious="@(EventCallback.Factory.Create(this, OnPrevious))" />
+                                        </ActionBar>
+                                    </TaxZoneLocationsComponent>
+                                </div>
+                            </TabItem>
+
+                            <TabItem Title="@Strings.TaxRates" IsShowErrorIconOnTab="@IsErrorOnRates" ShowDivider="false">
+                                <div class="scrollable-component-style">
+                                    <TaxZoneRatesComponent TaxZoneRates="@EditableTaxRates"
+                                                           IncludeInactiveTaxClass="@IncludeInactiveTaxClass"
+                                                           IncludeInactiveTaxClassChanged="@(v => IncludeInactiveTaxClass = v)"
+                                                           IsDefaultZone="@TaxZoneCreateUpdateRequest.Default"
+                                                           @ref="TaxZoneRatesComponent">
+                                        <ActionBar>
+                                            <StepperActionComponent OnNext="null"
+                                                                    OnPrevious="@(EventCallback.Factory.Create(this, OnPrevious))" />
+                                        </ActionBar>
+                                    </TaxZoneRatesComponent>
+                                </div>
+                            </TabItem>
+                    </StoreTabs>
+                    </MudItem>
+                    @if (IsLoading)
+                    {
+                        <LoaderComponent />
+                    }
+
+                </MudGrid>
+            </div>
+        </MudLayout>
+    </MudHidden>
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+        <center style="margin-top: 200px">
+            <MudText style="color: #007fab; font-weight: 700;" Typo="Typo.h4"> Small screen size view </MudText>
+            <MudText Typo="Typo.h6">This view is not supported in small screen size.</MudText>
+        </center>
+    </MudHidden>
+</MudBreakpointProvider>

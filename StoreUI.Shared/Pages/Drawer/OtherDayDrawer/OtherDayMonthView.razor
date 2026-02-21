@@ -1,0 +1,54 @@
+@using Heron.MudCalendar
+@using StoresUI.Shared
+@inherits Heron.MudCalendar.MonthView
+
+@Render
+
+<style>
+
+    .cell-day-add-button {
+        background-color: @AppColors.LighterGray;
+        color: @AppColors.TextColor;
+        border-radius: 4px;
+        box-shadow: none !important;
+    }
+
+</style>
+
+@code
+{
+    protected override RenderFragment RenderCellDayNumber(CalendarCell cell) =>
+        @<MudStack Row
+                   AlignItems="AlignItems.Center"
+                   Class="@DayClassname(cell)"
+                   Justify="Justify.SpaceBetween">
+
+            <!-- Day number -->
+            @if (cell.Today)
+            {
+                <MudAvatar Color="Color.Primary"
+                           Style="height: 32px; width: 32px; font-size:1rem;">@cell.Date.Day</MudAvatar>
+            }
+            else if (cell.Outside || cell.Date > DateTime.Today.Date)
+            {
+                <MudText aria-disabled="true"
+                         aria-label="@($"Day {cell.Date.Day}")">
+                    @(cell.Date.Day)
+                </MudText>
+            }
+            else
+            {
+                <MudText aria-label="@($"Day {cell.Date.Day}")">@(cell.Date.Day)</MudText>
+            }
+
+            <!-- Add Button -->
+            @if (cell.Date <= DateTime.Today.Date && ShowAddIcon)
+            {
+                <MudIconButton Variant="Variant.Filled"
+                               Size="Size.Small"
+                               Class="cell-day-add-button"
+                               Icon="@Icons.Material.Filled.Add"
+                               OnClick="@(() => OnAddIconClicked(cell))"/>
+            }
+        </MudStack>;
+}

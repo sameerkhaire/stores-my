@@ -1,0 +1,26 @@
+﻿@page "/print"
+@using ESCPOS_NET
+@using StoreApi.Code.ReceiptPrinter
+@using StoresUI.Shared.Models.DeviceConfig
+
+<MudStack Spacing="4" Class="ma-4">
+    @foreach (var size in Enum.GetValues<Size>())
+    {
+        <MudStack Row Spacing="4" AlignItems="@AlignItems.Center">
+            
+            <StoreButton Size="@size" OnClick="@(() => Console.Write("OnClick Triggered"))">Primary</StoreButton>
+            <StoreButton Size="@size">Primary</StoreButton>
+
+            <StoreButton Size="@size" Variant="@Variant.Outlined" OnClick="@(() => Console.Write("OnClick Triggered"))">Secondary</StoreButton>
+            <StoreButton Size="@size" Variant="@Variant.Outlined" Disabled>Secondary</StoreButton>
+
+            <StoreButton Size="@size" Color="@Color.Tertiary" OnClick="@(() => Console.Write("OnClick Triggered"))">Tertiary</StoreButton>
+            <StoreButton Size="@size" Color="@Color.Tertiary" Disabled>Tertiary</StoreButton>
+
+        </MudStack>
+    }
+</MudStack>
+
+@code {
+    
+}

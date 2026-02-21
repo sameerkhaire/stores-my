@@ -1,0 +1,507 @@
+﻿@using Common.Utility.Models
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+@using StoreUI.Pages.Pages.CommonComponents.ButtonLayout
+@using StoreUI.Pages.Pages.CommonComponents
+
+@inject IJSRuntime jsRunTime;
+@inject NavigationManager navigationManager
+
+@inherits BaseWidgetComponent
+
+<style>
+    .data-grid {
+        display: grid;
+        overflow: auto;
+        background-color: @AppColors.ScreenBackgroundGray;
+    }
+
+    .grid-item {
+        overflow: hidden;
+    }
+
+    .grid-item-empty {
+    }
+
+    .button-layout-name {
+        font-weight: normal;
+        color: @AppColors.HintGray;
+    }
+
+    /* Drawer Style Classes */
+    .drawer-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: @AppColors.TextColor;
+    }
+
+    .horizontal-divider {
+        height: 2px !important;
+        background-color: @AppColors.BorderColor;
+    }
+
+    .nutral-button {
+        color: @AppColors.PrimaryGray;
+        border-color: @AppColors.NegativeButtonBackGray;
+        background-color: @AppColors.NegativeButtonBackGray;
+        --mud-palette-action-default-hover: @AppColors.NegativeButtonBackGray;
+    }
+
+    .selected-sort-item {
+        font-weight: bold;
+        background-color: #f5f5f5;
+        border-left: 3px solid #1976d2;
+        padding-left: 8px;
+    }
+
+    .secondary-button {
+        color: @AppColors.White;
+        border-color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreen;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreen;
+    }
+
+    .checkbox-label {
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .text-field-style {
+        height: 36px;
+        width: 97vw;
+        background-color: @AppColors.White;
+    }
+
+    .mud-checkbox {
+        margin: 0px -7px !important;
+    }
+
+    .mud-list-item {
+        align-content: center;
+        align-items: center;
+    }
+    /* Bar layout */
+    .quick-filter-bar {
+        display: flex;
+        margin-top: 4px;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .quick-filter-viewport {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .quick-filter-scroll {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-behavior: smooth;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+        .quick-filter-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .quick-filter-scroll .mud-chip {
+            flex: 0 0 auto;
+            width: auto;
+            min-width: 0;
+            height: 26px;
+            font-size: 14px;
+            font-weight: 400;
+            border-radius: 12px;
+            padding: 0 12px;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+            .quick-filter-scroll .mud-chip .mud-chip-content {
+                max-width: none;
+                overflow: visible;
+                text-overflow: clip;
+                white-space: nowrap;
+            }
+
+    .quick-filter-arrow {
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
+    }
+
+    .quick-filter-chip {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        height: 32px;
+        padding: 0 14px;
+        border-radius: 16px;
+        font-weight: 600;
+        user-select: none;
+        border: 1px solid transparent; /* keep consistent spacing */
+    }
+
+        /* Unselected chip background */
+        .quick-filter-chip.unselected {
+            background-color: @AppColors.White;
+            border-width: 1px;
+            border-color: var(--light-gray-color);
+        }
+
+        /* Selected chip background */
+        .quick-filter-chip.selected {
+            border-width: 1px;
+            color: var(--green-color);
+            border-color: var(--green-color);
+            background-color: var(--green-background-color);
+        }
+</style>
+<script>
+    (function () {
+      if (window.qf) return; 
+      window.qf = {
+        scrollBy: function (el, dir) {
+          if (!el) return;
+          const delta = Math.max(100, el.clientWidth * 0.9);
+          el.scrollBy({ left: dir * delta, behavior: 'smooth' });
+        },
+        canScroll: function (el) {
+          if (!el) return { left: false, right: false };
+          const max = Math.max(0, el.scrollWidth - el.clientWidth - 1);
+          return { left: el.scrollLeft > 0, right: el.scrollLeft < max };
+        }
+      };
+    })();
+</script>
+
+<MudLayout Style="@SetPageStyle()">
+
+    <MudDrawer Width="310px"
+               Height="100%"
+               OverlayAutoClose="false"
+               Anchor="Anchor.End"
+               @bind-Open="_openFilters"
+               Variant="DrawerVariant.Temporary">
+
+        <MudStack Spacing="0" Class="h-full">
+
+            <!-- Title Bar -->
+            <MudStack Row Class="pl-3" AlignItems="AlignItems.Center" Style="padding-left: 16px;">
+                <MudText Typo="Typo.h6" Class="drawer-title">Filters</MudText>
+                <MudSpacer />
+                <MudIconButton OnClick="@ToggleFilterSideSheet" Icon="@Icons.Material.Rounded.Close" />
+            </MudStack>
+
+            <MudDivider Class="horizontal-divider" />
+
+            <!-- Scrollable middle section -->
+            <div style="overflow-y: auto; flex-grow: 1; min-height: 0;">
+                <!-- Price Range -->
+                <RangeInputComponent @bind-Minimum="@Minimum"
+                                     @ref="rangeInput"
+                                     @bind-Maximum="@Maximum"
+                                     Title="Price Range" />
+
+                <MudDivider Class="horizontal-divider" />
+
+                <!-- Scrollable Category Section -->
+                <MudStack Class="px-3 py-4" Style="display: flex; flex-direction: column;">
+                    <MudText Typo="Typo.subtitle2" Style="font-weight: bold;">@Strings.Categories</MudText>
+
+                    <div style="max-height: 240px; overflow-y: auto;">
+                        @foreach (var category in categories)
+                        {
+                            <MudCheckBox Dense
+                                         Color="@Color.Primary"
+                                         @bind-Value="category.IsChecked"
+                                         UncheckedColor="Color.Default">
+                                <MudText Typo="Typo.body2">@category.GetName()</MudText>
+                            </MudCheckBox>
+                        }
+                    </div>
+                </MudStack>
+
+                <MudDivider Class="horizontal-divider" />
+
+                <!-- Availability -->
+                <MudStack Class="px-3 py-4" Spacing="1">
+                    <MudText Typo="Typo.subtitle2" Style="font-weight: bold;">@Strings.Availability</MudText>
+                    <MudCheckBox Dense
+                                 Color="@Color.Primary"
+                                 Style="max-width: fit-content;"
+                                 @bind-Value="_includeOutOfStock"
+                                 UncheckedColor="Color.Default">
+                        <MudText Typo="Typo.body2" Class="checkbox-label">@Strings.IncludeOutOfStock</MudText>
+                    </MudCheckBox>
+                </MudStack>
+            </div>
+
+            <MudDivider Class="horizontal-divider" />
+
+            <!-- Bottom Action Buttons -->
+            <MudStack Row Class="px-3 py-4" AlignItems="AlignItems.Center">
+                <MudSpacer />
+                <MudButton Class="nutral-button"
+                           OnClick="@OnClearFilterClicked"
+                           Style="height: 28px; padding: 4px 8px;">
+                    @Strings.Reset
+                </MudButton>
+                <MudButton Class="secondary-button"
+                           OnClick="@OnApplyFilterClicked"
+                           Style="height: 28px; padding: 4px 8px;">
+                    @Strings.ApplyFilter
+                </MudButton>
+            </MudStack>
+
+        </MudStack>
+    </MudDrawer>
+
+    <div class="white-background-flat-card">
+        <MudStack Spacing="0" >
+
+            <MudStack Row Spacing="2" Style="height: 50px;" AlignItems="@AlignItems.Center">
+
+                <MudText Typo="Typo.body1" Style="font-weight: bold; margin:0px 10px; align-content:center;">@Strings.Items</MudText>
+
+                @if (ScreenLayoutData.ItemListObj?.ShowButtonLayoutName == true)
+                {
+                    <MudText Class="button-layout-name">@ButtonLayoutDetailModel?.Name</MudText>
+                }
+
+                <MudSpacer />
+                @* Sort By Option *@
+                <MudMenu AnchorOrigin="Origin.BottomLeft" @bind-Open="_openSortMenu">
+                    <ActivatorContent>
+                        @if (Width > 475)
+                        {
+                            <MudChip T="string"
+                                     Class="normal-chip"
+                                     Color="Color.Default"
+                                     Variant="Variant.Outlined"
+                                     OnClose="ToggleOpenSortPopup"
+                                     OnClick="ToggleOpenSortPopup"
+                                     CloseIcon="@(_openSortMenu ? Icons.Material.Rounded.KeyboardArrowUp : Icons.Material.Rounded.KeyboardArrowDown)">
+                                @Strings.SortBy
+                            </MudChip>
+                        }
+                        else
+                        {
+                            <div style="padding:4px;border-radius: 16px;">
+                                <MudIcon Icon="@Icons.Material.Rounded.Sort" />
+                            </div>
+                        }
+                    </ActivatorContent>
+
+                    <ChildContent>
+                        <MudMenuItem Class="@GetSortItemClass(SortBy.Default)"
+                                     OnClick="@(() => OnSortBySelected(SortBy.Default))">@Strings.Default</MudMenuItem>
+
+                        <MudMenuItem Class="@GetSortItemClass(SortBy.Alphabetically)"
+                                     OnClick="@(() => OnSortBySelected(SortBy.Alphabetically))">@Strings.Alphabetically</MudMenuItem>
+
+                        <MudMenuItem Class="@GetSortItemClass(SortBy.PriceDescending)"
+                                     OnClick="@(() => OnSortBySelected(SortBy.PriceDescending))">@Strings.PriceDescending</MudMenuItem>
+
+                        <MudMenuItem Class="@GetSortItemClass(SortBy.PriceAscending)"
+                                     OnClick="@(() => OnSortBySelected(SortBy.PriceAscending))">@Strings.PriceAscending</MudMenuItem>
+                    </ChildContent>
+                </MudMenu>
+
+
+                @* Apply Filters Option *@
+                @if (Width > 475)
+                {
+                    @if (FilterApplied)
+                    {
+                        <MudChip T="string"
+                                 Class="selected-chip"
+                                 Variant="Variant.Outlined"
+                                 OnClose="ToggleFilterSideSheet"
+                                 OnClick="ToggleFilterSideSheet"
+                                 CloseIcon="@Icons.Material.Rounded.Check">
+                            Applied Filters
+                        </MudChip>
+                    }
+                    else
+                    {
+                        <MudChip T="string"
+                                 Class="normal-chip"
+                                 Color="Color.Default"
+                                 Variant="Variant.Outlined"
+                                 OnClose="ToggleFilterSideSheet"
+                                 OnClick="ToggleFilterSideSheet"
+                                 CloseIcon="@Icons.Material.Outlined.FilterAlt">
+                            Apply Filters
+                        </MudChip>
+                    }
+                }
+                else
+                {
+                    @if (FilterApplied)
+                    {
+                        <div @onclick="ToggleFilterSideSheet" style="padding:4px;border-radius: 16px;" class="selected-chip">
+                            <MudIcon Icon="@Icons.Material.Outlined.FilterAlt" Color="Color.Primary" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div @onclick="ToggleFilterSideSheet" style="padding:4px;border-radius: 16px;">
+                            <MudIcon Icon="@Icons.Material.Outlined.FilterAlt" />
+                        </div>
+                    }
+                }
+                @* Settings Option *@
+                <!-- Add Settings Icon If User Have the Permission -->
+                @if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.DashboardEdit]))
+                {
+                    <MudIconButton Icon="@AppIcons.Outlined.Settings" OnClick="@ToggleWidgetConfiguration" />
+                }
+            </MudStack>
+            <MudDivider Class="horizontal-divider" />
+            <div class="d-flex align-items-center px-2">
+                    @if (ScreenLayoutData.ItemListObj?.ShowSearchBar == true)
+                    {
+                        <MudTextField 
+                            T="string" 
+                            Value="@SearchText" 
+                            OnKeyDown="OnSearchKeyDown"
+                            Immediate="true"
+                            ValueChanged="OnSearchTextChanged"
+                            FullWidth="true" 
+                            Class="text-field-style"
+                            Margin="Margin.Dense" 
+                            AdornmentIcon="@Icons.Material.Outlined.Search" 
+                            Adornment="Adornment.Start" 
+                            Placeholder="Search in Items" 
+                            Variant="Variant.Outlined" />
+                    }
+                    @if (ShowScannerForMobile)
+                    {
+                        <StoreButton FullWidth="@(!ScreenLayoutData.ItemListObj?.ShowSearchBar == true)" Style="margin:2px;"
+                            Color="@Color.Tertiary"
+                            AriaLabel="@Strings.Scanner"
+                            OnClick="@ScanBarCodeClicked"
+                            EndIcon="@AppIcons.Outlined.Scan">
+                            @Strings.Scanner
+                        </StoreButton>
+                    }
+                </div>
+            @if (ScreenLayoutData?.ItemListObj?.ShowQuickFilters == true)
+            {
+                <div class="quick-filter-bar">
+                    <MudIconButton OnClick="ScrollQuickFilterLeft"
+                                   Icon="@Icons.Material.Rounded.KeyboardArrowLeft"
+                                   Class="quick-filter-arrow" Disabled="@(!canScrollLeft)" />
+                    <div class="quick-filter-viewport">
+                        <div class="quick-filter-scroll" @ref="quickFilterScrollRef" @onscroll="OnQuickFilterScrolled">
+                            @foreach (var category in categories)
+                            {
+                                <MudChip T="string" Label="true"
+                                         Class=@($"quick-filter-chip {(category.IsChecked ? "selected" : "unselected")}")
+                                         Color="@(category.IsChecked ? Color.Primary : Color.Default)"
+                                         Variant="Variant.Outlined"
+                                         OnClick="@(() => OnQuickFilterChipClicked(category))">
+                                    @category.GetName()
+                                </MudChip>
+                            }
+                        </div>
+                    </div>
+                    <MudIconButton OnClick="ScrollQuickFilterRight"
+                                   Icon="@Icons.Material.Rounded.KeyboardArrowRight"
+                                   Class="quick-filter-arrow" Disabled="@(!canScrollRight)" />
+                </div>
+            }
+            <div>
+
+                @if (IsSearchMode)
+                {
+                    @if (SearchResults == null || SearchResults.Count == 0)
+                    {
+                        <div class="no-results text-center" style="padding: 2rem; font-weight: 500;">
+                            @Strings.NoItemFound
+                        </div>
+                    } else
+                    {
+                        
+                    
+
+                    <div class="data-grid" style="@GridStyle">
+                        @{
+                            int rowCount = (int)Math.Ceiling((double)SearchResults.Count / Columns);
+                            int itemIndex = 0;
+
+                            for (int row = 0; row < rowCount; row++)
+                            {
+                              
+                                    @for (int col = 0; col < Columns; col++)
+                                    {
+                                        if (itemIndex < SearchResults.Count)
+                                        {
+                                            var item = SearchResults[itemIndex++];
+                                        <div class="@(item != null ? "grid-item" : "grid-item-empty")">
+                                            @if (item != null)
+                                            {
+                                                <ButtonLayoutConfiguredComponent @key="item.ItemId"
+                                                                                 ButtonGridDetailObj="item"
+                                                                                 IsFromItemListing="true"
+                                                                                 TriggerItemUpdate="TriggerItemUpdate"
+                                                                                 OnAddClick="OnAddButonClicked"
+                                                                                 OnAdditionalInfoClick="OnAdditionalInfoButtonClicked"
+                                                                                 OnClickOfConfiguredButton="OnButtonClick"
+                                                                                 CustomHeight="@GetCustomHeight()"
+                                                                                 CustomFontSize="@GetCustomFontSize()" />
+                                            }
+                                        </div>
+                                        }
+                                    }
+                              
+                            }
+                        }
+                    </div>
+                    }
+                }
+                else
+                {
+                    <div class="data-grid" style="@GridStyle">
+                        @for (int row = 0; row < Rows; row++)
+                        {
+                            @for (int col = 0; col < Columns; col++)
+                            {
+                                var item = ButtonLayoutScreen.Buttons?.FirstOrDefault(i => i.Id == $"{row}{col}");
+
+                                <div class="@(item != null ? "grid-item" : "grid-item-empty")">
+                                    @if (item != null)
+                                    {
+                                        <ButtonLayoutConfiguredComponent @key="item.ItemId"
+                                                                         ButtonGridDetailObj="item"
+                                                                         IsFromItemListing="true"
+                                                                         TriggerItemUpdate="TriggerItemUpdate"
+                                                                         OnAddClick="OnAddButonClicked"
+                                                                         OnAdditionalInfoClick="OnAdditionalInfoButtonClicked"
+                                                                         OnClickOfConfiguredButton="OnButtonClick"
+                                                                         CustomHeight="@GetCustomHeight()"
+                                                                         CustomFontSize="@GetCustomFontSize()" />
+                                    }
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+
+               
+            </div>
+
+        </MudStack>
+    </div>
+    @if (IsLoading)
+    {
+        <LoaderComponent MarginTopPercentage="0" />
+    }
+</MudLayout>

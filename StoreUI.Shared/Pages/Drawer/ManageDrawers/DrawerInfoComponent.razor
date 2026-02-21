@@ -1,0 +1,150 @@
+﻿@using StoresUI.Shared.Utils
+@using StoreUI.Pages.Pages.Drawer.Components
+@using StoreUI.Pages.Pages.Transaction
+<style>
+
+    .stack-container {
+        background-color: @AppColors.BackgroundGreyDark;
+        border-color: @AppColors.BorderColor;
+        border-radius: 4px;
+        border-width: 1px;
+        padding: 16px;
+    }
+
+    .title-style {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .subtitle-style {
+        font-size: 14px;
+        font-weight: 600;
+        color: @AppColors.TextColor;
+    }
+
+    .drawer-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+    }
+
+    .drawer-status-chip {
+        font-weight: 400;
+        font-size: 12px;
+        color: @AppColors.White;
+        flex-grow: 0 !important;
+        background-color: @AppColors.TextColor;
+    }
+
+    .drawer-status-chip.open {
+        background-color: @AppColors.IntenseGrey;
+    }
+
+    .drawer-id-text {
+        font-size: 14px;
+        text-wrap: wrap;
+        font-weight: 400;
+        word-break: break-all;
+        white-space: pre-line;
+        color: @AppColors.TextColor;
+    }
+
+    .drawer-history-container {
+        border-bottom: 1px solid @AppColors.TextColor;
+        cursor: pointer;
+        padding-bottom: 2px;
+        width: -moz-fit-content;
+        width: -webkit-fit-content;
+        width: fit-content;
+    }
+
+</style>
+
+<MudStack Class="stack-container"
+          Spacing="4">
+
+    <!-- Title -->
+    <MudStack Row="true"
+              Spacing="2">
+
+        <MudIcon Icon="@AppIcons.Outlined.AlertCircle"
+                 Style="fill: #13181D"/>
+
+        <MudText Class="title-style">@Strings.DrawerInfo</MudText>
+
+    </MudStack>
+
+    <!-- Divider -->
+    <div class="drawer-divider-style mt-n1"></div>
+
+    <!-- Drawer Status -->
+    <LabelValueComponent Label="@Strings.Status"
+                         Class="align-start">
+        <ValueTemplate>
+            @if (Drawer.Open)
+            {
+                <MudChip T="string"
+                         Class="drawer-status-chip open"
+                         Variant="Variant.Filled">@Strings.Open</MudChip>
+            }
+            else
+            {
+                <MudChip T="string"
+                         Class="drawer-status-chip"
+                         Variant="Variant.Filled">@Strings.Closed</MudChip>
+            }
+        </ValueTemplate>
+    </LabelValueComponent>
+
+    <!-- Drawer Date -->
+    <LabelValueComponent Label="@Strings.DrawerDate"
+                         Value="@(Drawer.DrawerDate.FormatDate())"/>
+
+    <!-- Open Date -->
+    <LabelValueComponent Label="@Strings.OpenDate"
+                         Value="@(OpenDate.FormatDate())"/>
+
+    <!-- Close Date -->
+    @if (CloseDate.HasValue)
+    {
+        <LabelValueComponent Label="@Strings.CloseDate"
+                             Value="@(CloseDate.FormatDate())"/>
+    }
+
+    <!-- Drawer ID -->
+    <LabelValueComponent Label="@Strings.DrawerId">
+        <ValueTemplate>
+            <MudText Class="drawer-id-text">@Drawer.DrawerId</MudText>
+        </ValueTemplate>
+    </LabelValueComponent>
+
+    <!-- Drawer History Label -->
+    <MudStack Row="true"
+              Spacing="1"
+              Class="drawer-history-container"
+              @onclick="@OnDrawerHistory"
+              AlignItems="AlignItems.Center">
+
+        <MudText Class="subtitle-style">@Strings.DrawerHistory</MudText>
+
+        @if (_isHistoryExpanded)
+        {
+            <MudIcon Icon="@AppIcons.Outlined.ChevronUp"
+                     Style="fill: #13181D"
+                     Size="Size.Small"/>
+        }
+        else
+        {
+            <MudIcon Icon="@AppIcons.Outlined.ChevronDown"
+                     Style="fill: #13181D"
+                     Size="Size.Small"/>
+        }
+    </MudStack>
+
+    <!-- Drawer History Content -->
+    @if (_isHistoryExpanded)
+    {
+        <DrawerHistoryComponent Drawer="Drawer"/>
+    }
+</MudStack>

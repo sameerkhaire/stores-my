@@ -1,0 +1,53 @@
+﻿<style>
+
+    .slot-container {
+        background-color: @AppColors.BackgroundGreyDark;
+        border-color: @AppColors.BorderColor;
+        border-radius: 4px;
+        border-width: 1px;
+        padding: 16px;
+    }
+    
+    .title-style {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .drawer-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+    }
+    
+    .info-section-body {
+        display: flex;
+        flex-direction: column;
+    }
+    
+</style>
+
+<MudStack Class="@InnerSlotClass"
+          Spacing="4"
+          AlignItems="AlignItems.Stretch">
+
+    <!-- Title -->
+    <MudStack Row="true"
+              Spacing="2">
+
+        <MudIcon Icon="@TitleIcon"
+                 Style="fill: #13181D"/>
+
+        <MudText Class="title-style">@Title</MudText>
+
+    </MudStack>
+
+    <!-- Divider -->
+    <div class="drawer-divider-style"></div>
+    
+    <!-- Slot for additional content -->
+    <div class="@InnerSectionClass">
+        @ChildContent
+    </div>
+
+</MudStack>

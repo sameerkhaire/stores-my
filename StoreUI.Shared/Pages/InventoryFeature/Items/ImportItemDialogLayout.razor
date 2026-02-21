@@ -1,0 +1,399 @@
+﻿@using MudBlazor
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+<style>
+
+    .file_analysis-report{
+        background-color: @AppColors.FeedbackBackgroundColor;
+        border: 1px solid @AppColors.FeedbackBorderColor;
+        border-radius: 4px;
+        padding: 9px;
+    }
+
+    .div-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+    }
+
+    .import-dialog-style{
+        border-radius: 16px;
+        width: 700px; 
+        scrollbar-width:none;
+    }
+
+    .font-16-weight-700 {
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding: 0px;
+        scrollbar-width: none;
+    }
+
+    .font-12-weight-400{
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    .font-14-weight-700{
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .font-14-weight-400{
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .font-11-weight-400-italic{
+        font-size: 11px;
+        font-weight: 400;
+        font-style: italic;
+    }
+
+    .font-12-weight-700{
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .positive-green-button-style {
+        background-color: @AppColors.SecondaryGreen;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: white;
+        width: 110px;
+        height: 36px;
+        gap: 0px;
+        opacity: 1;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreen !important;
+    }
+
+    .negative-gray-button-style {
+        background-color: @AppColors.NegativeButtonBackGray;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.PrimaryGray;
+        width: 110px;
+        height: 36px;
+        gap: 0px;
+        opacity: 1;
+        --mud-palette-action-default-hover: @AppColors.NegativeButtonBackGray !important;
+    }
+
+    .neutral-action-bordered-button-style {
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 36px;
+        width: 110px;
+        background-color: @AppColors.White;
+        border-radius: 4px;
+        border-width: 2px;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.SecondaryGreen;
+        --mud-palette-action-default-hover: @AppColors.FullTransparent !important;
+    }
+
+    .disabled-green-colored-button {
+        background-color: @AppColors.SecondaryGreenHighTranparent;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.SecondaryGreenLowTranparent;
+        width: 110px;
+        height: 36px;
+        gap: 0px;
+        opacity: 0.5;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreenHighTranparent !important;
+    }
+
+    .link-text-style{
+        color: @AppColors.SecondaryGreen !important;
+    }
+
+    .page-tips-section-style{
+        background-color: @AppColors.BlueColorHighTransparent;
+        border-color: @AppColors.BlueColorTransparent;
+        border-radius: 4px;
+        border-width: 2px;
+        padding: 16px;
+    }
+
+    .bullet-point-style{
+        color: @AppColors.PrimaryGray;
+        height: 8px;
+        width: 8px;
+    }
+
+    .mud-expand-panel-header{
+        background-color: @AppColors.BorderColor;
+    }
+
+    .mud-expand-panel .mud-expand-panel-header {
+        background-color: #DEE1E6;
+        border-radius: 8px;
+    }
+
+    .invalid-input-panel-header{
+        .mud-expand-panel-header;
+        background-color: @AppColors.Red !important;
+    }
+
+</style>
+<MudDialog Class="import-dialog-style">
+    <DialogContent>
+        <MudStack Row="false" Spacing="0" Style="scrollbar-width:none;">
+            <div style="z-index: 1; position: sticky; top: 0; background-color: @AppColors.White;">
+                <MudGrid Spacing="0">
+                    <MudItem xs="12">
+                        <MudText Class="font-16-weight-700 pa-3 ml-2">@Strings.ImportItems</MudText>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <div class="div-divider-style mt-1" />
+                    </MudItem>
+                </MudGrid>
+            </div>
+            <div style="z-index: 0; overflow-y: auto; height: 550px; max-height: 550px; padding-left: 100px; padding-right: 100px;">
+                <MudGrid Spacing="0">
+                    <MudItem xs="12" Class="mt-4" Style="justify-content:center; display: flex;">
+                        <StoreUI.Pages.Pages.CommonComponents.Inventory.StepWizardComponent
+                            WizardStepList="@Utilities.GetImportItemDialogWizardData(IsUserOnFirstPage)" />
+                    </MudItem>
+                    @if(IsUserOnFirstPage)
+                    {
+                        <MudItem xs="12" Class="mt-4" Style="display:flex; justify-content:center !important;">
+                            @if(!(UploadedFileList.Count > 0))
+                            {
+                                <MudFileUpload T="IReadOnlyList<IBrowserFile>"
+                                               @ref="@_fileUpload"
+                                               OnFilesChanged="OnInputFileChanged"
+                                               AppendMultipleFiles="false"
+                                               Hidden="@false"
+                                               Error="@IsInvalidFileUploaded"
+                                               ErrorText="@ExcelUploadFieldValidationMsg"
+                                               Accept=".csv, .xls, .xlsx, text/*, application/vnd.ms-excel.xlsx, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                                               InputClass="absolute mud-width-full mud-height-full overflow-hidden z-10"
+                                               InputStyle="opacity:0"
+                                               Class="pointer-hover-style"
+                                               @ondrop="@ClearDragClass"
+                                               @ondragenter="@SetDragClass"
+                                               @ondragleave="@ClearDragClass"
+                                               @ondragend="@ClearDragClass">
+                                    <ActivatorContent>
+                                        <MudPaper Outlined="true" Class="@_dragClass" Style="align-items:center; height:200px; width: 100%; display: grid;">
+                                            <MudStack Row="false" StretchItems="StretchItems.End" Justify="Justify.Center" AlignItems="AlignItems.Center">
+                                                <MudStack Row Spacing="0" Class="px-10">
+                                                    <MudImage Src="@AppStrings.UploadFileImagePath" Height="28" Width="28" Class="mr-1" />
+                                                    <MudText Style="font-size: 14px; font-weight: 400; text-align:center;">
+                                                        @Strings.UploadExcelFileLayoutNote
+                                                    </MudText>
+                                                </MudStack>
+                                                <MudButton Class="negative-gray-button-style py-3 px-6" Style="width: 150px;">@Strings.BrowseFile</MudButton>
+                                            </MudStack>
+                                        </MudPaper>
+                                    </ActivatorContent>
+                                </MudFileUpload>
+                            }
+                        </MudItem>
+                        <MudItem xs="12">
+                            @foreach (var file in UploadedFileList)
+                            {
+                                <div style="border-width: 2px; border-color: @AppColors.BorderColor; border-radius: 6px; margin-top: 8px; margin-right: 8px; width: 100%;">
+                                    <MudStack Row="false" Spacing="0">
+                                        <MudStack Row Spacing="0" Style="padding: 8px; align-items: center; justify-items: center;">
+                                            <MudImage Src="@GetIconForUploadedFile(file)" Height="32" Width="32" Class="ml-2 mr-2" />
+                                            <MudStack Row="false" Spacing="0" Class="ml-2" Style="width: fit-content;">
+                                                <MudText Class="field-title-text-style" Style="height:auto; text-overflow:ellipsis;overflow-wrap:anywhere">@file.Name</MudText>
+                                                <MudText Class="sub-description-text-style">@UploadedFileSize</MudText>
+                                            </MudStack>
+                                            <MudSpacer />
+                                            <MudIconButton OnClick="@(()=>ClearUploadedFile(file))">
+                                                <MudImage Src="@AppStrings.DeleteIconPath" Width="22" Height="24" />
+                                            </MudIconButton>
+                                        </MudStack>
+                                    </MudStack>
+                                </div>
+                            }
+                        </MudItem>
+                        <MudItem xs="12" Class="mt-2 mb-6">
+                            <MudText Inline="true" Class="font-12-weight-400">
+                                @Strings.ImportInfoMsgPrefix
+                                <MudLink Class="link-text-style" OnClick="@OnClickOfSampleFileLink">
+                                    <MudText Inline="true" Class="font-14-weight-700">
+                                        @Strings.SampleFile
+                                    </MudText>
+                                </MudLink>
+                                @Strings.ImportInfoMsgSuffix
+                            </MudText> 
+                        </MudItem>
+                        <MudItem xs="3">
+                            <MudText Class="font-12-weight-700 mt-2">
+                                @Strings.DuplicateHandling
+                            </MudText>
+                        </MudItem>
+                        <MudItem xs="9" Class="pl-3">
+                            <MudRadioGroup T="bool" @bind-Value="IsSkipDuplicates">
+                                <MudRadio T="bool" Value="true" Size="Size.Small" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">Skip Duplicates</MudRadio>
+                                <MudFlexBreak />
+                                <MudText Class="font-11-weight-400-italic ml-4">@Strings.SkipDuplicateInfo</MudText>
+                                <MudRadio T="bool" Value="false" Size="Size.Small" Dense="true" Color="Color.Primary" UncheckedColor="Color.Default">Overwrite Items</MudRadio>
+                                <MudFlexBreak />
+                                <MudText Class="font-11-weight-400-italic ml-4">@Strings.OverwriteItemInfo</MudText>
+                            </MudRadioGroup>
+                        </MudItem>
+
+                        <MudItem xs="12" Class="my-8">
+                            <MudStack Class="page-tips-section-style" Row="false" Spacing="1">
+                                <MudText Class="font-14-weight-700"> <MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Medium" /> @Strings.PageTips</MudText>
+                                @foreach (var pageTip in PageTipList)
+                                {
+                                    <MudText Class="font-12-weight-400 ml-8">
+                                        <MudStack Row Spacing="1">
+                                            <MudIcon Icon="@Icons.Material.Filled.FiberManualRecord" Size="Size.Small" Class="bullet-point-style mr-1 mt-1" /> 
+                                            @pageTip
+                                        </MudStack>
+                                    </MudText>
+                                }
+                            </MudStack>
+                        </MudItem>
+                    }
+                    else
+                    {
+                        <MudItem xs="12" Class="mt-2">
+                            <div class="file_analysis-report">
+                                <MudStack Row Spacing="1" AlignItems="AlignItems.Center">
+                                    <MudIcon Icon="@AppIcons.Outlined.CheckedOutlinedGreenCircle" />
+                                    <MudText Class="font-14-weight-700">Item analysis!</MudText>
+                                    <MudSpacer />
+       
+                                </MudStack>
+                                <MudText Class="font-12-weight-400" Style="margin-left: 32px;">
+                                    This <MudLink Class="link-text-style font-12-weight-400" OnClick="@OnClickOfDownloadReport">file</MudLink> is the report containing the analysed data. Download it and do the necessary modification for successful import of desired items.
+                                </MudText>
+                            </div>
+                        </MudItem>
+                        <MudItem xs="12" Class="mt-3">
+                            <MudExpansionPanels Elevation="0" Square="true" Outlined="true" MultiExpansion="true">
+                                <MudExpansionPanel Class="mt-2">
+                                    <TitleContent>
+                                        <MudText Class="font-14-weight-700 ml-4">
+                                            @(string.Format(Strings.ItemTobeImported, (GetCreateItemCount() + GetEditItemCount()).ToString()))
+                                        </MudText>
+                                    </TitleContent>
+                                    <ChildContent>
+                                        <MudText Class="font-14-weight-400 ml-4 mt-5">
+                                            <MudIcon Icon="@Icons.Material.Filled.FiberManualRecord" Size="Size.Small" Class="bullet-point-style mr-1" /> @string.Format(Strings.NewItemsToBeCreated, GetCreateItemCount().ToString())
+                                        </MudText>
+                                        <MudText Class="font-14-weight-400 ml-4">
+                                            <MudIcon Icon="@Icons.Material.Filled.FiberManualRecord" Size="Size.Small" Class="bullet-point-style mr-1" /> @string.Format(Strings.ItemsToBeOverWritten, GetEditItemCount().ToString())
+                                        </MudText>
+                                    </ChildContent>
+                                </MudExpansionPanel>
+                                <MudExpansionPanel Class="mt-2">
+                                    <TitleContent>
+                                        <MudText Class="font-14-weight-700 ml-4">
+                                            @(string.Format(Strings.RecordsSkipped, (InvalidItemDataList.Count + RemoteSkippedItemDataList.Count).ToString()))
+                                        </MudText>
+                                    </TitleContent>
+                                    <ChildContent>
+                                        <MudText Class="font-14-weight-400 ml-4 mt-5">
+                                            <MudIcon Icon="@Icons.Material.Filled.FiberManualRecord" Size="Size.Small" Class="bullet-point-style mr-1" /> @string.Format(Strings.InvalidInput, InvalidItemDataList.Count.ToString())
+                                        </MudText>
+                                        <MudText Class="font-14-weight-400 ml-4">
+                                            <MudIcon Icon="@Icons.Material.Filled.FiberManualRecord" Size="Size.Small" Class="bullet-point-style mr-1" /> @string.Format(Strings.ItemSkippedDueToDuplicity, RemoteSkippedItemDataList.Count.ToString())
+                                        </MudText>
+                                    </ChildContent>
+                                </MudExpansionPanel>
+                                <MudExpansionPanel Class="mt-2">
+                                    <TitleContent>
+                                        <MudText Class="font-14-weight-700 ml-4">
+                                            @(string.Format(Strings.DuplicatesFoundInUploadedFile, (DuplicateItemDataList.Count).ToString()))
+                                        </MudText>
+                                    </TitleContent>
+                                    <ChildContent>
+                                        <MudText Class="font-14-weight-400 ml-4 mt-5">
+                                            <MudIcon Icon="@Icons.Material.Filled.FiberManualRecord" Size="Size.Small" Class="bullet-point-style mr-1" /> @string.Format(Strings.DuplicityInRecordsFound, (DuplicateItemDataList.Count).ToString())
+                                        </MudText>
+                                    </ChildContent>
+                                </MudExpansionPanel>
+                                @* Below commented code is to show the errors present in the uploaded sheet 
+                                   with row number. kept this code for future use purpose.*@
+                                @* @if(ErrorModelList.Count > 0)
+                                {
+                                    <MudExpansionPanel Class="mt-2">
+                                        <TitleContent>
+                                            <MudText Class="font-14-weight-700 ml-4">
+                                                @Strings.ViewInvalidEntries
+                                            </MudText>
+                                        </TitleContent>
+                                        <ChildContent>
+                                            <div class="mt-5">
+                                                @foreach (var error in ErrorModelList)
+                                                {
+                                                    <MudText Class="font-14-weight-400 ml-4">
+                                                        <MudStack Row Spacing="1">
+                                                            <MudIcon Icon="@Icons.Material.Filled.FiberManualRecord" Size="Size.Small" Class="bullet-point-style mr-1 mt-1" />
+                                                            @error.ErrorMessage
+                                                        </MudStack>
+                                                    </MudText>
+                                                }
+                                            </div>
+                                        </ChildContent>
+                                    </MudExpansionPanel>
+                                } *@
+                            </MudExpansionPanels>
+                        </MudItem>
+                    }
+                </MudGrid>
+            </div>
+            <div style="z-index: 1; position: sticky; bottom: 0; background-color: @AppColors.White;">
+                <MudGrid Spacing="0">
+                    <MudItem xs="12">
+                        <div class="div-divider-style mt-1" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudStack Row Spacing="3" Justify="Justify.FlexEnd" Class="mb-6 mt-7 mx-6">
+                            @if (!IsUserOnFirstPage)
+                            {
+                                <MudButton Class="neutral-action-bordered-button-style px-4" OnClick="@OnClickOfPreviousButton">
+                                    @Buttons.Previous
+                                </MudButton>
+                            }
+                            @if(IsMakeNextButtonEnable())
+                            {
+                                <MudButton Class="positive-green-button-style px-4" OnClick="@OnClickOfNextButton">
+                                    @(IsUserOnFirstPage ? Buttons.Next : Strings.Import)
+                                </MudButton>
+                            }
+                            else
+                            {
+                                <MudButton Class="disabled-green-colored-button px-4" Ripple="false">
+                                    @Buttons.Next
+                                </MudButton>
+                            }
+                            <MudButton Class="negative-gray-button-style px-4" OnClick="@OnClickOfCancelButton">
+                                @Strings.Cancel
+                            </MudButton>
+                        </MudStack>
+                    </MudItem>
+                </MudGrid>
+            </div>
+        </MudStack>
+        @if(IsLoading){
+            <LoaderComponent/>
+        }
+    </DialogContent>
+</MudDialog>

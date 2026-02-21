@@ -1,0 +1,352 @@
+﻿@attribute [Route(Routes.Drawers.ManageDrawers)]
+
+@using StoreInterface.Models.Drawer
+@using StoresUI.Shared.Extensions
+@using StoresUI.Shared.Utils
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+    .manage-drawer-root {
+        padding: 16px;
+        background-color: #F2F4F9;
+        height: calc(100vh - (var(--mud-appbar-height) - var(--mud-appbar-height) / 4) - 2px);
+    }
+
+    .manage-drawer-card-background {
+        height: 100%;
+        padding: 16px;
+        overflow-y: auto;
+        border-radius: 4px;
+        background-color: white;
+    }
+
+    .manage-drawer-header-text {
+        font-size: 24px;
+        font-weight: 600;
+        color: @AppColors.TextColor
+    }
+
+    .manage-drawer-divider {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+    }
+
+    .header-container {
+        background-color: @AppColors.BackgroundDarkerGrey;
+    }
+
+    .row-container {
+        background-color: @AppColors.BackgroundGreyDark;
+    }
+
+    .manage-drawer-filter-chip {
+        border-color: @AppColors.LighterGray;
+        font-weight: 400;
+        font-size: 16px;
+        color: @AppColors.TextColor;
+        padding: 8px 16px;
+    }
+
+    .manage-drawer-status-chip {
+        font-weight: 400;
+        font-size: 12px;
+        color: @AppColors.White;
+        background-color: @AppColors.TextColor;
+    }
+
+        .manage-drawer-status-chip.open {
+            background-color: @AppColors.IntenseGrey;
+        }
+
+    .row-text-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+        .row-text-style.sub-title {
+            font-size: 12px;
+            color: @AppColors.GreyColor;
+        }
+
+    .over-short-amount-text {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.FeedbackTextPositveIntense;
+    }
+
+        .over-short-amount-text.negative {
+            color: @AppColors.DeleteIconColor;
+        }
+
+    .header-text-style {
+        font-weight: 700 !important;
+        font-size: 16px !important;
+        padding-top: 20px !important;
+        padding-bottom: 20px !important;
+        color: @AppColors.TextColor !important;
+    }
+
+    .manage-drawer-search-field {
+        margin-bottom: 0 !important;
+    }
+
+    .action-menu-text-style {
+        font-weight: 700;
+        font-size: 12px;
+        color: @AppColors.TextColor;
+    }
+
+    .mud-list-item-icon {
+        min-width: 32px;
+        color: @AppColors.TextColor;
+    }
+
+</style>
+
+<div class="manage-drawer-root">
+
+    <!-- white background card -->
+    <div class="manage-drawer-card-background">
+
+        <!-- Content -->
+        <MudGrid Spacing="3">
+
+            <!-- Header -->
+            <MudItem>
+                <MudText Class="manage-drawer-header-text">@Strings.ManageDrawers</MudText>
+            </MudItem>
+
+            <!-- Divider -->
+            <MudItem xs="12">
+                <div class="manage-drawer-divider"></div>
+            </MudItem>
+
+            <!-- Drawer Date Grid -->
+            <MudItem xs="12">
+                <MudDataGrid Dense
+                             Outlined
+                             Hover="false"
+                             Elevation="0"
+                             T="DrawerModel"
+                             Items="@Drawers"
+                             RowClass="row-container"
+                             HeaderClass="header-container">
+
+                    <ToolBarContent>
+                        <MudGrid Justify="Justify.SpaceBetween" Spacing="1">
+
+                            <!-- Search Field -->
+                            <MudItem xs="6" md="5" lg="4" xl="3">
+                                <SearchField Immediate
+                                             FullWidth="false"
+                                             DebounceInterval="300"
+                                             Variant="Variant.Outlined"
+                                             SearchText="@_searchInput"
+                                             SearchTextChanged="@OnSearch"
+                                             Placeholder="@Strings.SearchText"
+                                             Class="manage-drawer-search-field"
+                                             IsShowProgressIndicator="_isSearching" />
+                            </MudItem>
+
+                            <!-- Filter Chip -->
+                            <MudItem xs="6"
+                                     md="7"
+                                     lg="8"
+                                     xl="9"
+                                     Class="d-flex flex-row justify-end">
+                                <StoreUI.Pages.Pages.Drawer.Components.StoreDrawerFilterButton DrawerFilter="@_drawerfilters"
+                                                                                               DrawersApi="@DrawersApi"
+                                                                                               AppliedDrawerFilter="@appliedFilters"
+                                                                                               OnClickOfFilterClose="@OnClickOfFilterClose"
+                                                                                               OnClickOfApplyFilter="@OnClickOfApplyFilter"
+                                                                                               OnClickOfFilterReset="@OnClickOfFilterReset" />
+                            </MudItem>
+                        </MudGrid>
+                    </ToolBarContent>
+
+                    <!-- Columns -->
+                    <Columns>
+
+                        <!-- Terminal and Cashier -->
+                        <TemplateColumn Title="@Strings.TerminalAndUser"
+                                        HeaderClass="header-text-style">
+                            <CellTemplate>
+                                <MudStack Spacing="0">
+
+                                    <MudText Class="row-text-style">@(context.Item.TerminalName)</MudText>
+                                    <MudText Class="row-text-style sub-title">@context.Item.UserName</MudText>
+                                </MudStack>
+                            </CellTemplate>
+                        </TemplateColumn>
+
+                        <!-- Drawer ID -->
+                        <TemplateColumn Title="@Strings.DrawerId"
+                                        HeaderClass="header-text-style">
+                            <CellTemplate>
+                                <MudText Class="row-text-style">@(context.Item.DrawerId)</MudText>
+                            </CellTemplate>
+                        </TemplateColumn>
+
+                        <!-- Location -->
+                        <TemplateColumn Title="@Strings.Location"
+                                        HeaderClass="header-text-style">
+                            <CellTemplate>
+                                <MudText Class="row-text-style">@(context.Item.LocationName)</MudText>
+                            </CellTemplate>
+                        </TemplateColumn>
+
+                        <!-- Drawer Date -->
+                        <TemplateColumn Title="@Strings.DrawerDate"
+                                        HeaderClass="header-text-style">
+                            <CellTemplate>
+                                <MudText Class="row-text-style">@context.Item.DrawerDate.FormatDate()</MudText>
+                            </CellTemplate>
+                        </TemplateColumn>
+
+                        <!-- Till Amount -->
+                        <TemplateColumn Title="@Strings.TillAmount"
+                                        HeaderClass="header-text-style">
+                            <CellTemplate>
+                                <MudText Class="row-text-style">@context.Item.OpenAmount.FormatCurrency()</MudText>
+                            </CellTemplate>
+                        </TemplateColumn>
+
+                        <!-- Close Amount -->
+                        <TemplateColumn Title="@Strings.CloseTotal"
+                                        HeaderClass="header-text-style">
+                            <CellTemplate>
+                                <MudText Class="row-text-style">@context.Item.CloseAmount.FormatCurrency().IfNullOrEmpty("-")</MudText>
+                            </CellTemplate>
+                        </TemplateColumn>
+
+                        <!-- Over/Short -->
+                        <TemplateColumn Title="@Strings.OverSlashShort"
+                                        HeaderClass="header-text-style">
+                            <CellTemplate>
+                                <MudText Class="@(context.Item.OverShort is 0 ? "over-short-amount-text" : "over-short-amount-text negative")">
+                                    @context.Item.OverShort.FormatCurrency().IfNullOrEmpty("-")
+                                </MudText>
+
+                            </CellTemplate>
+                        </TemplateColumn>
+
+                        <!-- Status -->
+                        <TemplateColumn Title="@Strings.Status"
+                                        HeaderClass="header-text-style">
+                            <CellTemplate>
+                                @if (context.Item.Open)
+                                {
+                                    <MudChip Class="manage-drawer-status-chip open"
+                                             Variant="Variant.Filled">@Strings.Open</MudChip>
+                                }
+                                else
+                                {
+                                    <MudChip Class="manage-drawer-status-chip"
+                                             Variant="Variant.Filled">@Strings.Closed</MudChip>
+                                }
+                            </CellTemplate>
+                        </TemplateColumn>
+
+                        <!-- Actions -->
+
+                        <TemplateColumn Title="@Strings.Actions"
+                                        HeaderClass="header-text-style">
+                            <CellTemplate>
+                                @if (HasDrawerViewPermission(context.Item))
+                                {
+                                    <MudStack Row="true"
+                                              Spacing="0"
+                                              Justify="Justify.FlexStart">
+
+                                        <!-- View Action -->
+                                        <StoreIconButton Icon="@AppIcons.Outlined.Eye"
+                                                         Color="Color.Primary"
+                                                         AriaLabel="@Strings.View"
+                                                         OnClick="@(() => OnEdit(context.Item, EditDrawerDialogMode.View))" />
+
+                                        <!-- Edit Action -->
+                                        @if (HasDrawerEditPermission(context.Item))
+                                        {
+                                            <StoreIconButton Icon="@AppIcons.Outlined.Edit"
+                                                             Color="Color.Primary"
+                                                             AriaLabel="@Strings.Edit"
+                                                             OnClick="@(() => OnEdit(context.Item, EditDrawerDialogMode.Edit))" />
+                                        }
+
+                                        <!-- More Action -->
+                                        <MudMenu Icon="@AppIcons.Outlined.MoreVertical"
+                                                 IconColor="Color.Primary"
+                                                 Color="Color.Primary"
+                                                 Dense>
+
+                                            @if (context.Item.Open)
+                                            {
+                                                <MudMenuItem Icon="@AppIcons.Outlined.Inbox"
+                                                             Style="color: #13181D !important"
+                                                             OnClick="@(() => OnDrawerClose(context.Item))"
+                                                             IconSize="Size.Small">
+                                                    <MudText Class="action-menu-text-style">@Strings.CloseDrawer</MudText>
+                                                </MudMenuItem>
+                                            }
+
+                                            <MudMenuItem Icon="@AppIcons.Outlined.ChangeLog"
+                                                         Style="color: #13181D !important"
+                                                         OnClick="@(() => OnDrawerHistory(context.Item))"
+                                                         IconSize="Size.Small">
+                                                <MudText Class="action-menu-text-style">@Strings.DrawerHistory</MudText>
+                                            </MudMenuItem>
+                                        </MudMenu>
+
+                                    </MudStack>
+                                }
+                            </CellTemplate>
+                        </TemplateColumn>
+
+                    </Columns>
+
+                    <!-- Content when there are no records -->
+                    <NoRecordsContent>
+                        <MudStack Row="false"
+                                  Class="center-horizontal center-vertical py-10"
+                                  Style="height: 70vh">
+
+                            <MudImage Width="36"
+                                      Height="36"
+                                      Class="o-70"
+                                      Src="@AppStrings.ItemListIconPath" />
+
+                            <MudText Typo="Typo.h5" Class="o-70">@Strings.NoDrawersFound</MudText>
+                        </MudStack>
+                    </NoRecordsContent>
+
+                </MudDataGrid>
+            </MudItem>
+
+            <MudItem xs="12">
+                <MudPagination MiddleCount="3"
+                               ShowNextButton
+                               ShowPageButtons
+                               BoundaryCount="1"
+                               ShowPreviousButton
+                               Count="@TotalPages"
+                               Variant="Variant.Text"
+                               Selected="CurrentPage"
+                               Color="Color.Secondary"
+                               SelectedChanged="OnPageChanged"
+                               Style="display:flex;place-content:center;margin:10px;" />
+            </MudItem>
+
+        </MudGrid>
+    </div>
+
+    <!-- Loading Indicator -->
+    <LoaderComponent IsFullPageLoader="true"
+                     IsLoading="@IsLoading" />
+
+    <!-- Drawer History -->
+    <DrawerHistorySideDrawer Open="@_isDrawerHistoryOpen"
+                             Drawer="@CurrentViewedDrawer"
+                             OpenChanged="@OnDrawerHisotryOpenChanged" />
+</div>

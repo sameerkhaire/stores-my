@@ -1,0 +1,302 @@
+﻿@using MudBlazor
+@using StoreUI.Pages.Pages.CommonComponents.DashboardLayout
+@using StoreUI.Pages.Resources
+
+<style>
+    .decrease-button-style {
+        border: 0.5px solid @AppColors.SecondaryGreen;
+        background: transparent;
+        color: @AppColors.SecondaryGreen;
+        height: 25px;
+        width: 25px;
+        padding: 4px;
+        font-size: 15px;
+    }
+
+    .text-style input{
+        font-size: 13px;
+        text-align: center;
+        margin:0px;
+    }
+
+    .stepper-no-hover:hover {
+        background-color: @AppColors.SecondaryGreen;
+        color: white;
+        box-shadow: none !important;
+    }
+
+    .increase-button-style {
+        background-color: @AppColors.SecondaryGreen;
+        color: white;
+        padding: 4px;
+        height: 25px;
+        width: 25px;
+    }
+
+    .error-text {
+        color: @StoreColors.Error;
+        font-size: 11px;
+        margin-top: 2px;
+    }
+
+    .stepper-container{
+        background-color: #F2F4F9;
+        border-radius: 3px;
+        padding: 5px;
+        width: 110px;
+        display: flex;
+        justify-content: space-between;
+        height: 38px;
+        align-items: center;
+    }
+      
+        .stepper-container .decrease-button-style,
+        .stepper-container .decrease-button-style .mud-icon-root {
+            color: @AppColors.SecondaryGreen !important;
+        }
+
+            .stepper-container .decrease-button-style.mud-disabled,
+            .stepper-container .decrease-button-style:disabled {
+               
+                color: @AppColors.SecondaryGreen !important;
+            }
+
+        .stepper-container .increase-button-style,
+        .stepper-container .increase-button-style .mud-icon-root {
+            background-color: @AppColors.SecondaryGreen !important;
+            color: white !important;
+        }
+
+            .stepper-container .increase-button-style.mud-disabled,
+            .stepper-container .increase-button-style:disabled {
+              
+                color: white !important;
+            }
+
+</style>
+
+<MudStack Spacing="0">
+    <MudStack Row="true" Class="stepper-container" Spacing="0">
+        <MudIconButton Icon="@Icons.Material.Filled.Remove"
+                       Variant="Variant.Outlined"
+                       Ripple="false"
+                       Class="decrease-button-style"
+                       Style="@(_value <= Min ? "opacity: 0.5" : "opacity:1")"
+                       Disabled="@(HasError || Max == 0)"
+                       @onpointerdown="MarkButtonPointerDown"
+                       OnClick="Decrement" />
+
+        <MudTextField @bind-Value="TextboxValue"
+                      Underline="false"
+                      OnBlur="HandleEditingComplete"
+                      T="string"
+                      MaxLength="4"
+                      Disabled=@(Max == 0)
+                      Class="text-style"
+                      Immediate="true"
+                      Margin="Margin.Dense" />
+
+        <MudIconButton Icon="@Icons.Material.Filled.Add"
+                       Variant="Variant.Filled"
+                       Ripple="false"
+                       Style="@(_value >= Max ? "opacity: 0.5" : "opacity:1")"
+                       Disabled="@(HasError || Max == 0)"
+                       Class="increase-button-style stepper-no-hover"
+                       @onpointerdown="MarkButtonPointerDown"
+                       OnClick="Increment" />
+    </MudStack>
+    @if (HasError)
+    {
+        <MudText Class="error-text">@_errorMessage</MudText>
+    }
+    
+</MudStack>
+
+@code {
+    [Parameter] public int Value { get; set; }
+    [Parameter] public EventCallback<int> ValueChanged { get; set; }
+
+    [Parameter] public bool Enabled { get; set; } = true;
+    [Parameter] public bool HasError { get; set; }
+    [Parameter] public string? ErrorQuantity { get; set; }
+        [Inject] public IJSRuntime? JS {get; set; }
+
+    private bool _awaitingParentSync;
+    private int _parentBaselineValueAtCommit;  // the value parent had when we fired ValueChanged
+    private int _pendingCommittedValue;
+
+    [Parameter] public int Min { get; set; } = 0;
+    [Parameter] public int Max { get; set; } = 9999;
+
+    [Parameter] public EventCallback<CustomCartItemModel> ValidationChanged { get; set; }
+
+    private int _value;
+    private int _lastCommittedValue;
+    private string _textboxValue = "";
+    private string _errorMessage = "";
+
+    private bool _skipNextBlurCommit;
+
+    protected override void OnInitialized()
+    {
+        _value = Value;
+        _lastCommittedValue = _value;
+        _textboxValue = _value.ToString();
+
+        if (!string.IsNullOrEmpty(ErrorQuantity))
+        {
+            _textboxValue = ErrorQuantity;
+            _ = ValidateAndMaybeCommitAsync(commit: false);
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        // If we recently committed and parent is still sending the old value, ignore it (prevents flicker)
+        if (_awaitingParentSync && Value == _parentBaselineValueAtCommit)
+            return;
+
+        // parent has now changed (either to our pending value, or to some server-adjusted value)
+        if (_awaitingParentSync && Value != _parentBaselineValueAtCommit)
+            _awaitingParentSync = false;
+
+        // normal sync from parent
+        if (Value != _lastCommittedValue)
+        {
+            _value = Value;
+            _lastCommittedValue = Value;
+            _textboxValue = Value.ToString();
+        }
+    }
+
+
+    public string TextboxValue
+    {
+        get => _textboxValue;
+        set
+        {
+            _textboxValue = value;
+
+            // Keep numeric _value in sync while user types (so +/- uses latest value)
+            if (int.TryParse(_textboxValue, out var parsed))
+                _value = parsed;
+
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void MarkButtonPointerDown()
+    {
+        // pointerdown happens before blur; skip blur-commit when user clicks +/-.
+        _skipNextBlurCommit = true;
+    }
+
+    private async Task HandleEditingComplete()
+    {
+        if (_skipNextBlurCommit)
+        {
+            _skipNextBlurCommit = false;
+        }
+
+        await ValidateAndMaybeCommitAsync(commit: true);
+    }
+
+    private async Task Increment()
+    {
+        _skipNextBlurCommit = true;
+
+        // Validate current typed value but don't commit yet
+        await ValidateAndMaybeCommitAsync(commit: false);
+        if (HasError) return;
+
+        if (!Enabled || _value >= Max) return;
+
+        _value++;
+        _textboxValue = _value.ToString();
+
+        await CommitIfChangedAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Decrement()
+    {
+        _skipNextBlurCommit = true;
+
+        await ValidateAndMaybeCommitAsync(commit: false);
+        if (HasError) return;
+
+        if (!Enabled || _value <= Min) return;
+
+        _value--;
+        _textboxValue = _value.ToString();
+
+        await CommitIfChangedAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task CommitIfChangedAsync()
+    {
+        if (_value == _lastCommittedValue)
+            return;
+
+        _lastCommittedValue = _value;
+
+        // mark as waiting; parent may keep sending old Value until API returns
+        _awaitingParentSync = true;
+        _parentBaselineValueAtCommit = Value;   // old value coming from parent at this moment
+        _pendingCommittedValue = _value;
+
+        await ValueChanged.InvokeAsync(_value);
+    }
+
+    private async Task ValidateAndMaybeCommitAsync(bool commit)
+    {
+        if (!Enabled)
+            return;
+
+        if (string.IsNullOrWhiteSpace(_textboxValue))
+        {
+            SetError("Value cannot be empty");
+            await ValidationChanged.InvokeAsync(new CustomCartItemModel { HasAnyError = true, ErrorQuantity = "" });
+            return;
+        }
+
+        if (!int.TryParse(_textboxValue, out var parsedValue))
+        {
+            SetError("Must be a number");
+            await ValidationChanged.InvokeAsync(new CustomCartItemModel { HasAnyError = true, ErrorQuantity = "" });
+            return;
+        }
+
+        if (parsedValue < Min || parsedValue > Max)
+        {
+            SetError($"Must be between {Min} and {Max}");
+            await ValidationChanged.InvokeAsync(new CustomCartItemModel { HasAnyError = true, ErrorQuantity = parsedValue.ToString() });
+            return;
+        }
+
+        ClearError();
+        await ValidationChanged.InvokeAsync(new CustomCartItemModel { HasAnyError = false, ErrorQuantity = "" });
+
+        _value = parsedValue;
+
+        if (commit)
+        {
+            _textboxValue = _value.ToString();
+            await CommitIfChangedAsync();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void SetError(string message)
+    {
+        HasError = true;
+        _errorMessage = message;
+    }
+
+    private void ClearError()
+    {
+        HasError = false;
+        _errorMessage = "";
+    }
+}

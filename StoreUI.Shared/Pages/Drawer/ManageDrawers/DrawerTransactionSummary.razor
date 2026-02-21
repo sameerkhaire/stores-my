@@ -1,0 +1,257 @@
+﻿@using StoresUI.Shared.Utils
+<style>
+
+    .grid-container {
+        background-color: @AppColors.BackgroundGreyDark;
+        border-color: @AppColors.BorderColor;
+        border-radius: 4px;
+        border-width: 1px;
+        padding: 16px;
+    }
+
+    .title-style {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .drawer-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+        margin: 8px 0;
+    }
+
+    .payment-method-container.left {
+        border-right: 1px solid @AppColors.BorderColor;
+        /*padding-right: 12px;*/
+        padding: 14px 28px 14px 14px;
+    }
+
+    .payment-method-container.top {
+        border-bottom: 1px solid @AppColors.BorderColor;
+        /*padding-bottom: 12px;*/
+        padding: 14px 14px 28px 14px;
+    }
+
+    .overall-summary-container.right {
+        /*padding-left: 12px;*/
+        padding: 14px 14px 14px 28px;
+    }
+
+    .overall-summary-container.bottom {
+        /*padding-top: 12px;*/
+        padding: 28px 14px 14px 14px;
+    }
+
+    .sales-label-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+    .sales-value-style {
+        font-weight: 700;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+    .recorded-label-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.GreyColor;
+    }
+
+    .recorded-value-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+    .total-style {
+        font-weight: 700;
+        font-size: 18px;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .over-shortage-style {
+        font-weight: 700;
+        font-size: 14px;
+        color: @AppColors.Red01;
+    }
+
+    .payment-count-chip-style {
+        color: @AppColors.TextColor;
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .payment-count-chip-text-style {
+        font-size: 10px !important;
+        font-weight: 600 !important;
+        color: @AppColors.TextColor !important;
+    }
+
+    .till-amount-info-icon-style {
+        color: @AppColors.FeedbackTextPositveIntense;
+        cursor: pointer;
+    }
+
+</style>
+
+<MudBreakpointProvider OnBreakpointChanged="@BreakpointChanged">
+    <MudGrid Class="grid-container"
+             Spacing="0">
+
+        <!-- Title section -->
+        <MudItem xs="12">
+            <MudStack Row="true"
+                      Spacing="2">
+
+                <MudIcon Icon="@AppIcons.Outlined.Inbox"
+                         Style="fill: #13181D" />
+
+                <MudText Class="title-style">@Strings.DrawerTransactionSummary</MudText>
+
+            </MudStack>
+        </MudItem>
+
+        <!-- Divider -->
+        <MudItem xs="12">
+            <div class="drawer-divider-style my-4"></div>
+        </MudItem>
+
+        <!-- Drawer payment methods section -->
+        <MudItem xs="12"
+                 md="6"
+                 Class="d-flex flex-column">
+            <MudStack Class="@PaymentMethodSectionClass"
+                      Spacing="0"
+                      AlignItems="AlignItems.Stretch"
+                      Justify="Justify.Center">
+
+                @foreach (var row in PaymentRows)
+                {
+                    <MudStack Justify="Justify.Center"
+                              AlignItems="AlignItems.Stretch"
+                              Spacing="1">
+
+                        <!-- Sales Value -->
+                        <MudStack Row="true"
+                                  AlignItems="AlignItems.Center"
+                                  Spacing="1">
+                            <MudText Class="sales-label-style">@GetSalesLabel(row.Method)</MudText>
+
+                            @if (row.SalesCount.HasValue)
+                            {
+                                <MudChip T="int" Class="payment-count-chip-style"
+                                         Size="Size.Small">
+                                    <MudText Class="payment-count-chip-text-style">@row.SalesCount</MudText>
+                                </MudChip>
+                            }
+
+                            <MudSpacer />
+                            <MudText Class="sales-value-style">@row.SalesAmount.FormatCurrency()</MudText>
+                        </MudStack>
+
+                        <!-- Recorded Value -->
+                        <MudStack Row="true"
+                                  Spacing="1"
+                                  AlignItems="AlignItems.Center">
+                            <MudText Class="recorded-label-style">@GetRecordedLabel(row.Method)</MudText>
+
+                            @if (row.RecordedCount.HasValue)
+                            {
+                                <MudChip T="int" Class="payment-count-chip-style"
+                                         Size="Size.Small">
+                                    <MudText Class="payment-count-chip-text-style">@row.RecordedCount</MudText>
+                                </MudChip>
+                            }
+
+                            <MudSpacer />
+                            <MudText Class="recorded-value-style">@row.RecordedAmount.FormatCurrency()</MudText>
+                        </MudStack>
+
+                        <!-- Divider -->
+                        @if (PaymentRows.IndexOf(row) < PaymentRows.Count - 1)
+                        {
+                            <div class="drawer-divider-style my-3"></div>
+                        }
+                    </MudStack>
+                }
+
+                <MudSpacer />
+            </MudStack>
+        </MudItem>
+
+        <!-- Overall summary section -->
+        <MudItem xs="12"
+                 md="6"
+                 Class="d-flex flex-column">
+            <MudStack Class="@OverallSummarySectionClass"
+                      Spacing="4"
+                      AlignItems="AlignItems.Stretch"
+                      Justify="Justify.Center">
+
+                <!-- Sales Total -->
+                <MudStack Row="true"
+                          Justify="Justify.SpaceBetween"
+                          Spacing="1">
+                    <MudText Class="total-style">@Strings.TotalSales</MudText>
+                    <MudText Class="total-style">@(SalesTotal.FormatCurrency())</MudText>
+                </MudStack>
+
+                <!-- Recorded Total -->
+                <MudStack Row="true"
+                          Justify="Justify.SpaceBetween"
+                          Spacing="1">
+                    <MudText Class="total-style">@Strings.TotalRecorded</MudText>
+                    <MudText Class="total-style">@(RecordedTotal.FormatCurrency())</MudText>
+                </MudStack>
+
+                <!-- Overage -->
+                @if (IsOverage)
+                {
+                    <MudText Class="over-shortage-style">@($"{OverShortAbs.FormatCurrency()} is Recorded Over")</MudText>
+                }
+
+                <!-- Shortage -->
+                @if (IsShortage)
+                {
+                    <MudText Class="over-shortage-style">@($"{OverShortAbs.FormatCurrency()} is Recorded Short")</MudText>
+                }
+
+                <MudSpacer />
+
+                <!-- Divider -->
+                <div class="drawer-divider-style"></div>
+
+                <!-- Till Amount -->
+                <MudStack Spacing="1"
+                          Row="true"
+                          StretchItems="StretchItems.Middle">
+
+                    <MudIcon Icon="@Icons.Material.Outlined.Info"
+                             Size="Size.Small"
+                             Class="till-amount-info-icon-style"
+                             @onclick="@OnTillAmountInfo" />
+
+                    <MudText Class="sales-label-style">@Strings.TillAmount</MudText>
+
+                    <MudText Class="sales-value-style">@TillAmount.FormatCurrency()</MudText>
+                </MudStack>
+
+                <!-- Total Cash and Check Deposit -->
+                <MudStack Spacing="1"
+                          Row="true"
+                          StretchItems="StretchItems.Start">
+                    <MudText Class="sales-label-style">@Strings.TotalCashCheckDeposit</MudText>
+
+                    <MudText Class="sales-value-style">@CashCheckRecordedTotal.FormatCurrency()</MudText>
+                </MudStack>
+
+            </MudStack>
+        </MudItem>
+
+    </MudGrid>
+</MudBreakpointProvider>
+

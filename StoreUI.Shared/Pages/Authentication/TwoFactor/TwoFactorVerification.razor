@@ -1,0 +1,446 @@
+﻿@attribute [Route(Routes.Auth.TwoFactorVerificationCode)]
+
+@using StoreUI.Pages.Components
+@using StoreUI.Pages.Pages.Base
+
+@inherits NonAuthPageBase;
+
+<style>
+
+    .page-container {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        background-color: @AppColors.White;
+        width: 100vw;
+        height: 100vh;
+        padding: 24px;
+        column-gap: 8px;
+        overflow-y: auto;
+    }
+
+    .phone-container {
+        height: 100%;
+        overflow-y: auto;
+        padding: 24px;
+        background-color: @AppColors.White;
+    }
+
+    .mud-main-content {
+        padding: 0 !important;
+    }
+
+    .tenant-info-container-style {
+        background-color: @AppColors.HigherGray;
+        border-color: @AppColors.BorderColor;
+        border-radius: 4px;
+        border-width: 1px;
+        padding: 16px;
+    }
+
+    .tenant-info-title-style {
+        font-size: 16px;
+        font-weight: 400;
+        color: @AppColors.GreyColor;
+    }
+
+        .tenant-info-title-style.xs {
+            font-size: 14px;
+        }
+
+    .tenant-info-label-style {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+        .tenant-info-label-style.xs {
+            font-size: 14px;
+        }
+
+    .main-content-container {
+        display: flex;
+        flex-direction: row;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .main-content-center-container {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        max-width: 550px;
+        align-items: stretch;
+        margin-left: -56px;
+        justify-content: center;
+        transform: translateY(-8%);
+    }
+
+    .title-label {
+        font-size: 32px;
+        font-weight: 700;
+    }
+
+        .title-label.xs {
+            font-size: 20px;
+        }
+
+    .sub-title-label {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.GreyColor;
+    }
+
+    .sub-title-label.xs {
+        font-size: 12px;
+    }
+
+    .filled-button-style {
+        text-transform: none;
+        background-color: @AppColors.SecondaryIntenseGreen;
+        color: @AppColors.White;
+        border-radius: 4px;
+        border-width: 1px;
+        font-size: 16px;
+        font-weight: 700;
+        margin: auto;
+        padding: 12px;
+        --mud-palette-action-default-hover: @AppColors.SecondaryIntenseGreen !important;
+    }
+
+    .outline-green-border-button-style {
+        text-transform: none !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+        border-style: solid !important;
+        padding: 12px;
+        background-color: @AppColors.White !important;
+        border-width: 2px !important;
+        border-color: @AppColors.SecondaryIntenseGreen !important;
+        color: @AppColors.SecondaryIntenseGreen !important;
+        opacity: 1;
+        --mud-palette-action-default-hover: @AppColors.White !important;
+    }
+
+    .filled-button-style.xs {
+        font-size: 14px;
+    }
+
+    .back-to-login-style {
+        font-size: 14px;
+        font-weight: 600;
+        color: @AppColors.SecondaryIntenseGreen;
+        text-decoration: underline;
+        cursor: pointer;
+        align-self: end;
+    }
+
+        .back-to-login-style.xs {
+            font-size: 12px;
+        }
+
+    .verification-field-title-style {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .invalid-code-container {
+        background-color: @AppColors.RustyRed;
+        border-color: @AppColors.BorderNegativeSubtle;
+        border-width: 1px;
+        border-radius: 4px;
+        padding: 12px;
+    }
+
+    .invalid-code-error-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.DeleteIconColor;
+    }
+
+    .invalid-code-error-subtitle {
+        font-size: 12px;
+        font-weight: 400;
+        color: @AppColors.DeleteIconColor;
+    }
+
+    .attempt-remainig-text {
+        font-size: 12px;
+        font-weight: 600;
+        color: @AppColors.DeleteIconColor;
+    }
+
+    .resend-button {
+        border-color: @AppColors.DeleteIconColor !important;
+        background-color: @AppColors.RustyRed !important;
+        color: @AppColors.DeleteIconColor !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        text-transform: none !important;
+        border-radius: 4px !important;
+        border-width: 1px !important;
+    }
+</style>
+
+<!-- Tablet and Desktop View -->
+<MudHidden Breakpoint="Breakpoint.SmAndUp"
+           Invert="true">
+    <div class="page-container">
+
+        <!-- Header Section -->
+        <MudStack Row="true"
+                  Justify="Justify.SpaceBetween"
+                  AlignItems="AlignItems.Center">
+
+            <MudImage Src="@AppIcons.ImageAssets.StoreWebLogoPath"
+                      Fluid="true"
+                      Width="178"
+                      Height="70"
+                      ObjectFit="@ObjectFit.Cover"
+                      ObjectPosition="ObjectPosition.Center" />
+
+            <MudPaper Outlined="true"
+                      Class="tenant-info-container-style">
+                <MudStack Row="true"
+                          Spacing="3"
+                          AlignItems="AlignItems.Center">
+
+                    <!-- Tenant Info -->
+                    <MudStack Spacing="1">
+                        <MudText Class="tenant-info-title-style">@Strings.TenantName</MudText>
+                        <MudText Class="tenant-info-label-style">@TerminalData.LocalTerminalConfig.TenantName</MudText>
+                    </MudStack>
+
+                    <!-- Terminal Info -->
+                    <MudStack Spacing="1">
+                        <MudText Class="tenant-info-title-style">@Strings.TerminalName</MudText>
+                        <MudText Class="tenant-info-label-style">@TerminalData.LocalTerminalConfig.TerminalName</MudText>
+                    </MudStack>
+                </MudStack>
+            </MudPaper>
+        </MudStack>
+
+        <!-- Main Content Section -->
+        <div class="main-content-container">
+
+            <div class="main-content-center-container">
+                <MudStack Row="true"
+                          Spacing="2"
+                          StretchItems="StretchItems.End"
+                          AlignItems="AlignItems.Center">
+
+                    <!-- Back Button -->
+                    <MudIconButton Icon="@Icons.Material.Rounded.ArrowBack"
+                                   Size="Size.Medium"
+                                   Color="Color.Secondary"
+                                   OnClick="@OnBack" />
+
+                    <!-- Title -->
+                    <MudText Class="title-label">@((MarkupString)Title)</MudText>
+
+                </MudStack>
+
+                <MudStack Row="false"
+                          AlignItems="AlignItems.Stretch"
+                          Spacing="0"
+                          Style="margin-left: 56px">
+
+                    <!-- subtitle -->
+                    <MudText Class="sub-title-label">@Strings.TwoFactorVerificationCodeSubTItle</MudText>
+
+                    <!-- Selected Verification Code Method -->
+                    <TwoFactorMethodCardComponent Title="@(SelectedTwoFactorProvider?.DisplayName ?? string.Empty)"
+                                                  AuthSource="@(SelectedTwoFactorProvider?.TwoFactorAuthSources ?? TwoFactorAuthSources.Email)"
+                                                  Description="@(CodeSendToMessageDescription)"
+                                                  Icon="@(SelectedTwoFactorProvider?.Icon ?? string.Empty)"
+                                                  Active="true"
+                                                  Class="my-7" />
+
+                    <!-- Verification Code Field -->
+                    <MudText Class="verification-field-title-style required">@Strings.VerificationCode</MudText>
+                    <VerificationCodeField @bind-VerificationCode="@VerificationCode"
+                                           HasError="@(IsInvalidCode)"
+                                           ChangeMethodText="@Strings.ChangeAuthenticationMethod"
+                                           CanResend="@(CanResend && !IsInvalidCode)"
+                                           OnChangeMethod="@OnBack"
+                                           OnResendCodeClick="@OnResendCode"
+                                           TimerSeconds="@ResendCodeTimerSeconds" />
+
+                    <!-- Invalid Code -->
+                    @if (IsInvalidCode)
+                    {
+                        <MudStack Row="true"
+                                  Spacing="2"
+                                  Class="invalid-code-container mt-4"
+                                  StretchItems="StretchItems.End">
+
+                            <!-- Error Icon-->
+                            <MudIcon Icon="@AppIcons.Outlined.AlertTriangle"
+                                     Size="Size.Small"
+                                     Style="fill: #B42318" />
+
+                            <MudStack Row="false"
+                                      Spacing="1">
+                                <MudText Class="invalid-code-error-title">@Strings.InvalidVerificationCode</MudText>
+                                <MudText Class="invalid-code-error-subtitle">@Strings.InvalidVerificationCodeMessage</MudText>
+                                <MudText Class="attempt-remainig-text">@(string.Format(Strings.AttemptRemaining, RemainingVerificationAttempts))</MudText>
+
+                                <!-- Resend Code -->
+                                @if (CanResend)
+                                {
+                                    <div>
+                                        <MudButton Class="resend-button mt-2"
+                                                   StartIcon="@AppIcons.Outlined.Refresh"
+                                                   Variant="Variant.Outlined"
+                                                   OnClick="@OnResendCode">@Strings.ResendCode</MudButton>
+                                    </div>
+                                }
+
+                            </MudStack>
+                        </MudStack>
+                    }
+
+                    <!-- Verification Code button -->
+                    <MudButton Class="@VerifyButtonClass"
+                               FullWidth="true"
+                               Ripple="@(CanVerify)"
+                               OnClick="@ConfirmVerificationCode">@Strings.VerifyCode</MudButton>
+
+                </MudStack>
+            </div>
+
+            <LoaderComponent IsLoading="IsLoading" />
+        </div>
+    </div>
+</MudHidden>
+
+<!-- Phone View -->
+<MudHidden Breakpoint="Breakpoint.Xs"
+           Invert="true">
+
+    <MudStack Class="phone-container"
+              AlignItems="AlignItems.Stretch"
+              Spacing="0"
+              Justify="Justify.FlexStart">
+
+        <MudImage Src="@AppIcons.ImageAssets.StoreWebLogoPath"
+                  Fluid="true"
+                  Width="178"
+                  Height="70"
+                  ObjectFit="@ObjectFit.Cover"
+                  ObjectPosition="ObjectPosition.Center"
+                  Class="mb-6" />
+
+        <!-- Title Section -->
+        <MudStack Class="mb-2"
+                  Row="true"
+                  Spacing="1"
+                  StretchItems="StretchItems.End"
+                  AlignItems="AlignItems.Center">
+
+            <!-- Back Button -->
+            <MudIconButton Icon="@Icons.Material.Rounded.ArrowBack"
+                           Size="Size.Small"
+                           Color="Color.Secondary"
+                           OnClick="@OnBack" />
+
+            <!-- Title -->
+            <MudText Class="title-label xs">@((MarkupString)Title)</MudText>
+
+        </MudStack>
+
+        <!-- subtitle -->
+        <MudText Class="sub-title-label">@Strings.ChooseAuthenticationMethodSubTitle</MudText>
+
+        <!-- Selected Verification Code Method -->
+        <TwoFactorMethodCardComponent Title="@(SelectedTwoFactorProvider?.DisplayName ?? string.Empty)"
+                                      AuthSource="@(SelectedTwoFactorProvider?.TwoFactorAuthSources ?? TwoFactorAuthSources.Email)"
+                                      Description="@(CodeSendToMessageDescription)"
+                                      Icon="@(SelectedTwoFactorProvider?.Icon ?? string.Empty)"
+                                      Active="true"
+                                      Class="my-7" />
+
+        <!-- Verification Code Field -->
+        <MudText Class="verification-field-title-style required">@Strings.VerificationCode</MudText>
+        <VerificationCodeField @bind-VerificationCode="@VerificationCode"
+                               HasError="@(IsInvalidCode)"
+                               ChangeMethodText="@Strings.ChangeAuthenticationMethod"
+                               CanResend="@(CanResend && !IsInvalidCode)"
+                               OnChangeMethod="@OnBack"
+                               OnResendCodeClick="@OnResendCode"
+                               TimerSeconds="@ResendCodeTimerSeconds" />
+
+        <!-- Invalid Code -->
+        @if (IsInvalidCode)
+        {
+            <MudStack Row="true"
+                      Spacing="2"
+                      Class="invalid-code-container mt-4"
+                      StretchItems="StretchItems.End">
+
+                <!-- Error Icon-->
+                <MudIcon Icon="@AppIcons.Outlined.AlertTriangle"
+                         Size="Size.Small"
+                         Style="fill: #B42318" />
+
+                <MudStack Row="false"
+                          Spacing="1">
+                    <MudText Class="invalid-code-error-title">@Strings.InvalidVerificationCode</MudText>
+                    <MudText Class="invalid-code-error-subtitle">@Strings.InvalidVerificationCodeMessage</MudText>
+                    <MudText Class="attempt-remainig-text">@(string.Format(Strings.AttemptRemaining, RemainingVerificationAttempts))</MudText>
+
+                    <!-- Resend Code -->
+                    @if (CanResend)
+                    {
+                        <div>
+                            <MudButton Class="resend-button mt-2"
+                                       StartIcon="@AppIcons.Outlined.Refresh"
+                                       Variant="Variant.Outlined"
+                                       OnClick="@OnResendCode">@Strings.ResendCode</MudButton>
+                        </div>
+                    }
+
+                </MudStack>
+            </MudStack>
+        }
+
+        <!-- Verification Code button -->
+        <MudButton Class="@VerifyButtonClass"
+                   FullWidth="true"
+                   Ripple="@(CanVerify)"
+                   OnClick="@ConfirmVerificationCode">@Strings.VerifyCode</MudButton>
+
+        <!-- Back to Login -->
+        <MudText Class="back-to-login-style xs"
+                 @onclick="OnBack">@Strings.BackToLogin</MudText>
+
+
+        <!-- Tenant Info Section -->
+        <MudPaper Outlined="true"
+                  Class="tenant-info-container-style mt-6">
+            <MudStack Row="true"
+                      Spacing="3"
+                      AlignItems="AlignItems.Center"
+                      Justify="Justify.SpaceEvenly">
+
+                <!-- Tenant Info -->
+                <MudStack Spacing="1">
+                    <MudText Class="tenant-info-title-style xs">@Strings.TenantName</MudText>
+                    <MudText Class="tenant-info-label-style xs">@TerminalData.LocalTerminalConfig.TenantName</MudText>
+                </MudStack>
+
+                <!-- Terminal Info -->
+                <MudStack Spacing="1">
+                    <MudText Class="tenant-info-title-style xs">@Strings.TerminalName</MudText>
+                    <MudText Class="tenant-info-label-style xs">@TerminalData.LocalTerminalConfig.TerminalName</MudText>
+                </MudStack>
+            </MudStack>
+        </MudPaper>
+    </MudStack>
+
+    <LoaderComponent IsLoading="IsLoading" />
+</MudHidden>

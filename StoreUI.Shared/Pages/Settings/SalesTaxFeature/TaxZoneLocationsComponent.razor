@@ -1,0 +1,401 @@
+@using System.ComponentModel.DataAnnotations
+@using System.Text.RegularExpressions
+@using Common.Utility.Models.SalesTax
+@using EmbeddedApiInterface.Service
+@using MudBlazor
+@using MudBlazor.Utilities
+@using StoreApi
+@using StoreInterface.Models.Info
+@using StoreInterface.Models.TaxZone
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+@using StoresUI.Shared.Validator.SalesTax
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+    .item-container-style {
+        padding: 16px;
+        border-width: 1px;
+        border-radius: 4px;
+        border-color: @AppColors.BorderColor;
+    }
+
+    .div-divider-style {
+        height: 2px;
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .title {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .subtitle {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .field-label {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .required:after {
+        content: "*";
+        color: red;
+        margin-left: 4px;
+    }
+
+    .table-head {
+        font-size: 14px;
+        padding: 8px 12px !important;
+        font-weight: bold !important;
+        align-content: start !important;
+        color: @AppColors.TextColor !important;
+        background-color: @AppColors.LighterGray !important;
+    }
+
+    .action-button {
+        font-size: 14px;
+        font-weight: 700;
+        min-width: 0px !important;
+        text-transform: capitalize;
+        padding: 0px 4px !important;
+    }
+
+    .min-width-data {
+        min-width: 200px;
+        width: auto;
+    }
+
+    .merchant-info-text-field {
+        font-size: 14px;
+        font-weight: normal;
+        color: @AppColors.TextColor;
+    }
+
+        .merchant-info-text-field input,
+        .merchant-info-text-field textarea {
+            margin: 0px !important;
+            padding: 8px 12px !important;
+        }
+
+        .merchant-info-text-field.readonly .mud-input-outlined-border {
+            border-color: transparent !important;
+        }
+
+    .next-icon {
+        margin-left: 8px;
+        color: @AppColors.White;
+    }
+
+    .secondary-button {
+        padding: 0px 20px;
+        font-weight: bold;
+        border-style: none;
+        text-transform: capitalize;
+        box-shadow: none !important;
+        color: @AppColors.White !important;
+        background-color: @AppColors.SecondaryGreen !important;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreen !important;
+    }
+
+    .add-button-fix-width {
+        width: 100px;
+    }
+
+    .disabled {
+        opacity: 0.5;
+        cursor: not-allowed !important;
+        pointer-events: auto !important;
+        color: color(from currentColor srgb r g b / 0.5) !important;
+    }
+
+    .add-container {
+        border-width: 1px;
+        border-radius: 4px;
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.HigherGray;
+    }
+      .data-cell {
+    /* top, right, bottom, left */
+    padding: 8px 12px 8px 0px !important;
+}
+</style>
+
+
+<MudStack Spacing="0">
+    <MudGrid Spacing="0">
+        <MudItem sm="0" xl="1" />
+        <MudItem sm="12" xl="10">
+            <MudStack Spacing="6" Class="pt-2 pb-2">
+                <MudPaper Elevation="0"
+                          Outlined="true"
+                          Class="item-container-style">
+
+                    <MudStack Spacing="4">
+
+                        <!-- Add New Location -->
+                        <MudGrid Spacing="0" Class="add-container pa-4">
+                            <!-- Subtitle -->
+                            <MudItem xs="12" Class="align-content-center">
+                                <MudText Class="subtitle">@Strings.AddNewLocation</MudText>
+                            </MudItem>
+
+                            <MudItem xs="12">
+                                 @if (!string.IsNullOrEmpty(NewLocation.DuplicateErrorText))
+                                {
+                                    <MudText Color="Color.Error" Style="font-size: 14px;">@NewLocation.DuplicateErrorText</MudText>
+                                }
+                                </MudItem>
+
+                            <!-- Country -->
+                            <MudItem xs="4" Class="mt-2 pr-1">
+                                <MudText Class="field-label required">@Strings.Country</MudText>
+                                <MudAutocomplete T="string"
+                                                 Disabled="@IsDefaultZone"
+                                                 Value="@NewLocation.CountryDisplayName"
+                                                 ValueChanged="@(value => OnCountryChanged(NewLocation, value))"
+                                                 SearchFunc="SearchCountry"
+                                                 AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                                 Placeholder="@Strings.SelectCountry"
+                                                 Variant="Variant.Outlined"
+                                                 Margin="Margin.Dense"
+                                                 MaxItems="100"
+                                                 ResetValueOnEmptyText="true"
+                                                 Class="merchant-info-text-field">
+                                </MudAutocomplete>
+                                @if (!string.IsNullOrEmpty(NewLocation.CountryErrorText))
+                                {
+                                    <MudText Color="Color.Error" Style="font-size: 12px;">@NewLocation.CountryErrorText</MudText>
+                                }
+                            </MudItem>
+
+                            <!-- State -->
+                            <MudItem xs="4" Class="mt-2 px-1">
+                                <MudText Class="field-label">@Strings.State</MudText>
+                                <MudAutocomplete T="string"
+                                              Disabled="@(IsDefaultZone || string.IsNullOrEmpty(NewLocation.TaxLocationModel.CountryCode))"
+                                                 Value="@NewLocation.StateDisplayName"
+                                                 Placeholder="@Strings.SelectState"
+                                                 ValueChanged="@(value => OnStateChanged(NewLocation, value))"
+                                                 SearchFunc="@( (value, token) => SearchState(value, token, NewLocation) )"
+                                                 AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                                 Variant="Variant.Outlined"
+                                                 Margin="Margin.Dense"
+                                                 MaxItems="100"
+                                                 ResetValueOnEmptyText="true"
+                                                 Class="merchant-info-text-field">
+                                </MudAutocomplete>
+                                @if (!string.IsNullOrEmpty(NewLocation.StateErrorText))
+                                {
+                                    <MudText Color="Color.Error" Style="font-size: 12px;">@NewLocation.StateErrorText</MudText>
+                                }
+                            </MudItem>
+
+                            <!-- Zip Codes -->
+                            <MudItem xs="4" Class="mt-2 pl-1">
+                                <MudText Class="field-label">@Strings.Zipcodes</MudText>
+                                <MudTextField T="string"
+                                              Disabled="@IsDefaultZone"
+                                              Value="@NewLocation.ZipCodesInput"
+                                              ValueChanged="@(value => NewLocation.ZipCodesInput = value ?? string.Empty)"
+                                              Lines="1"
+                                              MaxLines="1"
+                                              Margin="Margin.Dense"
+                                              Placeholder="@Strings.ZipCodePlaceHolder"
+                                              Variant="Variant.Outlined"
+                                              Class="merchant-info-text-field" />
+                                @if (!string.IsNullOrEmpty(NewLocation.ZipCodeErrorText))
+                                {
+                                    <MudText Color="Color.Error" Style="font-size: 12px;">@NewLocation.ZipCodeErrorText</MudText>
+                                }
+                              
+                            </MudItem>
+
+                              <MudItem xs="12" Class="d-flex pr-1 mt-4 justify-content-end">
+                                <MudButton FullWidth="true"
+                                           Disabled="@IsDefaultZone"
+                                           OnClick="@OnAddClick"
+                                           Color="Color.Secondary"
+                                           Ripple="@(!IsDefaultZone)"
+                                           Class="@SecondaryButtonClass"
+                                           StartIcon="@Icons.Material.Rounded.Add">
+                                    @Strings.Add
+                                </MudButton>
+                            </MudItem>
+                        </MudGrid>
+
+                        @if (EffectiveLocations.Any())
+                        {
+                            <!-- Location Summary -->
+                            <MudText Class="subtitle mt-6">@Strings.Locations</MudText>
+
+                            <!-- Locations Listing Table -->
+                            <MudTable Items="@EffectiveLocations">
+                                <HeaderContent>
+                                    <MudTh Class="table-head min-width-data">@Strings.Country</MudTh>
+                                    <MudTh Class="table-head min-width-data">@Strings.State</MudTh>
+                                    <MudTh Class="table-head min-width-data">@Strings.Zipcodes</MudTh>
+                                    <MudTh Class="table-head min-width-data">@Strings.Actions</MudTh>
+                                </HeaderContent>
+                                <RowTemplate>
+                                    @* Country *@
+                                     <MudTd Style="width: 30%; vertical-align: middle;" Class="min-width-data data-cell" DataLabel="@Strings.Country">
+                                         
+                                        @if (IsDefaultZone || !context.IsInEditMode)
+                                        {
+                                            <MudTextField T="string"
+                                                          ReadOnly="true"
+                                                          Variant="Variant.Outlined"
+                                                          Margin="Margin.None"
+                                                          Value="@(context.CountryDisplayName)"
+                                                          Class="@GetTextFieldStyle(false)"
+                                                          />
+                                        }
+                                        else
+                                        {
+                                            <MudAutocomplete T="string"
+                                                             Value="@context.CountryDisplayName"
+                                                             ValueChanged="@(value => OnCountryChanged(context, value))"
+                                                             SearchFunc="SearchCountry"
+                                                             Placeholder="@Strings.SelectCountry"
+                                                             AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                                             Variant="Variant.Outlined"
+                                                             Margin="Margin.Dense"
+                                                             MaxItems="100"
+                                                             ResetValueOnEmptyText="true"
+                                                             Class="merchant-info-text-field" />
+                                            @if (!string.IsNullOrEmpty(context.CountryErrorText))
+                                            {
+                                                <MudText Color="Color.Error" Style="font-size: 12px;">@context.CountryErrorText</MudText>
+                                            }
+                                             @if (!string.IsNullOrEmpty(context.DuplicateErrorText))
+                                            {
+                                                <MudText Color="Color.Error" Style="font-size: 14px;">@context.DuplicateErrorText</MudText>
+                                            }
+                                        }
+                                    </MudTd>
+
+                                    @* State *@
+                                    <MudTd Style="width: 30%; vertical-align: middle;" Class="min-width-data data-cell" DataLabel="@Strings.State">
+                                         
+                                        @if (IsDefaultZone || !context.IsInEditMode)
+                                        {
+                                            <MudTextField T="string"
+                                                          ReadOnly="true"
+                                                          Variant="Variant.Outlined"
+                                                          Margin="Margin.None"
+                                                          Value="@(context.StateDisplayName)"
+                                                          Class="@GetTextFieldStyle(false)" />
+                                        }
+                                        else
+                                        {
+                                            <MudAutocomplete T="string"
+                                                             Disabled="@string.IsNullOrEmpty(context.TaxLocationModel.CountryCode)"
+                                                             Value="@context.StateDisplayName"
+                                                             Placeholder="@Strings.SelectState"
+                                                             ValueChanged="@(value => OnStateChanged(context, value))"
+                                                             SearchFunc="@( (value, token) => SearchState(value, token, context) )"
+                                                             AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                                             Variant="Variant.Outlined"
+                                                             Margin="Margin.Dense"
+                                                             MaxItems="100"
+                                                             ResetValueOnEmptyText="true"
+                                                             Class="merchant-info-text-field" />
+                                            @if (!string.IsNullOrEmpty(context.StateErrorText))
+                                            {
+                                                <MudText Color="Color.Error" Style="font-size: 12px;">@context.StateErrorText</MudText>
+                                            }
+                                            @if (!string.IsNullOrEmpty(context.DuplicateErrorText))
+                                            {
+                                                <MudText Color="Color.Transparent" Style="font-size: 14px;">@context.DuplicateErrorText</MudText>
+                                            }
+                                        }
+                                    </MudTd>
+
+                                    @* Zip Codes *@
+                                     <MudTd Style="width: 30%; vertical-align: middle;" Class="min-width-data data-cell" DataLabel="@Strings.Zipcodes">
+                                         
+                                        @if (IsDefaultZone || !context.IsInEditMode)
+                                        {
+                                            <MudTextField T="string"
+                                                          ReadOnly="true"
+                                                          Variant="Variant.Outlined"
+                                                          Margin="Margin.None"
+                                                          Value="@(GetZipDisplayText(context))"
+                                                          Class="@GetTextFieldStyle(false)" />
+                                        }
+                                        else
+                                        {
+                                            <MudTextField T="string"
+                                                          Value="@context.ZipCodesInput"
+                                                          ValueChanged="@(value => context.ZipCodesInput = value ?? string.Empty)"
+                                                          Lines="1"
+                                                          MaxLines="1"
+                                                          Placeholder="@Strings.ZipCodePlaceHolder"
+                                                          MaxLength="100"
+                                                          Margin="Margin.Dense"
+                                                          Variant="Variant.Outlined"
+                                                          Class="merchant-info-text-field" />
+                                            @if (!string.IsNullOrEmpty(context.ZipCodeErrorText))
+                                            {
+                                                <MudText Color="Color.Error" Style="font-size: 12px;">@context.ZipCodeErrorText</MudText>
+                                            }
+                                              @if (!string.IsNullOrEmpty(context.DuplicateErrorText))
+                                            {
+                                                <MudText Color="Color.Transparent" Style="font-size: 14px;">@context.DuplicateErrorText</MudText>
+                                            }
+                                        }
+                                    </MudTd>
+
+                                    @* Actions *@
+                                     <MudTd Style="width: 10%; vertical-align: middle;" Class="min-width-data data-cell" DataLabel="@Strings.Actions">
+                                         
+                                        <MudStack Row Spacing="4">
+                                            @if (!IsDefaultZone)
+                                            {
+                                                @if (context.IsInEditMode)
+                                                {
+                                                    <StoreIconButton
+                                                                   AriaLabel="@Strings.Save"
+                                                                   Color="Color.Primary"
+                                                                   Icon="@AppIcons.Outlined.Check"
+                                                                   OnClick="@(() => OnSaveClick(context))" />
+                                                }
+                                                else
+                                                {
+                                                    <StoreIconButton AriaLabel="@Strings.Edit"
+                                                                   Color="Color.Primary"
+                                                                   Icon="@AppIcons.Outlined.Edit"
+                                                                   OnClick="@(() => OnEditClick(context))" />
+                                                }
+
+                                                <StoreIconButton Color="Color.Error"
+                                                               AriaLabel="@Strings.Delete"
+                                                               Icon="@AppIcons.Outlined.Delete"
+                                                               OnClick="@(() => OnDeleteClick(context))" />
+                                            }
+                                        </MudStack>
+                                        
+                                    </MudTd>
+                                </RowTemplate>
+                            </MudTable>
+                        }
+
+                    </MudStack>
+                </MudPaper>
+
+                @if (ActionBar != null)
+                {
+                    @ActionBar
+                }
+            </MudStack>
+        </MudItem>
+        <MudItem sm="0" xl="1" />
+    </MudGrid>
+</MudStack>

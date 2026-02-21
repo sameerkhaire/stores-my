@@ -1,0 +1,139 @@
+﻿<style>
+    .cashier-title-style {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .cashier-label-style {
+        font-size: 12px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .reason-for-change-textfield input::placeholder {
+        opacity: 1 !important;
+        color: @AppColors.SurfaceTextStaticBlackSubtle !important;
+    }
+
+    .cashier-amount-section-container {
+        display: flex;
+        flex-direction: row;
+        column-gap: 24px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+</style>
+
+<MudStack Spacing="4"
+          AlignItems="AlignItems.Stretch">
+
+    <!-- Title -->
+    <MudText Class="cashier-title-style">
+        @Strings.CashierEnteredAmount
+    </MudText>
+
+    <MudStack Spacing="2"
+              Wrap="Wrap.Wrap"
+              Row="true"
+              StretchItems="StretchItems.All"
+              Justify="Justify.SpaceBetween"
+              AlignItems="AlignItems.Center">
+
+        <!-- Till Amount -->
+        <MudStack Spacing="1">
+            <MudText Class="cashier-label-style">@Strings.TillAmount</MudText>
+
+            <MudNumericField Variant="Variant.Outlined"
+                             Adornment="Adornment.Start"
+                             T="decimal"
+                             HideSpinButtons="true"
+                             Margin="Margin.Dense"
+                             Format="N2"
+                             Placeholder="0.00"
+                             Immediate="false"
+                             Value="@TillAmount"
+                             ValueChanged="@OnTillAmountChangedAsync"
+                             AdornmentIcon="@(AppIcons.Outlined.Dollar)"
+                             AdornmentColor="Color.Secondary" />
+        </MudStack>
+
+        <!-- Recorded Check -->
+        @if (RecordedCheck.HasValue)
+        {
+            <MudStack Spacing="1">
+                <MudText Class="cashier-label-style">@Strings.RecordedCheck</MudText>
+
+                <MudNumericField Variant="Variant.Outlined"
+                                 Adornment="Adornment.Start"
+                                 T="decimal?"
+                                 HideSpinButtons="true"
+                                 Margin="Margin.Dense"
+                                 Format="N2"
+                                 Immediate="false"
+                                 Placeholder="0.00"
+                                 Value="@RecordedCheck"
+                                 ValueChanged="@OnRecordedCheckChangedAsync"
+                                 AdornmentIcon="@(AppIcons.Outlined.Dollar)"
+                                 AdornmentColor="Color.Secondary" />
+            </MudStack>
+        }
+
+        <!-- Recorded Cash -->
+        @if (RecordedCash.HasValue)
+        {
+            <MudStack Spacing="1">
+                <MudText Class="cashier-label-style">@Strings.RecordedCash</MudText>
+
+                <MudNumericField Variant="Variant.Outlined"
+                                 Adornment="Adornment.Start"
+                                 T="decimal?"
+                                 HideSpinButtons="true"
+                                 Margin="Margin.Dense"
+                                 Format="N2"
+                                 Immediate="false"
+                                 Placeholder="0.00"
+                                 Value="@RecordedCash"
+                                 ValueChanged="@OnRecordedCashChangedAsync"
+                                 AdornmentIcon="@(AppIcons.Outlined.Dollar)"
+                                 AdornmentColor="Color.Secondary" />
+            </MudStack>
+        }
+
+        @*  <!-- Retain Cashier -->
+        <MudItem xs="12"
+                 sm="6"
+                 lg="3"
+                 Class="d-flex flex-row align-end">
+            <MudCheckBox T="bool"
+                         Value="@RetainCashier"
+                         ValueChanged="@OnRetainCashierChangedAsync"
+                         Color="Color.Secondary"
+                         UncheckedColor="Color.Default">
+                <MudText Class="font-16-weight-400"
+                         Style="color: #13181D">@Strings.RetainCashier</MudText>
+            </MudCheckBox>
+        </MudItem> *@
+
+    </MudStack>
+
+    <!-- Reason for change -->
+    <MudStack Spacing="1">
+        <MudText Class="cashier-label-style required">@Strings.ReasonForChange</MudText>
+
+        <MudTextField Variant="Variant.Outlined"
+                      Adornment="Adornment.Start"
+                      T="string"
+                      Class="reason-for-change-textfield"
+                      DebounceInterval="100"
+                      Margin="Margin.Dense"
+                      AdornmentColor="Color.Tertiary"
+                      Placeholder="@Strings.EnterDescription"
+                      Value="@ReasonForChange"
+                      Error="@HasReasonForChangeError"
+                      ErrorText="@ReasonForChangeErrorMessage"
+                      ValueChanged="@OnReasonForChangeChangedAsync" />
+    </MudStack>
+
+</MudStack>

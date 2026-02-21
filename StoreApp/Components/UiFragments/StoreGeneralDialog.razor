@@ -1,0 +1,69 @@
+﻿@using Common.resources
+<style>
+    .positive-button-style {
+        text-transform: none;
+        background-color: @AppColors.SecondaryGreen;
+        color: @AppColors.White;
+        border-radius: 4px;
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    .negative-button-style {
+        text-transform: none;
+        background-color: @AppColors.NegativeButtonBackGray;
+        color: @AppColors.PrimaryGray;
+        border-radius: 4px;
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+</style>
+
+<MudDialog>
+    <TitleContent>
+        <MudText Style="font-size: 18px; font-weight: bold;" Color="Color.Primary">@DialogTitle</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudText>@ContentText</MudText>
+    </DialogContent>
+    <DialogActions>
+        @if (IsShowNegativeButton)
+        {
+            <MudButton Class="negative-button-style" OnClick="Cancel">@NegativeBtnTxt</MudButton>
+        }
+        <MudButton Class="positive-button-style" OnClick="Submit">@PositiveBtnTxt</MudButton>
+    </DialogActions>
+</MudDialog>
+@code {
+    [CascadingParameter]
+    private MudDialogInstance MudDialog { get; set; }
+
+    [Parameter]
+    public string ContentText { get; set; }
+
+    [Parameter]
+    public string PositiveBtnTxt { get; set; }
+
+    [Parameter]
+    public string NegativeBtnTxt { get; set; }
+
+    [Parameter]
+    public Color Color { get; set; }
+
+    [Parameter]
+    public Variant VariantData { get; set; }
+
+    [Parameter]
+    public bool IsShowNegativeButton { get; set; }
+
+    [Parameter]
+    public string DialogTitle { get; set; }
+
+    private void Submit() => MudDialog.Close(DialogResult.Ok(true));
+
+    private void Cancel() => MudDialog.Cancel();
+}

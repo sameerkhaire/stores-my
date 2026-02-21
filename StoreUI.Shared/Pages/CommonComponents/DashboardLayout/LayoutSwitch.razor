@@ -1,0 +1,26 @@
+﻿@using Common.Utility.Models
+@using StoreInterface.Models.Color
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+
+
+<MudGrid Spacing="0" Class="mt-2">
+
+    <MudItem xs="12">
+        <StoreUI.Pages.Pages.CommonComponents.ScreenLayout.ColorSelect Label="@Strings.ButtonColor"
+                                                                       Colors="@Colors"
+                                                                       @bind-Color="@LayoutSwitchModel.BackgroundSelectedColor"
+                                                                       @key="@Strings.ButtonColor" />
+    </MudItem>
+    <MudItem xs="12" Class="mt-2">
+        <StoreUI.Pages.Pages.CommonComponents.ScreenLayout.ColorSelect Label="@Strings.TextColor"
+                                                                       Colors="@Colors"
+                                                                       @bind-Color="@LayoutSwitchModel.FontSelectedColor"
+                                                                       @key="@Strings.TextColor" />
+    </MudItem>
+    <MudItem xs="12" Class="mt-2">
+        <StoreUI.Pages.Pages.CommonComponents.ScreenLayout.FontSelector Label="@Strings.FontSize"
+                                                                        Items="@FontSizes"
+                                                                        @bind-FontValue="@LayoutSwitchModel.FontSize" />
+    </MudItem>
+</MudGrid>

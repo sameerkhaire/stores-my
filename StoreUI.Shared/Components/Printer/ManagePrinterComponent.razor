@@ -1,0 +1,294 @@
+﻿@using StoresUI.Shared.Extensions
+@using StoresUI.Shared.Models.DeviceConfig
+@implements IDisposable
+
+@*
+PLAN (documentation comments)
+
+- Purpose:
+  - Provide UI for selecting BLE or USB receipt printers, scanning, connecting/disconnecting,
+    setting default printer, and printing or proceeding with system print.
+
+- Responsibilities:
+  - Render radio group to select printer type (BLE / USB).
+  - Show appropriate UI when no devices attached:
+    - Encourage user to connect a printer.
+    - Allow "Proceed with System Print" when a receipt (HTMLReceipt) is available.
+    - Allow scanning for BLE printers.
+  - When devices are attached:
+    - Present a labeled select listing available devices (BLE or USB).
+    - Provide scan action (BLE) and connect/disconnect action.
+    - Let user set selected device as default (checkbox).
+    - Provide Save/Cancel actions when not printing a transaction.
+    - Provide ProceedWithSystemPrint and PrintReceipt actions when printing a transaction.
+  - Show status messages in a MudAlert when present.
+  - Ensure interactive controls are disabled/enabled correctly based on:
+    - IsPrinterConnected, IsScanning, Selected device presence, and HTMLReceipt availability.
+
+- Notes on implementation:
+  - UI markup uses MudBlazor components for consistent look and feel.
+  - Inline CSS defines secondary/fill/outlined button styles used across the component.
+  - Replace visible HTML comments with Razor comments so documentation does not render to client HTML.
+  - Keep change minimal: only update comments/documentation; do not modify behavior.
+*@
+
+<style>
+    /* 
+        Styles for secondary buttons used in the printer management UI.
+        - filled-secondary-button: Used for filled style buttons.
+        - outlined-secondary-button: Used for outlined style buttons.
+    */
+    .filled-secondary-button {
+        gap: 0px;
+        opacity: 1;
+        height: 40px;
+        color: white;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 0px 20px;
+        border-radius: 4px;
+        text-transform: capitalize !important;
+        background-color: @AppColors.SecondaryGreen;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreen !important;
+    }
+
+    .filled-secondary-button:disabled,
+    .filled-secondary-button.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: auto;
+        color: white !important;
+        background-color: @AppColors.SecondaryGreen !important;
+    }
+
+    .outlined-secondary-button {
+        opacity: 1;
+        height: 40px;
+        font-size: 14px !important;
+        box-shadow: none !important;
+        font-weight: 700 !important;
+        padding: 0px 20px !important;
+        border-width: 2px !important;
+        border-radius: 4px !important;
+        border-style: solid !important;
+        color: var(--green-color) !important;
+        text-transform: capitalize !important;
+        border-color: var(--green-color) !important;
+        --mud-palette-action-default-hover: var(--white-color) !important;
+    }
+
+    .outlined-secondary-button:disabled,
+    .outlined-secondary-button.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: auto;
+        color: var(--green-color) !important;
+    }
+
+    .filled-neutral-button {
+        gap: 0px;
+        opacity: 1;
+        height: 40px;
+        color: white;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 0px 20px;
+        border-radius: 4px;
+        text-transform: capitalize !important;
+        color: var(--dark-gray-color) !important;
+        background-color: var(--light-gray-color) !important;
+        --mud-palette-action-default-hover: var(--light-gray-color) !important;
+    }
+
+    .manage-printer.mud-chip.mud-chip-size-small {
+        margin: 0;
+        height: 20px;
+    }
+
+    .manage-printer div.mud-input-slot.mud-input-root {
+        height: auto !important;
+    }
+
+</style>
+
+@* 
+    Main UI stack for managing printers.
+    - If no USB printers are attached, prompts user to connect a printer and allows system print.
+    - If printers are attached, allows selection, connection/disconnection, and printing actions.
+*@ 
+<MudStack Spacing="4">
+    @if (ConnectedPrinter != null)
+    {
+        @ConnectedPrinterSection
+
+        @* Default Printer Toggle *@
+        <MudCheckBox T="bool"
+                     Color="@Color.Primary"
+                     Label="@Labels.SetAsDefault"
+                     UncheckedColor="@Color.Default"
+                     Value="@ConnectedPrinter.Default"
+                     ValueChanged="@(isDefault => OnDefaultToggleChanged(isDefault, forConnected: true))" />
+
+        @* Action buttons for printing *@
+        @ActionButtons
+    }
+    else if (AvailablePrinters.Count == 0)
+    {
+        @if (FetchingConfiguredDevices)
+        {
+            <MudProgressLinear Indeterminate Color="@Color.Secondary" />
+        }
+
+        @* No printers connected UI *@
+        @NoPrintersConnectedSection
+
+        @* Status message alert for printer actions and errors *@
+        @if (!string.IsNullOrEmpty(StatusMessage))
+        {
+            @StatusMessageSection
+        }
+    }
+    else
+    {
+        @* Printer selection and connection UI *@
+        @AvailablePrinterSection
+
+        @if (SelectedPrinter != null)
+        {
+            @* Default Printer Toggle *@
+            <MudCheckBox T="bool"
+                         Color="@Color.Primary"
+                         Label="@Labels.SetAsDefault"
+                         UncheckedColor="@Color.Default"
+                         Value="@SelectedPrinter.Default"
+                         ValueChanged="@(isDefault => OnDefaultToggleChanged(isDefault, forConnected: false))" />
+        }
+
+        @* Status messTogglrage alert for printer actions and errors *@
+        @if (!string.IsNullOrEmpty(StatusMessage))
+        {
+            @StatusMessageSection
+        }
+
+        @* Action buttons for printing *@
+        @ActionButtons
+    }
+</MudStack>
+
+@code {
+    private RenderFragment? _actionButtons;
+    public RenderFragment ActionButtons => _actionButtons ??= string.IsNullOrEmpty(TransactionOrBatchId) ?
+    @<MudStack Row Spacing="4" Justify="Justify.FlexEnd" AlignItems="AlignItems.Center">
+        @* Button to proceed with system print *@
+        <MudButton OnClick="@OnCancel" Color="@Color.Tertiary" Variant="@Variant.Filled">@Buttons.Cancel</MudButton>
+        @* Button to save selected settings and print using connected USB printer *@
+    <MudButton OnClick="@OnSave" Color="@Color.Primary" Variant="@Variant.Filled">@SaveButtonText</MudButton>
+    </MudStack> :
+    @<MudStack Row Spacing="4" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+        @* Button to proceed with system print *@
+        <MudButton Color="@Color.Primary"
+                   Variant="@Variant.Outlined"
+                   OnClick="@OnProceedWithSystemPrint"
+                   Ripple="@(!string.IsNullOrEmpty(HTMLReceipt))"
+                   Disabled="@(string.IsNullOrEmpty(HTMLReceipt))">
+            @Strings.ProceedWithSystemPrint
+        </MudButton>
+        @* Button to print receipt using connected USB printer *@
+        <MudButton Color="@Color.Primary"
+                   OnClick="@OnPrintReceipt"
+                   Variant="@Variant.Filled"
+                   Ripple="@(IsPrinterConnected && !string.IsNullOrEmpty(HTMLReceipt))"
+                   Disabled="@(!IsPrinterConnected || string.IsNullOrEmpty(HTMLReceipt))">
+            @Strings.PrintReceipt
+        </MudButton>
+    </MudStack>;
+
+    private RenderFragment? _connectedPrintersSection;
+    public RenderFragment ConnectedPrinterSection => _connectedPrintersSection ??=
+    @<MudStack Row Spacing="4" AlignItems="AlignItems.End" Class="mt-4">
+    @* Dropdown to select available BLE printers *@
+        <LabeledSelect TItem="Device"
+                       Disabled="@true"
+                       Value="@ConnectedPrinter"
+                       Class="flex-grow-1 manage-printer"
+                       Label="@Strings.ConnectedReceiptPrinter"
+                       ToStringFunc="@(printer => printer.Name)"
+                       AdornmentIcon="@AppIcons.Outlined.ChevronDown">
+            @foreach (var printer in AvailablePrinters)
+            {
+                <MudSelectItem T="Device" Value="@printer">
+                    <MudStack Row AlignItems="@AlignItems.Center" Justify="@Justify.SpaceBetween">
+                        <MudText>@printer.Name</MudText>
+                        <MudChip T="string" Color="@Color.Default" Size="@Size.Small" Class="manage-printer">@printer.ConnectionMethod.GetResourceText()</MudChip>
+                    </MudStack>
+                </MudSelectItem>
+            }
+        </LabeledSelect>
+
+        @* Button to connect or disconnect selected printer *@
+        <MudButton Color="@Color.Tertiary"
+                   Variant="@Variant.Filled"
+                   OnClick="@DisconnectPrinter"
+                   Ripple="@(SelectedPrinter != null)"
+                   Disabled="@(SelectedPrinter == null)">
+            @Strings.DisconnectPrinter
+        </MudButton>
+    </MudStack>;
+
+    private RenderFragment? _availablePrintersSection;
+    public RenderFragment AvailablePrinterSection => _availablePrintersSection ??=
+    @<MudStack Row Spacing="4" AlignItems="AlignItems.End" Class="mt-4">
+    @* Dropdown to select available BLE printers *@
+        <LabeledSelect TItem="Device"
+                       @bind-Value="SelectedPrinter"
+                       Class="flex-grow-1 manage-printer"
+                       Label="@Strings.AvailableReceiptPrinters"
+                       ToStringFunc="@(printer => printer.Name)"
+                       AdornmentIcon="@AppIcons.Outlined.ChevronDown">
+            @foreach (var printer in AvailablePrinters)
+            {
+                <MudSelectItem T="Device" Value="@printer">
+                    <MudStack Row AlignItems="@AlignItems.Center" Justify="@Justify.SpaceBetween">
+                        <MudText>@printer.Name</MudText>
+                        <MudChip T="string" Color="@Color.Default" Size="@Size.Small" Class="manage-printer">@printer.ConnectionMethod.GetResourceText()</MudChip>
+                    </MudStack>
+                </MudSelectItem>
+            }
+        </LabeledSelect>
+
+        @* Button to connect or disconnect selected printer *@
+        <MudButton Color="@Color.Primary"
+                   Variant="@Variant.Filled"
+                   OnClick="@ConnectPrinter"
+                   Ripple="@(SelectedPrinter != null)"
+                   Disabled="@(SelectedPrinter == null)">
+            @Strings.ConnectPrinter
+        </MudButton>
+    </MudStack>;
+
+    private RenderFragment? _noPrintersConnectedSection;
+    public RenderFragment NoPrintersConnectedSection => _noPrintersConnectedSection ??=
+    @<MudStack Spacing="0" Class="my-8" AlignItems="AlignItems.Center">
+        <MudText Typo="@Typo.h5" Align="Align.Center">@Messages.NoPrintersConnected</MudText>
+        <MudText Typo="@Typo.body1" Align="Align.Center" Style="opacity: 0.7;">@Messages.ValidPrinterNotAvailable</MudText>
+
+        @* Button to proceed with system print if receipt is available *@
+        @if (!string.IsNullOrEmpty(TransactionOrBatchId))
+        {
+            <MudButton Class="mt-2"
+                       Color="@Color.Primary"
+                       Variant="@Variant.Filled"
+                       OnClick="@OnProceedWithSystemPrint"
+                       Ripple="@(!string.IsNullOrEmpty(HTMLReceipt))"
+                       Disabled="@(string.IsNullOrEmpty(HTMLReceipt))">
+                @Strings.ProceedWithSystemPrint
+            </MudButton>
+        }
+    </MudStack>;
+
+    private RenderFragment? _statusMessageSection;
+    public RenderFragment StatusMessageSection => _statusMessageSection ??=
+    @<MudAlert Severity="@StatusSeverity" Dense="true">@StatusMessage</MudAlert>;
+
+    private string SaveButtonText => IsPrinterConnected ? Buttons.Save : Buttons.SaveAndConnect;
+}

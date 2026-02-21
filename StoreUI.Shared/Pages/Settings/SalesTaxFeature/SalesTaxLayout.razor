@@ -1,0 +1,472 @@
+@attribute [Route(Routes.SalesTax.SalesTaxList)]
+
+@using StoreInterface.Models.TaxClass
+@using StoreInterface.Models.TaxZone
+@using StoreUI.Pages.Components.Tabs
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoreInterface.Models.Item
+@inject NavigationManager navigationManager;
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+    .background-blur-class {
+        backdrop-filter: blur(5px);
+    }
+
+    .root-screen-background {
+        padding: 16px;
+        background-color: @AppColors.ScreenBackgroundGray;
+        height: calc((100vh) - (var(--mud-appbar-height)) - (var(--mud-appbar-height) / 4) + (30px));
+    }
+
+    .white-background-flat-card {
+        height: 100%;
+        padding: 16px;
+        overflow-y: hidden;
+        border-radius: 4px;
+        display: flex;
+        flex-direction: column;
+        background-color: @AppColors.White;
+    }
+
+    #save-think-button-style {
+        background-color: @AppColors.SecondaryGreen;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: white;
+        width: auto;
+        height: 38px;
+        gap: 0px;
+        opacity: 1;
+    }
+
+    #cancel-thik-button-style {
+        background-color: @AppColors.NegativeButtonBackGray;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.PrimaryGray;
+        width: auto;
+        height: 38px;
+        gap: 0px;
+        opacity: 1;
+    }
+
+    #colored-border-white-back-button {
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 38px;
+        width: auto;
+        background-color: @AppColors.White;
+        border-radius: 4px;
+        border-width: 2px;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .div-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+    }
+
+    .center-vertical {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        align-self: center;
+    }
+
+    .center-horizontal {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        justify-items: center;
+        justify-self: center;
+    }
+
+    .end-horizontal {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: right;
+        justify-items: right;
+        justify-self: right;
+    }
+
+    .secondary-color {
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .white-color {
+        color: @AppColors.White;
+    }
+
+    .items-table-header-style {
+        font-weight: 600;
+        background-color: @AppColors.NegativeButtonBackGray;
+        color: @AppColors.PrimaryGray;
+    }
+
+    .header-text-style {
+        font-size: 15px;
+        font-weight: bold;
+        padding: 5px;
+    }
+
+    .cell-text-style {
+        font-size: 14px;
+        font-weight: 400;
+        word-wrap: break-word;
+    }
+
+    .set-content-equal-legth {
+        width: 20%;
+    }
+
+    .mud-icon-root {
+        padding: 0px !important;
+    }
+
+    .column-header,
+    .sortable-column-header {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    #disabled-green-colored-button {
+        background-color: @AppColors.SecondaryGreenHighTranparent;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.SecondaryGreenLowTranparent;
+        width: auto;
+        height: 38px;
+        gap: 0px;
+        opacity: 0.5;
+    }
+
+    #delete-item-button-style {
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 38px;
+        background-color: @AppColors.RustyRed;
+        border-color: @AppColors.Red;
+        color: @AppColors.Red;
+        border-width: 2px;
+    }
+
+    .grid-container-small-size {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid-item {
+        text-align: center;
+    }
+
+    .name-column {
+        width: 50%;
+    }
+
+    .description-column {
+        width: 35%;
+    }
+
+    .actions-column {
+        width: 15%;
+    }
+
+    .header {
+        font-weight: bold;
+        background-color: #DADADA;
+        color: #424449;
+    }
+
+    .default-btn {
+        padding: 2px 7px;
+        background-color: #f5f8fc;
+        color: #4a74a8;
+        font-size: 12px;
+        width: fit-content;
+        border-radius: 15px;
+        margin: 0px 5px;
+    }
+
+    .mud-grid-item {
+        padding-top: 8px !important;
+    }
+
+    .chip-no-hover,
+    .chip-no-hover:hover,
+    .chip-no-hover:active,
+    .chip-no-hover:focus {
+        box-shadow: none !important;
+        cursor: default !important;
+        opacity: 1 !important;
+        transition: none !important;
+        outline: none !important;
+        user-select: text !important;
+    }
+
+        .chip-no-hover .mud-chip-ripple,
+        .chip-no-hover:active::after,
+        .chip-no-hover:focus::after,
+        .chip-no-hover::after {
+            display: none !important;
+            background: none !important;
+        }
+
+    .scrollable-component-style {
+        height: 100%;
+        max-height: calc(100vh - 275px);
+        overflow-y: auto;
+    }
+
+    .bulk-action-container {
+        z-index: 100;
+        position: absolute;
+        bottom: 30px;
+        margin-bottom: -2px;
+        padding: 8px;
+        width: 100%;
+    }
+
+    .bulk-action-card {
+        width: auto;
+        border-color: @AppColors.BorderColor;
+        border-width: 2px;
+        border-radius: 4px;
+        padding: 8px;
+        background-color: @AppColors.White;
+        border-style: solid;
+    }
+
+    .bulk-action-button {
+        width: 110px;
+        height: 36px;
+    }
+
+    .bulk-action-button-disabled {
+        opacity: 0.3;
+    }
+
+    .mud-switch-label-medium {
+        margin-left: 8px;
+    }
+</style>
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+        <MudLayout Class="root-screen-background">
+            <div class="white-background-flat-card">
+                <MudGrid Spacing="4" Class="center-vertical">
+                    <MudItem xs="6">
+                        <MudText Typo="Typo.h5" Style="font-weight: bold">@Strings.SalesTax</MudText>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <div class="div-divider-style mb-25" />
+                    </MudItem>
+                    <MudItem xs="12" Class="mt-4">
+                        <StoreTabs @ref="StoreTabs" TabChanged="OnTabChanged">
+                            <!-- Tax Class section of tab -->
+                            <TabItem Title="@Strings.Class" IsShowErrorIconOnTab="false">
+                                @* <MudGrid Style="@GetTabSectionStyle()"> *@
+                                <MudItem xs="12">
+                                    <Row Spacing="4"
+                                         Justify="Justify.FlexEnd"
+                                         AlignItems="AlignItems.Center">
+                                        <StoreSwitch T="bool"
+                                                     Class="mud-theme-typography"
+                                                     Value="includeInactiveTaxClass"
+                                                     Label="@Strings.IncludeInactive"
+                                                     ValueChanged="@((value) => ReloadTaxClass(value))"
+                                                     ThumbIcon="@(includeInactiveTaxClass ? AppIcons.Outlined.Check : null)" />
+
+                                        <StoreButton OnClick="@OnClickOfAddTaxClass"
+                                                     AriaLabel="@Strings.AddTaxClass"
+                                                     StartIcon="@AppIcons.Outlined.Plus">
+                                            @Strings.AddTaxClass
+                                        </StoreButton>
+                                    </Row>
+                                </MudItem>
+                                <div class="scrollable-component-style">
+                                    @if (TaxClassList.Count > 0)
+                                    {
+                                        <MudItem xs="12">
+                                            <MudTable @ref="TaxClassGrid"
+                                                      MultiSelection="true"
+                                                      ReadOnly="true"
+                                                      SelectOnRowClick="false"
+                                                      HeaderClass="header"
+                                                      SelectedItemsChanged="@((HashSet<TaxClassModel> items) => OnSelectedTaxClassChanged(items))"
+                                                      LoadingProgressColor="Color.Default"
+                                                      Items="@TaxClassList">
+                                                <HeaderContent>
+                                                    <MudTh Class="header-text-style" Style="font-weight:bold">Name</MudTh>
+                                                    <MudTh Class="header-text-style" Style="font-weight:bold">Description</MudTh>
+                                                    <MudTh Class="header-text-style" Style="font-weight:bold">Actions</MudTh>
+                                                </HeaderContent>
+                                                <RowTemplate>
+                                                    <MudTd Style="width: 40%;word-wrap:anywhere;padding:5px" DataLabel="Name">@context.Name<span class="default-btn" style="@(context.Default ? "display:inline-block;" : "display : none;")">Default</span></MudTd>
+                                                    <MudTd Style="width: 60%;word-wrap:anywhere;padding:5px" DataLabel="Description">@context.Description</MudTd>
+                                                    <MudTd Style="width: auto;word-wrap:anywhere;padding:5px 0px" DataLabel="Actions">
+                                                        <Row Spacing="0" AlignItems="@AlignItems.Center">
+                                                            <StoreIconButton Color="Color.Primary"
+                                                                             AriaLabel="@Buttons.Edit"
+                                                                             Disabled="@(context.Default)"
+                                                                             Icon="@AppIcons.Outlined.Edit"
+                                                                             OnClick="@(() => OnClickOfEditTaxClassAction(context))" />
+                                                            <StoreSwitch T="bool"
+                                                                         Class="mx-3"
+                                                                         Value="@context.Active"
+                                                                         Disabled="@(context.Default)"
+                                                                         ThumbIcon="@(context.Active? AppIcons.Outlined.Check : null)"
+                                                                         ValueChanged="@((value) => OnTaxClassSwitchChanged(value, context))" />
+                                                        </Row>
+                                                    </MudTd>
+                                                </RowTemplate>
+                                            </MudTable>
+                                        </MudItem>
+                                    }
+                                    else
+                                    {
+                                        <MudItem xs="12">
+                                            <Column Class="center-horizontal center-vertical py-10 o-70" Style="height: 70vh">
+                                                <MudImage Src="@AppStrings.ItemListIconPath" Height="36" Width="36" />
+                                                <MudText Typo="Typo.h5" Style="width: 500px;" Align="Align.Center">@Strings.NoTaxClassPlaceHolder</MudText>
+                                            </Column>
+                                        </MudItem>
+                                    }
+                                </div>
+                            </TabItem>
+                            <!-- Tax Zone section of tab -->
+                            <TabItem Title="@Strings.Zones" ShowDivider="false" IsShowErrorIconOnTab="false">
+                                <MudItem xs="12">
+                                    <Row Spacing="4"
+                                         Justify="Justify.FlexEnd"
+                                         AlignItems="AlignItems.Center">
+                                        <StoreSwitch T="bool"
+                                                     Class="mud-theme-typography"
+                                                     Value="includeInactiveTaxZone"
+                                                     Label="@Strings.IncludeInactive"
+                                                     ValueChanged="@((value) => ReloadTaxZones(value))"
+                                                     ThumbIcon="@(includeInactiveTaxZone ? AppIcons.Outlined.Check : null)" />
+
+                                        <StoreButton AriaLabel="@Strings.AddTaxZone"
+                                                     StartIcon="@AppIcons.Outlined.Plus"
+                                                     OnClick="@(() => OnAddOrEditTaxZone(null))">
+                                            @Strings.AddTaxZone
+                                        </StoreButton>
+                                    </Row>
+                                </MudItem>
+                                <div class="scrollable-component-style">
+                                    @if (TaxZoneList.Count > 0)
+                                    {
+
+                                        <MudItem xs="12">
+                                            <MudTable @ref="TaxZoneGrid"
+                                                      MultiSelection="true"
+                                                      ReadOnly="true"
+                                                      SelectOnRowClick="false"
+                                                      HeaderClass="header"
+                                                      SelectedItemsChanged="@((HashSet<TaxZoneInfoModel> items) => OnSelectedTaxZoneChanged(items))"
+                                                      LoadingProgressColor="Color.Default"
+                                                      Items="@TaxZoneList">
+                                                <HeaderContent>
+                                                    <MudTh Class="header-text-style" Style="font-weight:bold">Rule Order</MudTh>
+                                                    <MudTh Class="header-text-style" Style="font-weight:bold">Name</MudTh>
+                                                    <MudTh Class="header-text-style" Style="font-weight:bold">Description</MudTh>
+                                                    <MudTh Class="header-text-style" Style="font-weight:bold">@Strings.CarryOutStatus</MudTh>
+                                                    <MudTh Class="header-text-style" Style="font-weight:bold">Actions</MudTh>
+                                                </HeaderContent>
+                                                <RowTemplate>
+                                                    <MudTd Style="width: 10%;word-wrap:anywhere;padding:5px" DataLabel="Rule Order">@context.Priority</MudTd>
+                                                    <MudTd Style="width: 30%;word-wrap:anywhere;padding:5px" DataLabel="Name">@context.Name<span class="default-btn" style="@(context.Default ? "display:inline-block;" : "display : none;")">Default</span></MudTd>
+                                                    <MudTd Style="width: 50%;word-wrap:anywhere;padding:5px" DataLabel="Description">@context.Description</MudTd>
+                                                    <MudTd Style="width: 10%;word-wrap:anywhere;padding:5px" DataLabel="@Strings.CarryOutStatus">
+
+                                                        <MudChip T="string"
+                                                                 Class="chip-no-hover"
+                                                                 Style="color: #13181D; font-weight:400; font-size:12px; background-color: #5E779117; margin:2px;"
+                                                                 Size="Size.Small">
+                                                            @GetCarryOutStatusDisplay(context.CarryOutStatus)
+                                                        </MudChip>
+
+                                                    </MudTd>
+                                                    <MudTd Style="width: auto;word-wrap:anywhere;padding:5px 0px" DataLabel="Actions">
+                                                        @* <div style="display:inline-flex;"> *@
+                                                        <Row Spacing="0" AlignItems="@AlignItems.Center">
+                                                            <StoreIconButton Color="Color.Primary"
+                                                                             AriaLabel="@Buttons.Edit"
+                                                                             Disabled="@(context.Default)"
+                                                                             Icon="@AppIcons.Outlined.Edit"
+                                                                             OnClick="@(() => OnAddOrEditTaxZone(context))" />
+                                                            <StoreSwitch T="bool"
+                                                                         Class="mx-3"
+                                                                         Value="@context.Active"
+                                                                         Disabled="@(context.Default)"
+                                                                         ThumbIcon="@(context.Active ? AppIcons.Outlined.Check : null)"
+                                                                         ValueChanged="@((value) => OnTaxZoneSwitchChanged(value, context))" />
+                                                        </Row>
+                                                    </MudTd>
+                                                </RowTemplate>
+                                            </MudTable>
+                                        </MudItem>
+
+                                    }
+                                    else
+                                    {
+                                        <MudItem xs="12">
+                                            <Column Class="center-horizontal center-vertical py-10 o-70" Style="height: 70vh">
+                                                <MudImage Src="@AppStrings.ItemListIconPath" Height="36" Width="36" />
+                                                <MudText Typo="@Typo.h5" Style="500px;" Align="Align.Center">@Strings.NoTaxZonePlaceHolder</MudText>
+                                            </Column>
+                                        </MudItem>
+
+                                    }
+                                </div>
+                            </TabItem>
+                        </StoreTabs>
+                    </MudItem>
+                    @if (IsLoading)
+                    {
+                        <LoaderComponent />
+                    }
+
+                </MudGrid>
+            </div>
+            @if (SelectedTaxClassFromTable.Count > 0 || SelectedTaxZoneFromTable.Count > 0)
+            {
+                <BottomActionButtonBar ActivateDisable="@(!CheckForActiveOrInactiveItem(false))"
+                                       DeactivateDisable="@(!CheckForActiveOrInactiveItem(true))"
+                                       OnActivate="@(EventCallback.Factory.Create(this, OnClickOfActivateSelected))"
+                                       OnDeactivate="@(EventCallback.Factory.Create(this, OnClickOfDeactivateSelected))" />
+            }
+        </MudLayout>
+    </MudHidden>
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+        <center style="margin-top: 200px">
+            <MudText style="color: #007fab; font-weight: 700;" Typo="Typo.h4"> Small screen size view </MudText>
+            <MudText Typo="Typo.h6">This view is not supported in small screen size.</MudText>
+        </center>
+    </MudHidden>
+</MudBreakpointProvider>

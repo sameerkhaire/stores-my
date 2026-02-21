@@ -1,0 +1,150 @@
+﻿@using MudBlazor
+@using StoreUI.Pages.Pages.CommonComponents.Dialog
+
+<style>
+
+    .text-opacity{
+        opacity: 0.7
+    }
+
+</style>
+
+<StoreDialog IsLoading="@IsLoading">
+    <HeaderContent>
+        <MudStack Row Class="d-flex" Style="align-items:center;">
+            <MudText Class="font-18-weight-700 mr-2">@Strings.BulkChange</MudText>
+            <MudSpacer />
+            <MudIconButton Icon="@Icons.Material.Rounded.Close" Size="Size.Small" OnClick="@OnClickOfCancel" />
+        </MudStack>
+    </HeaderContent>
+    <DialogContent>
+
+        <MudGrid Spacing="0">
+            <MudItem xs="12">
+                <MudText Class="font-14-weight-700">@Strings.QuantityChange</MudText>
+            </MudItem>
+            @* EDM-1982 *@
+            <MudItem xs="4" Class="pr-4">
+                <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense"
+                           Immediate="true"
+                           @bind-Value="SelectedTypeOfQuantityChange">
+                    @foreach (var item in TypeOfPriceQuantityChange)
+                    {
+                        <MudSelectItem Class="font-14-weight-400" Value="@item">@item.ToString()</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="8">
+                <MudTextField T="string"
+                              Lines="1"
+                              Margin="Margin.Dense"
+                              MaxLength="5"
+                              Class="font-14-weight-400"
+                              InputMode="InputMode.numeric"
+                              FullWidth="true"
+                              Placeholder="@Strings.eg20"
+                              Immediate="true"
+                              @bind-Value="Quantity"
+                              OnBlur="@OnFocusLostForQuantity"
+                              Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="4" />
+            <MudItem xs="8">
+                @if (SelectedTypeOfQuantityChange == StoresUI.Shared.Utils.PriceQuantityChangeEnum.Adjust)
+                {
+                    <MudText Class="font-12-weight-400-italic text-opacity">@Strings.InsertMinusToSubtract</MudText>
+                }  
+            </MudItem>
+            <MudItem xs="12" Class="mt-4">
+                <MudText Class="font-14-weight-700">@Strings.PriceChange</MudText>
+            </MudItem>
+            @* EDM-1982 *@
+            <MudItem xs="4" Class="pr-4">
+                <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense"
+                           Immediate="true"
+                           @bind-Value="SelectedTypeOfPriceChange">
+                    @foreach (var item in TypeOfPriceQuantityChange)
+                    {
+                        <MudSelectItem Class="font-14-weight-400" Value="@item">@item.ToString()</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="4" Class="pr-4">
+                <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                           Variant="Variant.Outlined"
+                           Disabled="@(SelectedTypeOfPriceChange == StoresUI.Shared.Utils.PriceQuantityChangeEnum.Update ? true : false)"
+                           Margin="Margin.Dense"
+                           Immediate="true"
+                           @bind-Value="SelectedTypeOfPrice">
+                    @foreach (var item in TypeOfPriceAdjustment)
+                    {
+                        <MudSelectItem Class="font-14-weight-400" Value="@item">@item.ToString()</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="4">
+
+                <MudTextField T="string"
+                              Lines="1"
+                              Margin="Margin.Dense"
+                              Class="font-14-weight-400"
+                              InputMode="InputMode.numeric"
+                              FullWidth="true"
+                              Adornment="Adornment.Start"
+                              IconSize="Size.Small"
+                              AdornmentIcon="@(SelectedTypeOfPrice == StoresUI.Shared.Utils.PriceAdjustmentEnum.Amount ? AppIcons.Outlined.Dollar : AppIcons.Outlined.Percent)"
+                              Placeholder="@Strings.PricePlaceHolder"
+                              Immediate="true"
+                              @bind-Value="Price"
+                              Error="@(!string.IsNullOrEmpty(ErrorMsgForPrice))"
+                              ErrorText="@ErrorMsgForPrice"
+                              OnBlur="@OnFocusLostForPrice"
+                              Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="8" />
+            <MudItem xs="4">
+                @if (SelectedTypeOfPriceChange == StoresUI.Shared.Utils.PriceQuantityChangeEnum.Adjust)
+                {
+                <MudText Class="font-12-weight-400-italic text-opacity">@Strings.InsertMinusToSubtract</MudText>
+                }
+            </MudItem>
+            <MudItem xs="12" Class="mt-4">
+                <MudText Class="font-14-weight-700 required">@Strings.ReasonForChange</MudText>
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField T="string"
+                              Margin="Margin.Dense"
+                              FullWidth="true"
+                              MaxLines="4"
+                              Lines="3"
+                              Variant="Variant.Outlined"
+                              MaxLength="255"
+                              @bind-Value="Reason"
+                              Immediate="true"
+                              Placeholder="@Strings.EnterReason"
+                              Class="font-14-weight-400" />
+            </MudItem>
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <MudButton FullWidth="false"
+                       Style="width:100px"
+                       Class="positive-green-enabled-button"
+                       Disabled="@IsConfirmButtonDisabled"
+                       OnClick="@OnClickOfConfirm">
+                @Strings.Confirm
+            </MudButton>
+            <MudButton FullWidth="false"
+                       Style="width:100px"
+                       Class="negative-gray-enabled-button px-4"
+                       OnClick="@OnClickOfCancel">
+                @Strings.Cancel
+            </MudButton>
+        </div>
+    </DialogActions>
+</StoreDialog>

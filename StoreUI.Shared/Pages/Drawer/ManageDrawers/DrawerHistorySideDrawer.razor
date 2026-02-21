@@ -1,0 +1,75 @@
+﻿@using StoreUI.Pages.Pages.Drawer.Components
+
+<style>
+
+    .history-header-title {
+        font-weight: 600;
+        font-size: 18px;
+        color: @AppColors.TextColor;
+    }
+
+    .history-header-subtitle {
+        font-weight: 400;
+        font-size: 16px;
+        color: @AppColors.GreyColor;
+    }
+
+    .side-drawer-divider {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+        margin: 16px 0;
+    }
+
+</style>
+
+<MudDrawer @bind-Open="@Open"
+           Anchor="Anchor.Right"
+           Overlay="true"
+           Elevation="1"
+           Width="350px"
+           Variant="DrawerVariant.Temporary">
+
+    <MudGrid Spacing="0"
+             Class="pa-4">
+
+        <!-- Header -->
+        <MudItem xs="12">
+            <MudStack Row="true"
+                      StretchItems="StretchItems.Start"
+                      AlignItems="AlignItems.Start">
+
+                <!-- Title -->
+                <MudStack Spacing="1">
+                    <MudText Class="history-header-title">@Strings.DrawerHistory</MudText>
+                    <MudText Class="history-header-subtitle">@(Drawer?.TerminalName)</MudText>
+                </MudStack>
+
+                <StoreIconButton Icon="@AppIcons.Outlined.Close"
+                                 Color="Color.Secondary"
+                                 Size="Size.Small"
+                                 AriaLabel="@Strings.CloseDrawerHistory"
+                                 OnClick="@Close" />
+
+            </MudStack>
+        </MudItem>
+
+        <!-- Divider -->
+        <MudItem xs="12">
+            <div class="side-drawer-divider"></div>
+        </MudItem>
+
+        <!-- Drawer History -->
+        <MudItem xs="12">
+            @if (Drawer is not null)
+            {
+                <DrawerHistoryComponent Drawer="@Drawer" />
+            }
+            else
+            {
+                <MudText Class="pa-4">@Strings.NoDrawersFound</MudText>
+            }
+        </MudItem>
+
+    </MudGrid>
+</MudDrawer>

@@ -1,0 +1,348 @@
+﻿@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+
+<style>
+    .root-layout-image-view {
+        position: relative;
+        width: 100%;
+        height: @GetHeight();
+        border-radius: 4px;
+        background-color: @AppColors.LighterGray;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .add-button-style {
+        height: 24px;
+        width: 42px;
+        background-color: @AppColors.White;
+        color: @AppColors.Black_64_visible;
+        font-size: 14px;
+        padding-top: 2px;
+        border-radius: 4px;
+        text-transform:none;
+        max-width:42px;
+        min-width:42px;
+        font-weight: 600;
+    }
+
+    .add-button-style-hover:hover {
+        height: 24px;
+        width: 42px;
+        background-color: @AppColors.White;
+        color: @AppColors.Black_64_visible;
+        font-size: 14px;
+        padding-top: 2px;
+        border-radius: 4px;
+        text-transform: none;
+        max-width: 42px;
+        min-width: 42px;
+        font-weight: 600;
+    }
+
+    .info-icon-style {
+        background-color: @AppColors.White;
+        border-radius: 4px;
+        padding: 1px;
+    }
+
+    .mud-button-filled-size-small.mud-icon-button {
+        padding: 1px 3px;
+    }
+
+    .additional-no-hover:hover {
+        background-color: @AppColors.White;
+        color: @AppColors.Black_64_visible;
+    }
+
+    .itemname-price-div-style {
+        padding-left: 4px;
+        padding-right: 4px;
+        overflow:hidden;
+    }
+
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px;
+    }
+
+    .top-bar-place-holder {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 4px 0 4px;
+    }
+
+    .overlay {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        touch-action: none;
+        z-index: 14;
+        background-color: #5E779166; 
+        display: flex; 
+        align-items: center;
+        justify-content: center;
+    }
+
+    .image-section {
+        min-height:100%;
+        background-size: contain;
+        background-position: center;
+        transform: scale(0.8);
+        transform-origin: center;
+        background-repeat: no-repeat;
+        min-width:100%
+    }
+
+    .image-wrapper {
+        position: relative;
+        flex: 1 1 auto;
+        height: auto;
+        box-sizing: border-box;
+        width: 100%
+    }
+
+    .overlay-outofstock {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        background-color: #ffffff88; /* light white transparent overlay */
+        z-index: 9;
+        border-radius: 4px;
+    }
+
+    .outofstock-label-top {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        color: #FFFFFF;
+        padding: 2px 10px;
+        font-family: var(--Typography-Typefaces-Body, "Nunito Sans"), sans-serif;
+        font-size: var(--Typography-Sizes-font-size-75, 12px);
+        font-style: normal;
+        font-weight: 400;
+        line-height: var(--Typography-Line-height-line-height-75, 18px);
+        border-radius: 12px;
+        z-index: 15;
+        background-color: #B42318;
+    }
+
+    .inactive-label-top {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        color: #FFFFFF;
+        padding: 2px 10px;
+        font-family: var(--Typography-Typefaces-Body, "Nunito Sans"), sans-serif;
+        font-size: var(--Typography-Sizes-font-size-75, 12px);
+        font-style: normal;
+        font-weight: 400;
+        line-height: var(--Typography-Line-height-line-height-75, 18px);
+        border-radius: 12px;
+        z-index: 15;
+        background-color: #13181D;
+    }
+    .container {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: @GetHeight(); 
+        width: 100%;
+        padding: 0px !important;
+        border: 1px solid #ccc;
+        overflow: hidden;
+    }
+
+    .text-container-style {
+        flex-shrink: 0; 
+    }
+
+    .image-container-style {
+        flex-grow: 1;
+        overflow: hidden;
+    }
+
+    .floating-top-bar {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+        width: 100%;
+        padding: 4px;
+        position: absolute;
+    }
+
+    .center-crop {
+        object-fit: cover;
+        object-position: center center;
+        height: 100%;
+        width: 100%;
+        /* height: -moz-available;
+        height: -webkit-fill-available;
+        width: -moz-available;
+        width: -webkit-fill-available; */
+    }
+
+</style>
+
+@if (!IsPlaceHolderNeedsToShow){
+    
+    <div class="container">
+
+        @if (IsLoading)
+        {
+            <div style="position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.5); border-radius: 4px;">
+                <LoaderComponent MarginTopPercentage="0" />
+            </div>
+        }
+        @if (IsItemLoading)
+        {
+            <div style="position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.5); border-radius: 4px;">
+                <LoaderComponent MarginTopPercentage="0" />
+            </div>
+        }
+
+        @if (IsItemInactive)
+        {
+            <div class="overlay-outofstock"></div>
+            <div class="inactive-label-top">@Strings.InActive</div>
+        }
+        else if (IsItemOutOfStock)
+        {
+            <div class="overlay-outofstock"></div>
+            <div class="outofstock-label-top">Out of Stock</div>
+        }
+        @if (IsItemInactive)
+        {
+            <div class="overlay-outofstock"></div>
+            <div class="inactive-label-top">@Strings.InActive</div>
+        }
+            @if (IsShowOverlayOnSelection)
+            {
+                <div class="overlay" />
+            }
+
+        <div class="floating-top-bar pa-1">
+            <div>
+                @if ((ButtonGridDetailObj.ShowAddButtonTextOnButton && ButtonGridDetailObj.Type == (int)ButtonTypeEnum.Item ) && !IsItemOutOfStock && !IsItemInactive)
+                {
+                    <MudButton OnClick="@(()=>OnAddButtonClick(ButtonGridDetailObj))" Variant="Variant.Filled" Size="Size.Small" Class="add-button-style add-button-style-hover">@Strings.Add</MudButton>
+                }
+            </div>
+            <div>
+                @if (ButtonGridDetailObj.ShowAdditionalInfoOnButton)
+                {
+                    <MudIconButton Icon="@Icons.Material.Filled.ErrorOutline" Class="info-icon-style additional-no-hover" Size="Size.Small" Variant="Variant.Filled" OnClick="@(()=>OnAdditionalInfoButtonClick(ButtonGridDetailObj))" />
+                }
+            </div>
+        </div>
+
+        <div class="image-container-style">
+            <img src="@CurrentImageUrl"
+                 onload="@OnImageLoaded"
+                 onerror="@OnImageError" class="center-crop">
+        </div>
+
+        <div class="text-container-style">
+            <div class="itemname-price-div-style" style="background-color: @ButtonGridDetailObj.ButtonColor.Value;">
+
+                @if (ButtonGridDetailObj.ShowItemNameOnButton)
+                {
+                    <MudText @attributes="GetMudTextStyleDynamically(ButtonGridDetailObj.TextColor.Value, ButtonGridDetailObj.ShowItemNameOnButton)">
+                        @ItemName
+                    </MudText>
+                }
+                else if (ButtonGridDetailObj.ShowImageOnButton && string.IsNullOrEmpty((ButtonGridDetailObj.ImageId ?? "").Trim()))
+                {
+                    <MudText @attributes="GetMudTextStyleDynamically(ButtonGridDetailObj.TextColor.Value, true)" Style="justify-items:center;align-content:center;">
+                        @ItemName
+                    </MudText>
+                }
+                @if (ButtonGridDetailObj.ShowPriceOnButton)
+                {
+                    <MudText @attributes="GetMudTextStyleDynamically(ButtonGridDetailObj.TextColor.Value, ButtonGridDetailObj.ShowPriceOnButton)">@Price</MudText>
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="root-layout-image-view">
+        @if (IsItemInactive)
+        {
+            <div class="overlay-outofstock"></div>
+            <div class="inactive-label-top">@Strings.InActive</div>
+        }
+        else if (IsItemOutOfStock)
+        {
+            <div class="overlay-outofstock"></div>
+            <div class="outofstock-label-top">Out of Stock</div>
+        }
+        @if (IsItemLoading)
+        {
+            <LoaderComponent MarginTopPercentage="0" />
+        }
+        @if (IsShowOverlayOnSelection)
+        {
+            <div class="overlay" />
+        }
+
+        <div class="top-bar-place-holder">
+            @if ((ButtonGridDetailObj.ShowAddButtonTextOnButton && ButtonGridDetailObj.Type == (int)ButtonTypeEnum.Item) && !IsItemOutOfStock && !IsItemInactive)
+            {
+                <MudButton OnClick="@(()=>OnAddButtonClick(ButtonGridDetailObj))" Variant="Variant.Filled" Size="Size.Small" Class="add-button-style add-button-style-hover">@Strings.Add</MudButton>
+            }
+            <div style="flex-grow: 1;"></div>
+            @if (ButtonGridDetailObj.ShowAdditionalInfoOnButton)
+            {
+                <MudIconButton Icon="@Icons.Material.Filled.ErrorOutline" Class="info-icon-style additional-no-hover" Size="Size.Small" Variant="Variant.Filled" OnClick="@(()=>OnAdditionalInfoButtonClick(ButtonGridDetailObj))" />
+            }
+        </div>
+       
+        <div class="image-wrapper">
+            <div class="image-section" style="background-image: url('@(AppStrings.ItemPlaceHolderIconPath)');" />
+            
+            </div>
+               
+        <!-- Bottom stack for Item name and Price -->
+        <div class="itemname-price-div-style" style="background-color: @ButtonGridDetailObj.ButtonColor.Value;">
+
+            @if (ButtonGridDetailObj.ShowAdditionalInfoOnButton != true && ButtonGridDetailObj.ShowAddButtonTextOnButton != true &&
+           ButtonGridDetailObj.ShowPriceOnButton != true && ButtonGridDetailObj.ShowItemNameOnButton != true)
+            {
+                <MudText @attributes="GetMudTextStyleDynamically(ButtonGridDetailObj.TextColor.Value, true)">
+                    @ItemName
+                </MudText>
+            }
+
+            else if (ButtonGridDetailObj.ShowItemNameOnButton)
+            {
+                <MudText @attributes="GetMudTextStyleDynamically(ButtonGridDetailObj.TextColor.Value, ButtonGridDetailObj.ShowItemNameOnButton)">
+                    @ItemName
+                </MudText>
+            }
+            else if (ButtonGridDetailObj.ShowImageOnButton && string.IsNullOrEmpty((ButtonGridDetailObj.ImageId ?? "").Trim()))
+            {
+                <MudText @attributes="GetMudTextStyleDynamically(ButtonGridDetailObj.TextColor.Value, true)" Style="justify-items:center;align-content:center;">
+                    @ItemName
+                </MudText>
+            }
+            @if (ButtonGridDetailObj.ShowPriceOnButton)
+            {
+                <MudText @attributes="GetMudTextStyleDynamically(ButtonGridDetailObj.TextColor.Value, ButtonGridDetailObj.ShowPriceOnButton)">@Price</MudText>
+            }
+        </div>
+    </div>
+
+}

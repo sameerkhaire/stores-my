@@ -1,0 +1,26 @@
+﻿@using Common.Utility.Models.PowerBi
+@using StoreInterface.Models.Report
+@inject IJSRuntime JS
+
+<div @key="containerKey" id="@ContainerId" style="width:100%;height:100%"></div>
+
+@code {
+    [Parameter] public string EmbedUrl { get; set; } = "";
+    [Parameter] public string EmbedToken { get; set; } = "";
+    [Parameter] public string ReportId { get; set; } = "";
+    [Parameter] public string ContainerId { get; set; } = "";
+    [Parameter] public EventCallback OnComponentRendered { get; set; }
+
+    private string containerKey = Guid.NewGuid().ToString();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await OnComponentRendered.InvokeAsync();
+        }
+
+    }
+
+}
+

@@ -1,0 +1,641 @@
+﻿@page "/addbuttonlayoutview"
+@using Common.resources
+@using UiFragments
+@inject NavigationManager navigationManager
+@inject IJSRuntime jsRunTime;
+
+<MudDialogProvider />
+
+<style>
+
+    .background-border-style {
+        border-radius: 2px;
+        border-color: @AppColors.NegativeButtonBackGray;
+    }
+
+    .text-label-style {
+        font-size: 16px;        
+        margin-top: 20px;
+        font-weight: 500;
+    }
+
+    .required:after {
+        content: "*";
+        color: red; /* Change color as needed */
+        margin-left: 4px; /* Space between text and asterisk */
+    }
+
+    .my-custom-class {
+        backdrop-filter: blur(5px);
+    }
+
+    .block-border-background {
+        background-color: @AppColors.White;
+        border-color: @AppColors.NegativeButtonBackGray;
+        border-width: 2px;
+        border-radius: 8px;
+        padding: 16px;
+    }
+
+    .info-text-style{
+        color: @AppColors.HintGray;
+        font-size: 12px;
+    }
+
+    #colored-border-white-back-button {
+        text-transform: none;
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-top: 1px;
+        padding-bottom: 1px;
+        font-weight: 700;
+        font-size: 16px;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 45px;
+        background-color: @AppColors.White;
+        border-radius: 4px;
+        border-width: 2px;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.SecondaryGreen;
+    }
+
+    #colored-gray-back-button {
+        text-transform: none;
+        padding-left: 28px;
+        padding-right: 28px;
+        padding-top: 1px;
+        padding-bottom: 1px;
+        font-size: 16px;
+        font-weight: 500;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        background-color: @AppColors.NegativeButtonBackGray;
+        border-color: @AppColors.NegativeButtonBackGray;
+        color: @AppColors.PrimaryGray;
+    }
+
+    #colored-green-back-button {
+        text-transform: none;
+        padding-left: 28px;
+        padding-right: 28px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        font-weight: 500;
+        font-size: 16px;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        background-color: @AppColors.SecondaryGreen;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.White;
+    }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background-color: darkgrey;
+        outline: 1px solid slategrey;
+    }
+
+    #Mudavatar-Current {
+        height: 22px;
+        width: 22px;
+        font-size: 9px;
+        color: white;
+        margin-right: 4px;
+        background-color: #79A3DC;
+    }
+
+    #Mudavatar-Pending {
+        height: 22px;
+        width: 22px;
+        font-size: 9px;
+        color: white;
+        margin-right: 4px;
+        background-color: @AppColors.BorderColor;
+    }
+
+    #Mudavatar-Success {
+        height: 22px;
+        width: 22px;
+        font-size: 9px;
+        color: white;
+        margin-right: 4px;
+        background-color: @AppColors.SecondaryGreen;
+    }
+
+    .mudavt2 {
+        background-color: @AppColors.BorderColor;
+    }
+
+    .screen-title-style {
+        font-weight: 500;
+        font-size: 20px;
+        color: @AppColors.TextColor;
+    }
+
+    .mudstack-common-style {
+        justify-content: center;
+        margin: 12px;
+    }
+
+    .steps-section-style {
+        background-color: @AppColors.BlueColorTransparent;
+    }
+
+    .steps-section-text-style {
+        font-size: 16px;
+        font-weight: 300;
+        margin-left: 8px;
+        margin-right: 8px;
+    }
+
+    .bottom-sheet-style{
+        background-color: @AppColors.White;
+        border-top-left-radius: 24px;
+        border-top-right-radius: 24px;
+    }
+</style>
+
+<MudBreakpointProvider>
+
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+        <MudLayout Style="background-color: #F9F9F9">
+            <AppBarComponent IsShowMenu="false" AppBarTitle="Settings" />
+            <div style="background-color: #FFFFFF; border-radius: 4px; margin: 12px; padding: 12px;">
+                <MudGrid Spacing="3">
+                    <MudItem xs="12">
+                        <MudGrid class="align-items-center" Spacing="1">
+                            <MudItem xs="6">
+                                <MudText Typo="Typo.h5" Style="font-weight: bold">Add Button Layouts</MudText>
+                            </MudItem>
+                            <MudItem xs="6" class="d-flex justify-end">
+                                <MudCardActions>
+                                    <MudButton Style="background-color: #3CBEAE; border-radius: 6px; padding-top: 12px; padding-bottom: 12px; text-transform: none; font-size: 16px; color: white; width: 109px; margin-right: 8px; height: 45px; gap: 0px; opacity: 1;" OnClick="@OnSaveLayout">
+                                        @AppStrings.Save
+                                    </MudButton>
+                                    <MudButton Style="background-color: #DADADA; border-radius: 6px;  padding-top: 12px; padding-bottom: 12px; text-transform: none; font-size: 16px; color: #313d38; width: 109px; height: 45px; gap: 0px; opacity: 1;" OnClick="@Cancel">
+                                        @AppStrings.Cancel
+                                    </MudButton>
+                                </MudCardActions>
+                            </MudItem>
+                            <MudItem xs="12">
+                                <div style="background-color: @AppColors.NegativeButtonBackGray; height:2px;" />
+                            </MudItem>
+                        </MudGrid>
+                    </MudItem>
+                    <MudItem xs="12" sm="4" md="4" lg="3" xl="2">
+                        <MudStack Row="false" Spacing="3">
+                            <div>
+                                <div class="block-border-background" style="margin-bottom: 12px">
+                                    <MudText Style="font-size: 16px; margin-top: 4px; font-weight: 700">@AppStrings.ButtonLayoutConfiguration</MudText>
+                                    <div style="height: 2px; background-color: @AppColors.SecondaryGreen; margin-top: 2px;" />
+                                    <MudForm @ref="form" @bind-IsValid="@IsValidate" @bind-Errors="@errors">
+                                        <MudText Class="text-label-style required">@AppStrings.Name</MudText>
+                                        <MudTextField Lines="1"
+                                                      MaxLines="1"
+                                                      Placeholder="@AppStrings.ButtonLayoutNameHint"
+                                                      Margin="Margin.Dense"
+                                                      MaxLength="50"
+                                                      Error="@IsErrorForProperName"
+                                                      ErrorText="@NameFieldValidationMessage"
+                                                      @bind-Value="ButtonLayoutConfigurationModel.ButtonLayoutName"
+                                                      Variant="Variant.Outlined" />
+                                        <MudText Class="text-label-style">@AppStrings.Description</MudText>
+                                        <MudTextField Lines="3"
+                                                      Placeholder="@AppStrings.DescriptionAboutButtonLayout"
+                                                      Margin="Margin.Normal"
+                                                      Error="@IsErrorForProperDescription"
+                                                      ErrorText="@DescFieldValidationMessage"
+                                                      @bind-Value="ButtonLayoutConfigurationModel.Description"
+                                                      MaxLength="250"
+                                                      MaxLines="5"
+                                                      Variant="Variant.Outlined" />
+                                        <MudText Class="text-label-style">@AppStrings.ShowOnButton</MudText>
+                                        <MudCheckBox Style="margin-top:8px;" Class="margin-bottom font-size-20" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@ButtonLayoutConfigurationModel.ShowImageOnButton">
+                                            <MudText Class="font-size-20 text-label-style-500">@AppStrings.ShowImageButton</MudText>
+                                        </MudCheckBox>
+                                        <MudCheckBox Class="margin-bottom font-size-20 text-label-style-300" Style="margin-top:8px;" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@ButtonLayoutConfigurationModel.ShowPriceOnButton">
+                                            <MudText Class="font-size-20 text-label-style-500" Style="align-self:center">@AppStrings.ShowPriceButton</MudText>
+                                        </MudCheckBox>
+                                        <MudCheckBox Class="margin-bottom font-size-20" Style="margin-top:8px;" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@ButtonLayoutConfigurationModel.ShowAdditionalInfoOnButton">
+                                            <MudText Class="font-size-20 text-label-style-500">@AppStrings.ShowAdditionalInfoButton</MudText>
+                                        </MudCheckBox>
+                                        <MudCheckBox Class="margin-bottom font-size-20" Style="margin-top:8px;" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@ButtonLayoutConfigurationModel.ShowAddButtonTextOnButton">
+                                            <MudText Class="font-size-20 text-label-style-500">@AppStrings.ShowAddButton</MudText>
+                                        </MudCheckBox>
+                                        <MudCheckBox Class="margin-bottom font-size-20" Style="margin-top:8px;" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@ButtonLayoutConfigurationModel.ShowItemNameOnButton">
+                                            <MudText Class="font-size-20 text-label-style-500">@AppStrings.ShowItemNameButton</MudText>
+                                        </MudCheckBox>
+                                    </MudForm>
+                                </div>
+                                <div class="block-border-background">
+                                    <MudText Style="font-size: 16px; margin-top: 4px; font-weight: 700">@AppStrings.ButtonDesigner</MudText>
+                                    <div style="height: 2px; background-color: @AppColors.SecondaryGreen; margin-top: 2px" />
+                                    <MudText Class="text-label-style">@AppStrings.SelectScreenToEdit</MudText>
+                                    <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                               Variant="Variant.Outlined"
+                                               Placeholder="@AppStrings.SelectNavigationTargetPlaceHolder"
+                                               @bind-Value="@SelectedScreenToEdit">
+                                        @foreach (var item in ScreenToEditListing)
+                                        {
+                                            <MudSelectItem Value="@item">@item</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                    <MudText Class="text-label-style required">@AppStrings.ScreenIdLabel</MudText>
+                                    <MudTextField Error="@IsErrorForProperScreenId" ErrorText="@ScreenIdValidationMessage" Disabled="@CheckAndSetFieldDisabled()" Immediate="true" MaxLength="25" @bind-Value="@ScreenId" Placeholder="@AppStrings.ScreenIdPlaceHolder" Variant="Variant.Outlined" />
+                                    <MudGrid Style="margin-bottom: 24px;margin-top: 20px;" Spacing="3">
+                                        <MudItem xs="6">
+                                            @if (CheckAndSetFieldDisabled())
+                                            {
+                                                <MudButton Ripple="false" Id="colored-border-white-back-button" Style="opacity:0.5" FullWidth="true">@AppStrings.Update</MudButton>
+                                            }
+                                            else
+                                            {
+                                                <MudButton Id="colored-border-white-back-button" FullWidth="true" OnClick="@OnClickOfUpdateBtn">@AppStrings.Update</MudButton>
+                                            }
+                                        </MudItem>
+                                        <MudItem xs="6">
+                                            <MudButton Disabled="@CheckAndSetFieldDisabled()" Id="colored-gray-back-button" Style="height: 45px;" StartIcon="@Icons.Material.Outlined.Delete" OnClick="@OnClickOfDeleteButton" FullWidth="true">@AppStrings.Delete</MudButton>
+                                        </MudItem>
+                                    </MudGrid>
+                                    <MudButton Id="colored-green-back-button" FullWidth="true" OnClick="@OnClickOfAddNewScreenButton">@AppStrings.AddNewScreenLayout</MudButton>
+                                </div>
+                            </div>
+                        </MudStack>
+                    </MudItem>
+                    <MudItem xs="12" sm="8" md="8" lg="9" xl="10">
+                        <div class="block-border-background" style="overflow: auto; height: 100%">
+                            <MudStack Row="true">
+                                <MudStack Spacing="0" Row="false">
+                                    <MudText Style="font-size: 16px; margin-top: 4px; font-weight: 700">@AppStrings.SelectedScreen</MudText>
+                                    <MudText Class="info-text-style">
+                                        <MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" />
+                                        @AppStrings.ScreenOperationGuideText
+                                    </MudText>
+                                </MudStack>
+                                <MudSpacer />
+                                <MudButton Id="colored-green-back-button" Style="height: 36px" OnClick="@OnClickOfUpdateButtonLayout">@AppStrings.UpdateButtonLayout</MudButton>
+                                <MudButton Id="colored-gray-back-button" Style="height: 36px" OnClick="@OnClickOfScreenLayoutCancelButton">@AppStrings.Reset</MudButton>
+                            </MudStack>
+                            <MudStack Row="false" Style="margin-top: 4px">
+                                <div style="height: 2px; background-color: @AppColors.SecondaryGreen; margin-top: 8px" />
+                                <MudStack Row="true">
+                                    <MudStack Row="false" Style="width: 300px" Spacing="0">
+                                        <MudText Class="text-label-style">@AppStrings.CopyButtonsFrom</MudText>
+                                        <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                                   Variant="Variant.Outlined"
+                                                   Placeholder="@AppStrings.CopyButtonsFromPlaceHolder"
+                                                   @bind-Value="@SelectedButtonLayoutToCopyFrom">
+                                            @foreach (var item in SelectedButtonLayoutScreen.CopyButtonsFrom ?? [])
+                                            {
+                                                <MudSelectItem Value="@item">@item</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudStack>
+                                    @if (SelectedButtonLayoutScreen.CopyButtonsFrom != null && SelectedButtonLayoutScreen.CopyButtonsFrom.Count > 0)
+                                    {
+                                        <MudButton Id="colored-border-white-back-button" Style="align-self:end; height: 56px;" OnClick="@OnClickOfCopyButton">@AppStrings.Copy</MudButton>
+                                    }
+                                    else
+                                    {
+                                        <MudButton Id="colored-border-white-back-button" Style="align-self:end; height: 56px; opacity: 0.5" Ripple="false">@AppStrings.Copy</MudButton>
+                                    }
+                                    <MudStack Row="false" Spacing="0" Style="width: 100px">
+                                        <MudText Class="text-label-style" Style="min-width: 15%; width: 100%">@AppStrings.Rows</MudText>
+                                        <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                                   Variant="Variant.Outlined"
+                                                   FullWidth="true"
+                                                   Placeholder="@AppStrings.SelectNavigationTargetPlaceHolder"
+                                                   @bind-Value="@SelectedRows">
+                                            @foreach (var item in RowsAndColumnList)
+                                            {
+                                                <MudSelectItem Value="@item.ToString()" Style="padding-left: 16px; padding-right: 16px;">@item.ToString()</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudStack>
+                                    <MudStack Row="false" Spacing="0" Style="width: 100px">
+                                        <MudText Class="text-label-style" Style="min-width: 15%; width: 15%">@AppStrings.Columns</MudText>
+                                        <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                                   Variant="Variant.Outlined"
+                                                   FullWidth="true"
+                                                   Placeholder="@AppStrings.SelectNavigationTargetPlaceHolder"
+                                                   @bind-Value="@(SelectedColumns)">
+                                            @foreach (var item in RowsAndColumnList)
+                                            {
+                                                <MudSelectItem Value="@item.ToString()">@item.ToString()</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudStack>
+                                </MudStack>
+                                <div style="overflow: auto; scroll-margin: 16px; scroll-behavior:auto">
+                                    <MudStack Row="false">
+                                        <MudDropContainer T="DropItem" Items="_items" ItemsSelector="@((item,dropzone) => item.Identifier == dropzone)" ItemDropped="ItemUpdated" Class="d-flex flex-wrap" Style="width: 1200px">
+                                            <ChildContent>
+                                                @for (int i = 1; i <= @_selectedRows; i++)
+                                                {
+                                                    @for (int j = 1; j <= @_selectedColumns; j++)
+                                                    {
+                                                        <MudItem xs="1">
+                                                            <MudDropZone T="DropItem" Identifier="1" Style="background-color: #5E77912E; margin:4px; height: 65px; flex: 1;">
+                                                            </MudDropZone>
+                                                        </MudItem>
+                                                    }
+                                                    <MudFlexBreak />
+                                                }
+                                            </ChildContent>
+                                            <ItemRenderer>
+                                                <MudIconButton OnClick="@ShowDialogOfButtonConfigs" Style="width: 100%; height: 65px; border-radius: 1px; opacity: 0.3;" Icon="@Icons.Material.Rounded.Add" Color="Color.Primary" Size="Size.Medium" />
+                                            </ItemRenderer>
+                                        </MudDropContainer>
+                                        <div style="height: 48px; width: 100%" />
+                                    </MudStack>
+                                </div>
+                            </MudStack>
+                        </div>
+                    </MudItem>
+                </MudGrid>
+            </div>
+        </MudLayout>
+    </MudHidden>
+
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+        <MudLayout>
+            <AppBarComponent IsShowMenu="false" AppBarTitle="Settings" />
+            <div style="background-color: #FFFFFF">
+                @if (!IsFirstMobileScreenCompleted)
+                {
+                    <MudStack Row="false" Spacing="0">
+                        <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mudstack-common-style">
+                            <MudText Class="screen-title-style">Add Button layouts</MudText>
+                            <MudButton Class="text-capitalize" Style="background-color: #78868F2E; color: #000000; width: 109px; height: 36px; gap: 0px; opacity: 1;" OnClick="@Cancel">
+                                @AppStrings.Cancel
+                            </MudButton>
+                        </MudStack>
+                        <MudDivider Style="background-color:#DADADA; height:2px;"></MudDivider>
+
+                        <MudGrid Spacing="0">
+                            <MudItem xs="12">
+                                <MudDivider Style="background-color:#DADADA; height:2px;"></MudDivider>
+                                <MudStack Row="true" Class="pl-6" Style="background-color:aliceblue; padding-top: 20px; padding-bottom: 20px; padding-right: 8px" Spacing="0">
+                                    <MudAvatar id="Mudavatar-Current">1</MudAvatar>
+                                    <MudText>Configuration</MudText>
+                                    <MudSpacer />
+                                    <MudText>- - - </MudText>
+                                    <MudSpacer />
+                                    <MudAvatar id="Mudavatar-Pending">2</MudAvatar>
+                                    <MudText Style="margin-right: 8px">Screen Layout</MudText>
+                                </MudStack>
+                                <MudDivider Style="background-color:#DADADA; height:2px"></MudDivider>
+                            </MudItem>
+                        </MudGrid>
+                    </MudStack>
+                    <MudGrid Spacing="2">
+                        <MudItem xs="12">
+                            <MudText Class="pl-4 pt-2 required text-label-style">Name</MudText>
+                            <MudTextField T="string" Class="pl-4 pr-4"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          MaxLength="50"
+                                          Placeholder="Button Layout Name"
+                                          @bind-Value="ButtonLayoutConfigurationModel!.ButtonLayoutName"
+                                          Error="@IsErrorForProperName"
+                                          ErrorText="@NameFieldValidationMessage" />
+                        </MudItem>
+
+                        <MudItem xs="12">
+                            <MudText Class="pl-4 text-label-style">Description</MudText>
+                            <MudTextField Class="pl-4 pr-4"
+                                          Placeholder="Description About Button Layout"
+                                          @bind-Value="ButtonLayoutConfigurationModel!.Description"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense"
+                                          MaxLength="250"
+                                          Lines="5"
+                                          Error="@IsErrorForProperDescription"
+                                          ErrorText="@DescFieldValidationMessage" />
+                        </MudItem>
+
+                        <MudItem xs="12">
+                            <MudText Class="text-label-style" Style="margin-left: 16px;">@AppStrings.ShowOnButton</MudText>
+                        </MudItem>
+
+                        <MudItem xs="12">
+                            <MudCheckBox Class="margin-bottom font-size-20 ml-2" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@ButtonLayoutConfigurationModel.ShowImageOnButton">
+                                <MudText Class="font-size-20 text-label-style-500">@AppStrings.ShowImageButton</MudText>
+                            </MudCheckBox>
+                            <MudCheckBox Class="margin-bottom font-size-20 text-label-style-300 ml-2" Style="margin-top:8px;" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@ButtonLayoutConfigurationModel.ShowPriceOnButton">
+                                <MudText Class="font-size-20 text-label-style-500" Style="align-self:center">@AppStrings.ShowPriceButton</MudText>
+                            </MudCheckBox>
+                            <MudCheckBox Class="margin-bottom font-size-20 ml-2" Style="margin-top:8px;" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@ButtonLayoutConfigurationModel.ShowAdditionalInfoOnButton">
+                                <MudText Class="font-size-20 text-label-style-500">@AppStrings.ShowAdditionalInfoButton</MudText>
+                            </MudCheckBox>
+                            <MudCheckBox Class="margin-bottom font-size-20 ml-2" Style="margin-top:8px;" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@ButtonLayoutConfigurationModel.ShowAddButtonTextOnButton">
+                                <MudText Class="font-size-20 text-label-style-500">@AppStrings.ShowAddButton</MudText>
+                            </MudCheckBox>
+                            <MudCheckBox Class="margin-bottom font-size-20 ml-2" Style="margin-top:8px;" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@ButtonLayoutConfigurationModel.ShowItemNameOnButton">
+                                <MudText Class="font-size-20 text-label-style-500">@AppStrings.ShowItemNameButton</MudText>
+                            </MudCheckBox>
+                        </MudItem>
+
+                        <MudItem xs="12">
+                            <MudPaper Class="d-flex align-content-center flex-wrap flex-grow-1 gap-4 pl-4 pr-4" MaxWidth="100%" Height="110px" Elevation="0">
+                                <MudButton Id="colored-green-back-button" FullWidth="true" OnClick="@OnClickOfContinueToScreenLayout">@AppStrings.ContinueToScreenLayout</MudButton>
+                            </MudPaper>
+                        </MudItem>
+                    </MudGrid>
+                }
+                else
+                {
+                    <MudStack Row="false" Spacing="0">
+                        <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mudstack-common-style">
+                            <MudText Class="screen-title-style">Add Button layouts</MudText>
+                            <MudButton Class="text-capitalize" Style="background-color: #78868F2E; color: #000000; width: 109px; height: 36px; gap: 0px; opacity: 1;" OnClick="@Cancel">
+                                @AppStrings.Cancel
+                            </MudButton>
+                        </MudStack>
+                        <MudDivider Style="background-color:#DADADA; height:1.5px;"></MudDivider>
+
+                        <MudGrid Spacing="0">
+                            <MudItem xs="12">
+                                <MudDivider Style="background-color:#DADADA; height:2px;"></MudDivider>
+                                <MudStack Row="true" Class="pl-6" Style="background-color:aliceblue; padding-top: 20px; padding-bottom: 20px; padding-right: 8px" Spacing="0">
+                                    <MudAvatar id="Mudavatar-Success">1</MudAvatar>
+                                    <MudText Color="Color.Secondary">Configuration</MudText>
+                                    <MudSpacer />
+                                    <MudText>- - - </MudText>
+                                    <MudSpacer />
+                                    <MudAvatar id="Mudavatar-Current">2</MudAvatar>
+                                    <MudText Style="margin-right: 8px">Screen Layout</MudText>
+                                </MudStack>
+                                <MudDivider Style="background-color:#DADADA; height:2px"></MudDivider>
+                            </MudItem>
+                        </MudGrid>
+                    </MudStack>
+                    <div style="padding-left: 16px;padding-right: 16px">
+                        <MudText Class="text-label-style">@AppStrings.SelectScreenToEdit</MudText>
+                        <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                   Variant="Variant.Outlined"
+                                   Dense="true"
+                                   Margin="Margin.Dense"
+                                   Placeholder="@AppStrings.SelectNavigationTargetPlaceHolder"
+                                   @bind-Value="@SelectedScreenToEdit">
+                            @foreach (var item in ScreenToEditListing)
+                            {
+                                <MudSelectItem Value="@item">@item</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudText Class="text-label-style required">@AppStrings.ScreenIdLabel</MudText>
+                        <MudGrid Style="margin-bottom: 16px;justify-items: start" Spacing="2">
+                            <MudItem xs="5">
+                                <MudTextField Margin="Margin.Dense" Error="@IsErrorForProperScreenId" ErrorText="@ScreenIdValidationMessage" Disabled="@CheckAndSetFieldDisabled()" Immediate="true" MaxLength="25" @bind-Value="@ScreenId" Placeholder="@AppStrings.ScreenIdPlaceHolder" Variant="Variant.Outlined" />
+                            </MudItem>
+                            <MudItem xs="3" Style="align-self: start">
+                                @if (CheckAndSetFieldDisabled())
+                                {
+                                    <MudButton Size="Size.Small" Ripple="false" Id="colored-border-white-back-button" Style="opacity:0.5; height: 40px; margin-top: 4px;" FullWidth="true">@AppStrings.Update</MudButton>
+                                }
+                                else
+                                {
+                                    <MudButton Size="Size.Small" Id="colored-border-white-back-button" Style="height: 40px; margin-top: 4px;" FullWidth="true" OnClick="@OnClickOfUpdateBtn">@AppStrings.Update</MudButton>
+                                }
+                            </MudItem>
+                            <MudItem xs="4" Style="align-self: start">
+                                <MudButton Size="Size.Medium" Disabled="@CheckAndSetFieldDisabled()" Id="colored-gray-back-button" Style="height: 40px; margin-top: 4px;" StartIcon="@Icons.Material.Outlined.Delete" OnClick="@OnClickOfDeleteButton" FullWidth="true">@AppStrings.Delete</MudButton>
+                            </MudItem>
+                        </MudGrid>
+                        <MudButton Id="colored-border-white-back-button" Style="height: 40px" FullWidth="true" OnClick="@OnClickOfAddNewScreenButton">@AppStrings.AddNewScreenLayout</MudButton>
+                        <MudDivider Style="height: 1.5px; margin-top: 20px;" />
+                        <MudStack Row="false" Spacing="2">
+                            <MudGrid Spacing="2">
+                                <MudItem xs="9">
+                                    <MudText Class="text-label-style">@AppStrings.CopyButtonsFrom</MudText>
+                                    <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                               Variant="Variant.Outlined"
+                                               Margin="Margin.Dense"
+                                               FullWidth="true"
+                                               Placeholder="@AppStrings.CopyButtonsFromPlaceHolder"
+                                               @bind-Value="@SelectedButtonLayoutToCopyFrom">
+                                        @foreach (var item in SelectedButtonLayoutScreen.CopyButtonsFrom ?? [])
+                                        {
+                                            <MudSelectItem Value="@item">@item</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </MudItem>
+                                <MudItem xs="3" Style="align-self: end">
+                                    @if (SelectedButtonLayoutScreen.CopyButtonsFrom != null && SelectedButtonLayoutScreen.CopyButtonsFrom.Count > 0)
+                                    {
+                                        <MudButton Size="Size.Small" FullWidth="true" Id="colored-border-white-back-button" Style="height: 40px; margin-bottom: 4px;" OnClick="@OnClickOfCopyButton">@AppStrings.Copy</MudButton>
+                                    }
+                                    else
+                                    {
+                                        <MudButton Size="Size.Small" FullWidth="true" Id="colored-border-white-back-button" Style="height: 40px; opacity: 0.5; margin-bottom: 4px;" Ripple="false">@AppStrings.Copy</MudButton>
+                                    }
+                                </MudItem>
+                            </MudGrid>
+                        </MudStack>
+                        <MudGrid Spacing="4">
+                            <MudItem xs="6">
+                                <MudStack Row="false" Spacing="0">
+                                    <MudText Class="text-label-style" Style="min-width: 15%; width: 100%">@AppStrings.Rows</MudText>
+                                    <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                               Variant="Variant.Outlined"
+                                               FullWidth="true"
+                                               Margin="Margin.Dense"
+                                               Placeholder="@AppStrings.SelectNavigationTargetPlaceHolder"
+                                               @bind-Value="@SelectedRows">
+                                        @foreach (var item in RowsAndColumnList)
+                                        {
+                                            <MudSelectItem Value="@item.ToString()" Style="padding-left: 16px; padding-right: 16px;">@item.ToString()</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </MudStack>
+                            </MudItem>
+                            <MudItem xs="6">
+                                <MudStack Row="false" Spacing="0">
+                                    <MudText Class="text-label-style" Style="min-width: 15%; width: 15%">@AppStrings.Columns</MudText>
+                                    <MudSelect AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                               Variant="Variant.Outlined"
+                                               FullWidth="true"
+                                               Margin="Margin.Dense"
+                                               Placeholder="@AppStrings.SelectNavigationTargetPlaceHolder"
+                                               @bind-Value="@(SelectedColumns)">
+                                        @foreach (var item in RowsAndColumnList)
+                                        {
+                                            <MudSelectItem Value="@item.ToString()">@item.ToString()</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </MudStack>
+                            </MudItem>
+                        </MudGrid>
+                        <MudButton Size="Size.Medium" StartIcon="@Icons.Material.Outlined.ArrowOutward" Id="colored-green-back-button" Style="height: 40px; margin-top: 20px; margin-bottom: 100px;" FullWidth="true" OnClick="@OpenBottomDrawer">@AppStrings.EditSelectedScreen</MudButton>
+                        <MudButton Id="colored-green-back-button" Style="margin-bottom: 16px;" FullWidth="true" OnClick="@OnSaveLayout">@AppStrings.SaveAndExit</MudButton>
+
+
+
+
+                        <MudDrawer @bind-Open="_isBottomDrawerOpen" Height="85%" Anchor="Anchor.Bottom" Elevation="1" Variant="DrawerVariant.Temporary" Class="mud-drawer-bottom bottom-sheet-style">
+                            <MudDrawerContainer>
+                                <MudStack Row="false" Style="padding-top: 24px;" Spacing="0">
+                                    <MudGrid Spacing="1" Style="padding-left: 16px; padding-right: 8px; align-items:center">
+                                        <MudItem xs="11">
+                                            <MudText Class="text-label-style" Style="margin-top: 8px;">@AppStrings.SelectedScreen</MudText>
+                                            <MudText Class="info-text-style">@AppStrings.GridDragOperationGuideText</MudText>
+                                        </MudItem>
+                                        <MudItem xs="1" Style="align-items: start;">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Close" Style="height:32px; width: 32px; margin-bottom: 16px;" Size="Size.Small" OnClick="@CloseBottomDrawer" />
+                                        </MudItem>
+                                    </MudGrid>
+                                    <MudDivider Style="height: 1.5px; margin-top:16px;" />
+                                    <div style="overflow: auto; scroll-margin: 16px; scroll-behavior:auto; margin-top: 4px; padding:12px;">
+                                        <MudDropContainer T="DropItem" Items="_items" ItemsSelector="@((item,dropzone) => item.Identifier == dropzone)" ItemDropped="ItemUpdated" Class="d-flex flex-wrap" Style="width: 1200px">
+                                            <ChildContent>
+                                                @for (int i = 1; i <= @_selectedRows; i++)
+                                                {
+                                                    @for (int j = 1; j <= @_selectedColumns; j++)
+                                                    {
+                                                        <MudItem xs="1">
+                                                            <MudDropZone T="DropItem" Identifier="1" Style="background-color: #5E77912E; margin:4px; height: 65px; flex: 1;">
+                                                            </MudDropZone>
+                                                        </MudItem>
+                                                    }
+                                                    <MudFlexBreak />
+                                                }
+                                            </ChildContent>
+                                            <ItemRenderer>
+                                                <MudIconButton OnClick="@ShowDialogOfButtonConfigs" Style="width: 100%; height: 65px; border-radius: 1px; opacity: 0.3;" Icon="@Icons.Material.Rounded.Add" Color="Color.Primary" Size="Size.Medium" />
+                                            </ItemRenderer>
+                                        </MudDropContainer>
+                                    </div>
+                                    <MudDivider Style="height: 1.5px; margin-top:16px;" />
+                                    <MudStack Row="true" Spacing="3" Style="padding: 16px;">
+                                        <MudButton Id="colored-green-back-button" Style="height: 36px" OnClick="@OnClickOfUpdateButtonLayout" FullWidth="true">@AppStrings.UpdateButtonLayout</MudButton>
+                                        <MudButton Id="colored-gray-back-button" Style="height: 36px" OnClick="@OnClickOfScreenLayoutCancelButton" FullWidth="true">@AppStrings.Reset</MudButton>
+                                    </MudStack>
+                                </MudStack>
+                            </MudDrawerContainer>
+                        </MudDrawer>
+                        @code
+                        {
+                            private bool _isBottomDrawerOpen;
+
+                            void OpenBottomDrawer() => _isBottomDrawerOpen = true;
+
+                            void CloseBottomDrawer() => _isBottomDrawerOpen = false;
+                        }
+                </div>
+                }
+            </div>
+        </MudLayout>
+    </MudHidden>
+
+</MudBreakpointProvider>

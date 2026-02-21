@@ -1,0 +1,22 @@
+@using Microsoft.AspNetCore.Components
+@using StoreInterface.Models.Color
+
+<MudText Class="font-14-weight-600">@Label</MudText>
+<MudSelect T="String"
+           AdornmentIcon="@AdornmentIcon"
+           Variant="@Variant.Outlined"
+           Margin="@Margin.Dense"
+           ErrorText="@ErrorText"
+           Placeholder="@Placeholder"
+           @bind-Value="@FontValue"
+           >
+    @if (Items != null)
+    {
+        @foreach (var item in Items)
+        {
+            <MudSelectItem Class="field-text-style" Value="@item">@ItemTextSelector(item)</MudSelectItem>
+        }
+    }
+</MudSelect>
+
+ 

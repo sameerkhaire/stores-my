@@ -1,0 +1,115 @@
+﻿@typeparam TItem
+@typeparam TKey where TKey : notnull
+@inherits ComponentBase
+
+<style>
+
+
+    .tree-col {
+        min-width: 250px;
+    }
+
+    .tree-header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .tree-indent {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding-left: calc(var(--level) * 20px);
+    }
+
+    .tree-spacer {
+        width: 26px; /* Spacer same as Dropdown icon */
+        display: inline-block;
+    }
+
+    .tree-text {
+        white-space: nowrap;
+    }
+
+</style>
+
+<MudTable Items="@_visibleRows"
+          Dense="true"
+          Height="@Height"
+          Outlined
+          Elevation="0"
+          Class="hierarchy-table"
+          LoadingProgressColor="Color.Default"
+          ReadOnly="true"
+          ColGroup="@ColGroup"
+          SelectOnRowClick="false"
+          ToolBarContent="@ToolBarContent"
+          PagerContent="@PagerContent"
+          Hover="true">
+
+    <HeaderContent>
+
+        <!-- TREE HEADER -->
+        <MudTh Class="@InnerTreeHeaderClass">
+
+            <div class="tree-header">
+                <MudCheckBox T="bool?"
+                             Value="@(IsHeaderIndeterminate ? null : IsAllSelected)"
+                             ValueChanged="@((value) => ToggleSelectAll(value ?? false))" />
+
+                @if (TreeHeaderTemplate != null)
+                {
+                    @TreeHeaderTemplate
+                }
+            </div>
+
+        </MudTh>
+
+        @HeaderTemplate
+
+    </HeaderContent>
+
+    <RowTemplate>
+
+        <!-- TREE COLUMN -->
+        <MudTd Class="tree-col">
+
+            <div class="tree-indent" style="--level:@context.Level">
+
+                <!-- Expand Icon -->
+                @if (context.Children != null && context.Children.Count > 0)
+                {
+                    <StoreIconButton Icon="@(context.IsExpanded? AppIcons.Outlined.ChevronDown : AppIcons.Outlined.ChevronRight)"
+                                     Size="Size.Small"
+                                     AriaLabel="@(context.IsExpanded ? Strings.Collapse : Strings.Expand)"
+                                     OnClick="@(() => Toggle(context))" />
+                }
+                else
+                {
+                    <span class="tree-spacer"></span>
+                }
+
+                <!-- Checkbox -->
+                <MudCheckBox T="bool?"
+                             Value="@(context.IsIndeterminate ? null : context.IsSelected)"
+                             ValueChanged="v => ToggleSelection(context, v ?? false)" />
+
+                <!-- Tree Cell Template -->
+                @if (TreeCellTemplate != null)
+                {
+                    <span class="tree-text">
+                        @TreeCellTemplate(context)
+                    </span>
+                }
+            </div>
+
+        </MudTd>
+
+        <!-- Custom Columns -->
+        @if (RowColumnsTemplate != null)
+        {
+            @RowColumnsTemplate(context)
+        }
+    </RowTemplate>
+
+</MudTable>

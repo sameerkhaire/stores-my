@@ -1,0 +1,35 @@
+﻿@page "/test"
+@rendermode InteractiveServer
+@using Common.resources
+@using UiFragments
+@inject NavigationManager navigationManager
+@inject IDialogService DialogService
+
+<MudDialogProvider />
+
+<MudButton OnClick="@OpenDialog" Variant="Variant.Filled" Color="Color.Primary">
+    Open Dialog
+</MudButton>
+
+<style>
+    .my-custom-class {
+        backdrop-filter: blur(5px);
+    }
+</style>
+
+@code {
+
+    public async Task OpenDialog()
+    {
+        var options = new DialogOptions() {BackdropClick=false, CloseButton = true, NoHeader = true, MaxWidth = MaxWidth.Small, CloseOnEscapeKey = true, FullWidth = true, BackgroundClass = "my-custom-class" };
+
+        var confirmationDialog = await DialogService.ShowAsync<ButtonDesignerDialog>("Dialog", options);
+
+        var result = await confirmationDialog.Result;
+
+        if (result != null && !result.Canceled)
+        {
+            
+        }
+    }
+}

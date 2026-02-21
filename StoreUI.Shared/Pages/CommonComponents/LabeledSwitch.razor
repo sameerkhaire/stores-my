@@ -1,0 +1,94 @@
+﻿@using System.ComponentModel.DataAnnotations
+@using MudBlazor.Utilities
+@inherits MudComponentBase
+
+<style>
+	.label {
+		font-size: 12px;
+		font-weight: bold;
+		color: @AppColors.DarkShadeBlueGray;
+    }
+
+	.required:after {
+		content: "*";
+		color: red;
+		margin-left: 2px;
+	}
+</style>
+
+<Column Spacing="@Spacing" Class="@Class" Style="@Style">
+
+	<!-- Label for the input field, with required indicator if needed -->
+	<MudText Typo="Typo.body2" Class="@LabelStyleClass">@Label</MudText>
+
+	<StoreSwitch T="bool"
+			   Size="@Size"
+			   Value="@Value"
+			   Color="@Color"
+			   Class="@SwitchClass"
+			   ThumbIcon="@ThumbIcon"
+			   ValueChanged="@ValueChanged"
+			   ThumbIconColor="@ThumbIconColor" />
+
+</Column>
+
+@code {
+	/// <summary>
+	/// If true, shows a required indicator on the label.
+	/// </summary>
+	[Parameter] public bool IsRequired { get; set; }
+
+	/// <summary>
+	/// Spacing between elements in the stack.
+	/// </summary>
+	[Parameter] public int Spacing { get; set; }
+
+	/// <summary>
+	/// CSS class for the switch.
+	/// </summary>
+	[Parameter] public string SwitchClass { get; set; } = string.Empty;
+
+	/// <summary>
+	/// The value of the switch.
+	/// </summary>
+	[Parameter] public bool Value { get; set; } = false;
+
+	/// <summary>
+	/// The icon to display on the switch thumb.
+	/// </summary>
+	[Parameter] public string ThumbIcon { get; set; } = AppIcons.Outlined.Check;
+
+	/// <summary>
+	/// The size of the switch.
+	/// </summary>
+	[Parameter] public Size Size { get; set; } = Size.Medium;
+
+	/// <summary>
+	/// The color of the switch.
+	/// </summary>
+	[Parameter] public Color Color { get; set; } = Color.Primary;
+
+	/// <summary>
+	/// The color of the thumb icon.
+	/// </summary>
+	[Parameter] public Color ThumbIconColor { get; set; } = Color.Default;
+
+	/// <summary>
+	/// Event callback for when the value changes.
+	/// </summary>
+	[Parameter] public EventCallback<bool> ValueChanged { get; set; }
+
+	/// <summary>
+	/// The label to display above the input (required).
+	/// </summary>
+	[Parameter, Required] public string Label { get; set; } = string.Empty;
+
+	/// <summary>
+	/// CSS class for the label, adds 'required' if IsRequired is true.
+	/// </summary>
+	private string LabelStyleClass =>
+		new CssBuilder()
+			.AddClass("label")
+			.AddClass("required", IsRequired)
+			.ToString();
+}

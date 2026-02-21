@@ -1,0 +1,19 @@
+﻿@inherits LayoutComponentBase
+@using MudBlazor;
+@using MudBlazor.Services
+@using StoreUI.Pages.Resources
+@inject StoreTheme StoreTheme
+
+<MudThemeProvider Theme="StoreTheme" />
+<MudPopoverProvider />
+<MudSnackbarProvider />
+<link rel="stylesheet" href="css/store-button-styles.css" />
+<MudLayout Style="background-color: #F9F9F9">
+    <MudGrid Spacing="1">
+        <MudItem xs="12">
+            <MudMainContent>
+                @Body
+            </MudMainContent>
+        </MudItem>
+    </MudGrid>
+</MudLayout> 

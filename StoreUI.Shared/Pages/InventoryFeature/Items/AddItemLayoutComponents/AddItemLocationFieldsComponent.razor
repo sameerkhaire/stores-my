@@ -1,0 +1,223 @@
+﻿@* 
+    This component is responsible for managing the UI layout for adding item locations in the inventory feature. 
+    It includes fields for selecting locations, setting prices, tracking inventory, and specifying total quantity 
+    and reorder points. The component adapts its layout based on the screen size using MudBlazor's breakpoint 
+    provider and hidden components.
+
+    Key Features:
+    - Location selection using a hierarchical selector.
+    - Price input with validation and adornments.
+    - Inventory tracking toggle with dependent fields for total quantity and reorder point.
+    - Responsive design for large and small screens.
+    - Integration with MudBlazor components for consistent styling and behavior.
+
+    Dependencies:
+    - MudBlazor library for UI components.
+    - StoreHierarchySelector for hierarchical location selection.
+    - StoreButton and StoreCheckBox for custom button and checkbox components.
+
+*@
+
+@using MudBlazor
+@using StoreInterface.Models.Location;
+@using StoreUI.Pages.Components.Common.StoreHierarchySelector
+<style>
+    .higher-gray-background {
+        background-color: @AppColors.HigherGray;
+    }
+
+    .button-height-width {
+        height: 40px;
+        width: 60px;
+    }
+</style>
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.LgAndUp" Invert>
+        <OutlinedCard Class="@OutlineCardStyle">
+            <Column Spacing="3">
+                <MudText Class="font-16-weight-700">@Titles.ManageItemByLocations</MudText>
+                <Row Spacing="2" Class="justify-content-center">
+                    <Column Spacing="0" Class="flex-grow-1">
+                        <MudText Class="font-14-weight-700 required">@Strings.Location</MudText>
+                        <StoreHierarchySelector TItem="LocationModel"
+                                                TKey="string"
+                                                Class="flex-grow-1"
+                                                MaxVisibleChips="2"
+                                                Placeholder="@Strings.Select"
+                                                AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                                                Items="@LocationsList"
+                                                MultiSelectionValueMode="MultiSelectionReturnMode.ParentsOnly"
+                                                SelectionMode="SelectionMode.MultiSelection"
+                                                SelectedValues="@SelectedLocationsList"
+                                                SelectedValuesChanged="@((list) => OnChangeOfSelectedLocations(list.ToList()))"
+                                                KeySelector="x => x.LocationId"
+                                                ChildrenSelector="x => x.Children"
+                                                TextSelector="x => x.Name"
+                                                AutoExpand />
+                    </Column>
+                    <Column Spacing="0" Class="flex-grow-1">
+                        <MudText Class="font-14-weight-700 required">@Strings.Price</MudText>
+                        <MudTextField T="string"
+                                      Lines="1"
+                                      Margin="Margin.Dense"
+                                      Class="font-14-weight-400"
+                                      InputMode="InputMode.numeric"
+                                      FullWidth="true"
+                                      Disabled="@IsReadOnly"
+                                      Adornment="Adornment.Start"
+                                      IconSize="Size.Small"
+                                      AdornmentIcon="@AppIcons.Outlined.Dollar"
+                                      Placeholder="@Strings.PricePlaceHolder"
+                                      Immediate="true"
+                                      @bind-Value="Price"
+                                      Error="@(!string.IsNullOrEmpty(ErrorMsgForPrice))"
+                                      ErrorText="@ErrorMsgForPrice"
+                                      OnBlur="@OnFocusLostForPrice"
+                                      Variant="Variant.Outlined" />
+                    </Column>
+                    <StoreCheckBox Class="mt-7"
+                                   Disabled="@IsReadOnly"
+                                   AriaLabel="@Strings.TrackInventory"
+                                   AlignItem="AlignItems.Start"
+                                   @bind-Selection="@IsTrackingInventory"
+                                   UncheckedColor="Color.Default"
+                                   TriState="false"
+                                   Dense="true"
+                                   Size="Size.Medium"
+                                   Color="Color.Primary"
+                                   TextClass="font-14-weight-400"
+                                   Text="@Strings.TrackInventory" />
+                    <Column Spacing="0" Class="flex-grow-1">
+                        <MudText Class="@TotalQuantityReOrderPointLabelClass(true)" Color="@(IsTrackingInventory? Color.Secondary: Color.Tertiary)">@Strings.TotalQuantity</MudText>
+                        <MudNumericField Lines="1"
+                                         Placeholder="@Strings.QuantityPlaceHolder"
+                                         Margin="Margin.Dense"
+                                         Disabled="@(!IsTrackingInventory || IsReadOnly)"
+                                         MaxLength="5"
+                                         HideSpinButtons="true"
+                                         FullWidth="true"
+                                         Pattern="@AppStrings.AllowedDigitsPattern"
+                                         Error="@(!string.IsNullOrEmpty(ErrorMsgForTotalQuantity))"
+                                         ErrorText="@ErrorMsgForTotalQuantity"
+                                         @bind-Value="TotalQuantity"
+                                         Variant="Variant.Outlined" />
+                    </Column>
+                    <Column Spacing="0" Class="flex-grow-1">
+                        <MudText Class="@TotalQuantityReOrderPointLabelClass(false)" Color="@(IsTrackingInventory? Color.Secondary: Color.Tertiary)">@Strings.ReorderPoint</MudText>
+                        <MudNumericField Lines="1"
+                                         Placeholder="@Strings.QuantityPlaceHolder"
+                                         Margin="Margin.Dense"
+                                         Disabled="@(!IsTrackingInventory || IsReadOnly)"
+                                         MaxLength="5"
+                                         Immediate="true"
+                                         HideSpinButtons="true"
+                                         FullWidth="true"
+                                         Pattern="@AppStrings.AllowedDigitsPattern"
+                                         @bind-Value="ReorderPoint"
+                                         Variant="Variant.Outlined" />
+                    </Column>
+                    <StoreButton AriaLabel="@Strings.Add"
+                                 StartIcon="@AppIcons.Outlined.Plus"
+                                 Disabled="@IsReadOnly"
+                                 Class="button-height-width mt-6"
+                                 OnClick="@OnClickOfAddLocation">@Strings.Add</StoreButton>
+                </Row>
+            </Column>
+        </OutlinedCard>
+    </MudHidden>
+    <MudHidden Breakpoint="Breakpoint.MdAndDown" Invert>
+        <OutlinedCard Class="@OutlineCardStyle">
+            <Column Spacing="3">
+                <MudText Class="font-16-weight-700">@Titles.ManageItemByLocations</MudText>
+                <Row Spacing="2" Class="justify-content-center">
+                    <Column Spacing="0" Class="flex-grow-1">
+                        <MudText Class="font-14-weight-700 required">@Strings.Location</MudText>
+                        <StoreHierarchySelector TItem="LocationModel"
+                                                TKey="string"
+                                                Class="flex-grow-1"
+                                                MaxVisibleChips="2"
+                                                Placeholder="@Strings.Select"
+                                                AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                                                Items="@LocationsList"
+                                                MultiSelectionValueMode="MultiSelectionReturnMode.ParentsOnly"
+                                                SelectionMode="SelectionMode.MultiSelection"
+                                                SelectedValues="@SelectedLocationsList"
+                                                SelectedValuesChanged="@((list) => OnChangeOfSelectedLocations(list.ToList()))"
+                                                KeySelector="x => x.LocationId"
+                                                ChildrenSelector="x => x.Children"
+                                                TextSelector="x => x.Name"
+                                                AutoExpand />
+                    </Column>
+                    <Column Spacing="0" Class="flex-grow-1">
+                        <MudText Class="font-14-weight-700 required">@Strings.Price</MudText>
+                        <MudTextField T="string"
+                                      Lines="1"
+                                      Margin="Margin.Dense"
+                                      Class="font-14-weight-400"
+                                      InputMode="InputMode.numeric"
+                                      FullWidth="true"
+                                      Disabled="@IsReadOnly"
+                                      Adornment="Adornment.Start"
+                                      IconSize="Size.Small"
+                                      AdornmentIcon="@AppIcons.Outlined.Dollar"
+                                      Placeholder="@Strings.PricePlaceHolder"
+                                      Immediate="true"
+                                      @bind-Value="Price"
+                                      Error="@(!string.IsNullOrEmpty(ErrorMsgForPrice))"
+                                      ErrorText="@ErrorMsgForPrice"
+                                      OnBlur="@OnFocusLostForPrice"
+                                      Variant="Variant.Outlined" />
+                    </Column>
+                </Row>
+                <Row Spacing="2">
+                    <StoreCheckBox Class="mt-5"
+                                   Disabled="@IsReadOnly"
+                                   AriaLabel="@Strings.TrackInventory"
+                                   @bind-Selection="@IsTrackingInventory"
+                                   UncheckedColor="Color.Default"
+                                   TriState="false"
+                                   Dense="true"
+                                   Size="Size.Medium"
+                                   Color="Color.Primary"
+                                   TextClass="font-14-weight-400"
+                                   Text="@Strings.TrackInventory" />
+
+                    <Column Spacing="0" Class="flex-grow-1">
+                        <MudText Class="@TotalQuantityReOrderPointLabelClass(true)" aria-disabled="@(!IsTrackingInventory)" Color="@(IsTrackingInventory? Color.Secondary: Color.Tertiary)">@Strings.TotalQuantity</MudText>
+                        <MudNumericField Lines="1"
+                                         Placeholder="@Strings.QuantityPlaceHolder"
+                                         Margin="Margin.Dense"
+                                         Disabled="@(!IsTrackingInventory || IsReadOnly)"
+                                         MaxLength="5"
+                                         HideSpinButtons="true"
+                                         FullWidth="true"
+                                         Pattern="@AppStrings.AllowedDigitsPattern"
+                                         Error="@(!string.IsNullOrEmpty(ErrorMsgForTotalQuantity))"
+                                         ErrorText="@ErrorMsgForTotalQuantity"
+                                         @bind-Value="TotalQuantity"
+                                         Variant="Variant.Outlined" />
+                    </Column>
+                    <Column Spacing="0" Class="flex-grow-1">
+                        <MudText Class="@TotalQuantityReOrderPointLabelClass(false)" aria-disabled="@(!IsTrackingInventory)" Color="@(IsTrackingInventory? Color.Secondary: Color.Tertiary)">@Strings.ReorderPoint</MudText>
+                        <MudNumericField Lines="1"
+                                         Placeholder="@Strings.QuantityPlaceHolder"
+                                         Margin="Margin.Dense"
+                                         Disabled="@(!IsTrackingInventory || IsReadOnly)"
+                                         MaxLength="5"
+                                         Immediate="true"
+                                         HideSpinButtons="true"
+                                         FullWidth="true"
+                                         Pattern="@AppStrings.AllowedDigitsPattern"
+                                         @bind-Value="ReorderPoint"
+                                         Variant="Variant.Outlined" />
+                    </Column>
+                    <StoreButton AriaLabel="@Strings.Add"
+                                 StartIcon="@AppIcons.Outlined.Plus"
+                                 Disabled="@IsReadOnly"
+                                 Class="button-height-width mt-6"
+                                 OnClick="@OnClickOfAddLocation">@Strings.Add</StoreButton>
+                </Row>
+            </Column>
+        </OutlinedCard>
+    </MudHidden>
+</MudBreakpointProvider>

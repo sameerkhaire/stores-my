@@ -1,0 +1,108 @@
+﻿@using StoreUI.Pages.Pages.CommonComponents.Inventory
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared
+@using Common.Utility.Models.ScreenLayoutModels;
+@using StoresUI.Shared.Utils
+@inject ICameraService CameraService
+<style>
+    .nutral-button {
+        height: 36px;
+        box-shadow: none;
+        font-weight: bold;
+        border-radius: 4px;
+        border-style: solid;
+        text-transform: capitalize;
+        color: @AppColors.PrimaryGray;
+        border-color: @AppColors.NegativeButtonBackGray;
+        background-color: @AppColors.NegativeButtonBackGray;
+        --mud-palette-action-default-hover: @AppColors.NegativeButtonBackGray;
+    }
+
+    .secondary-button {
+        height: 36px;
+        box-shadow: none;
+        font-weight: bold;
+        border-radius: 4px;
+        border-style: solid;
+        color: @AppColors.White;
+        text-transform: capitalize;
+        border-color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreen;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreen;
+    }
+
+</style>
+<MudDialog>
+    <TitleContent>
+        <MudStack Row="true">
+            <MudText Style="font-size: 18px; font-weight: bold;" Color="Color.Secondary">@VariantName Images</MudText>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+
+        @if(!Disable){
+            @if (UploadedImages.Count < MaxSelectableImages)
+            {
+
+                <MudPaper Outlined="true" Class="relative rounded-lg border-4 border-dashed pa-4 mud-width-full mud-height-full" Style="align-items:center; height:200px; width: 100%; display: grid;">
+                    <MudStack Row="false" StretchItems="StretchItems.End" Justify="Justify.Center" AlignItems="AlignItems.Center">
+                        <MudStack Row AlignItems="AlignItems.Center">
+                            <MudImage Src="@AppStrings.UploadFileImagePath" Height="28" Width="28" Style="mr-4" />
+                            <MudText Style="font-size: 14px; font-weight: 400; text-align:center;">
+                                @Strings.CaptureSelectImageInfo
+                            </MudText>
+                        </MudStack>
+                        <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Justify="Justify.Center">
+                            <!-- Browse File button -->
+                            <MudButton Class="negative-gray-button-style py-3 px-6" OnClick="OpenImageLibrary" Style="width: 150px;">
+                                @Strings.Select
+                            </MudButton>
+
+                            <!-- Capture Image button -->
+                            <MudButton Class="negative-gray-button-style py-3 px-6" OnClick="OnCaptureImageClicked" Style="width: 150px;">
+                                @Strings.Capture
+                            </MudButton>
+                        </MudStack>
+                    </MudStack>
+                </MudPaper>
+            }
+            }
+        @if (IsImageLoading)
+        {
+            <div style="display:flex; justify-content:center; align-items:center; height:150px;">
+                <LoaderComponent MarginTopPercentage="0" />
+            </div>
+        }
+        else
+        {
+
+            @foreach (var file in UploadedImages ?? [])
+            {
+                <div style="border-width: 2px; border-color: @AppColors.BorderColor; border-radius: 6px; margin-top: 8px; width:100%">
+                    <MudStack Row="false" Spacing="0">
+                        <MudStack Row Spacing="0" Style="padding: 8px; align-items: center; justify-items: center;">
+                            <MudImage Src="@Utilities.GetImageFromBase64(Utilities.GetImageBase64FromBytes(file.fileBytes))" Height="32" Width="32" Class="ml-2 mr-2" />
+                            <MudStack Row="false" Spacing="0" Class="ml-2" Style="width: fit-content;">
+                                <MudText Class="field-title-text-style" Style="height:auto; text-overflow:ellipsis;overflow-wrap:anywhere">@file.FileName</MudText>
+                                <MudText Class="sub-description-text-style">@file.FileSize</MudText>
+                            </MudStack>
+                            <MudSpacer />
+                            @if(!Disable){
+                                <MudIconButton OnClick="@(() => ClearUploadedImage(file))">
+                                    <MudImage Src="@AppStrings.DeleteIconPath" Width="22" Height="24" />
+                                </MudIconButton>
+                            }
+                        </MudStack>
+                    </MudStack>
+                </div>
+            }
+        }
+
+    </DialogContent>
+    <DialogActions>
+        <MudButton Class="nutral-button" OnClick="Cancel">@Strings.Cancel</MudButton>
+        @if(!Disable){
+            <MudButton Class="secondary-button" OnClick="Submit">@Strings.Save</MudButton>
+         }
+    </DialogActions>
+</MudDialog>

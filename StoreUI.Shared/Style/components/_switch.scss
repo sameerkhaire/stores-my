@@ -1,0 +1,141 @@
+﻿.mud-switch {
+    margin-left: 0;
+    margin-right: 0;
+    margin-inline-end: 0;
+    margin-inline-start: 0;
+
+    &.mud-disabled {
+        cursor: not-allowed;
+        pointer-events: auto !important;
+
+        .mud-switch-button {
+            cursor: not-allowed;
+            pointer-events: auto !important;
+
+            .mud-icon-root {
+                color: var(--mud-palette-action-disabled) !important;
+            }
+        }
+
+        .mud-switch-thumb-small,
+        .mud-switch-thumb-medium,
+        .mud-switch-thumb-large {
+            color: var(--mud-palette-action-disabled-background) !important;
+        }
+    }
+
+    .mud-icon-root {
+        padding: 1px !important;
+        color: var(--mud-palette-black) !important;
+    }
+}
+
+.mud-switch-span {
+    width: 40px;
+    height: 24px;
+    padding: 2px;
+
+    & .mud-switch-track {
+        z-index: -1;
+        border-radius: 10px;
+        background-color: var(--mud-palette-black);
+    }
+}
+
+.mud-switch-button {
+    & .mud-switch-thumb-small {
+        width: 8px;
+        height: 8px;
+        background-color: var(--mud-palette-surface);
+    }
+
+    & .mud-switch-thumb-medium {
+        width: 16px;
+        height: 16px;
+        background-color: var(--mud-palette-surface);
+    }
+
+    & .mud-switch-thumb-large {
+        width: 24px;
+        height: 24px;
+        background-color: var(--mud-palette-surface);
+    }
+}
+
+.mud-switch-base-small {
+    &.mud-switch-base {
+        padding: 4px;
+    }
+
+    &.mud-checked {
+        transform: translateX(12px);
+
+        & + .mud-switch-track {
+            opacity: 1;
+        }
+    }
+}
+
+.mud-switch-base-medium {
+    &.mud-switch-base {
+        padding: 4px;
+    }
+
+    &.mud-checked {
+        transform: translateX(16px);
+
+        & + .mud-switch-track {
+            opacity: 1;
+        }
+    }
+}
+
+.mud-switch-base-large {
+    &.mud-switch-base {
+        padding: 4px;
+    }
+
+    &.mud-checked {
+        transform: translateX(20px);
+
+        & + .mud-switch-track {
+            opacity: 1;
+        }
+    }
+}
+
+.mud-switch-span-small {
+    &.mud-switch-span {
+        width: 28px;
+        height: 16px;
+        padding: 0px;
+
+        & .mud-switch-track {
+            border-radius: 8px;
+        }
+    }
+}
+
+.mud-switch-span-medium {
+    &.mud-switch-span {
+        width: 40px;
+        height: 24px;
+        padding: 0px;
+
+        & .mud-switch-track {
+            border-radius: 12px;
+        }
+    }
+}
+
+.mud-switch-span-large {
+    &.mud-switch-span {
+        width: 52px;
+        height: 32px;
+        padding: 0px;
+
+        & .mud-switch-track {
+            border-radius: 16px;
+        }
+    }
+}

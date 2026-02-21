@@ -1,0 +1,14 @@
+﻿@import '../abstracts/variables';
+
+.mud-chip {
+    margin: 0;
+    width: fit-content;
+}
+
+.mud-chip-text {
+    @each $color in $mud-palette-colors {
+        &.mud-chip-color-#{$color} {
+            background-color: var(--mud-palette-#{$color}-lighten);
+        }
+    }
+}

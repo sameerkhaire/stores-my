@@ -1,0 +1,25 @@
+﻿@using MudBlazor
+@using StoreUI.Pages.Resources
+@* <Router AppAssembly="@typeof(MauiProgram).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+</Router>
+ 
+ *@
+@inject StoreTheme StoreTheme
+<Router AppAssembly="@typeof(App).Assembly" AdditionalAssemblies="new []{typeof(StoreUI.Pages.Component1).Assembly}">
+    <Found Context="routeData" >
+        <MudThemeProvider Theme="StoreTheme" />
+        <MudSnackbarProvider />
+        <StoreUI.Shared.Components.Common.CustomRouteView RouteData="routeData" DefaultLayout="typeof(StoreUI.Pages.Layouts.MainLayout)" />
+
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <MudThemeProvider Theme="StoreTheme" />
+        <MudDialogProvider />
+        <MudSnackbarProvider />
+    </NotFound>
+</Router>

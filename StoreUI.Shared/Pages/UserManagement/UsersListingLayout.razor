@@ -1,0 +1,294 @@
+﻿@page "/users"
+@using Nextended.Core.Extensions
+@using StoreInterface.Models.User
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+@inject NavigationManager navigationManager;
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+    .background-blur-class {
+        backdrop-filter: blur(5px);
+    }
+
+    .root-screen-background {
+        padding: 16px;
+        background-color: @AppColors.ScreenBackgroundGray;
+        height: calc((100vh) - (var(--mud-appbar-height)) - (var(--mud-appbar-height) / 4) + (30px));
+    }
+
+    .white-background-flat-card {
+        height: 100%;
+        padding: 16px;
+        overflow-y: auto;
+        border-radius: 4px;
+        background-color: @AppColors.White;
+    }
+
+    #colored-border-white-back-button {
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 38px;
+        width: auto;
+        background-color: @AppColors.White;
+        border-radius: 4px;
+        border-width: 2px;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .div-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+    }
+
+    .center-vertical {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        align-self: center;
+    }
+
+    .center-horizontal {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        justify-items: center;
+        justify-self: center;
+    }
+
+    .end-horizontal {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: right;
+        justify-items: right;
+        justify-self: right;
+    }
+
+    .secondary-color: {
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .white-color: {
+        color: @AppColors.White;
+    }
+
+    .items-table-header-style {
+        font-weight: 600;
+        background-color: @AppColors.NegativeButtonBackGray;
+        color: @AppColors.PrimaryGray;
+    }
+
+    .header-text-style {
+        font-size: 15px;
+        font-weight: bold;
+        padding: 5px;
+        color: @AppColors.TextColor;
+    }
+
+    .cell-text-style {
+        font-size: 14px;
+        font-weight: 400;
+        word-wrap: break-word;
+    }
+
+    .set-content-equal-legth {
+        width: 20%;
+    }
+    .mud-icon-root {
+        padding: 0px !important;
+    }
+
+    .column-header,
+    .sortable-column-header {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .grid-container-small-size {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid-item {
+        text-align: center;
+    }
+
+    .name-column {
+        width: 50%;
+    }
+
+    .description-column {
+        width: 35%;
+    }
+
+    .actions-column {
+        width: 15%;
+    }
+
+    .header {
+        font-weight: bold;
+        background-color: @AppColors.InteractiveBackgroundGray;
+        color: #424449;
+    }
+
+    .actions-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .user-row-container {
+        background-color: @AppColors.HigherGray;
+    }
+
+    .user-row-text {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+    .user-table-container {
+        background-color: @AppColors.HigherGray;
+    }
+
+</style>
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+        <MudLayout Class="root-screen-background">
+            <div class="white-background-flat-card">
+                <MudGrid Spacing="0" Class="center-vertical">
+                    <MudItem xs="6">
+                        <MudText Typo="Typo.h5" Style="font-weight: bold">@Strings.ManageUsers</MudText>
+                    </MudItem>
+                    <MudItem xs="6" Class="d-flex justify-end">
+                        <MudStack Row Spacing="3">
+                            <StoreButton OnClick="@OnClickOfAddUser"
+                                         StartIcon="@AppIcons.Outlined.Plus"
+                                         AriaLabel="@Buttons.AddWithArg.FormatWith(Strings.User)">
+                                @Buttons.AddWithArg.FormatWith(Strings.User)
+                            </StoreButton>
+                        </MudStack>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <div class="div-divider-style mb-4 mt-2" />
+                    </MudItem>
+                    <MudItem sm="5" md="3">
+
+                        <SearchField Placeholder="@Strings.SearchText"
+                                     Variant="MudBlazor.Variant.Outlined"
+                                     SearchTextChanged="@OnSearchTextChanged"
+                                     FullWidth="false"
+                                     IsShowProgressIndicator="@GetIsShowLoader()"
+                                     Immediate="true" />
+                    </MudItem>
+                    @if (UsersList.Count > 0)
+                    {
+                        <MudItem xs="12">
+                            <MudTable Height="70vh"
+                                      @ref="UserGrid"
+                                      MultiSelection="true"
+                                      ReadOnly="true"
+                                      SelectOnRowClick="false"
+                                      HeaderClass="header"
+                                      Class="user-table-container"
+                                      RowClass="user-row-container"
+                                      SelectedItemsChanged="@((HashSet<UserModel> items)=>OnSelectedItemsChanged(items))"
+                                      LoadingProgressColor="Color.Default"
+                                      Items="@UsersList">
+                                <HeaderContent>
+                                    <MudTh Class="header-text-style" Style="font-weight:bold">@Strings.Email</MudTh>
+                                    <MudTh Class="header-text-style" Style="font-weight:bold">@Strings.PhoneNumber</MudTh>
+                                    <MudTh Class="header-text-style" Style="font-weight:bold">@Strings.UserName</MudTh>
+                                    <MudTh Class="header-text-style" Style="font-weight:bold">@Strings.Role</MudTh>
+                                    <MudTh Class="header-text-style" Style="font-weight:bold">@Strings.Actions</MudTh>
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <MudTd Class="user-row-text" Style="width: 30%;word-wrap:anywhere;padding:5px" DataLabel="@Strings.Email">@context.UserId</MudTd>
+                                    <MudTd Class="user-row-text" Style="width: 20%;word-wrap:anywhere;padding:5px" DataLabel="@Strings.PhoneNumber">@context.CellPhone.FormatAsPhone()</MudTd>
+                                    <MudTd Class="user-row-text" Style="width: 30%;word-wrap:anywhere;padding:5px" DataLabel="@Strings.UserName">@context.Name</MudTd>
+                                    <MudTd Class="user-row-text" Style="width: 20%;word-wrap:anywhere;padding:5px" DataLabel="@Strings.Role">@(string.Join(", ", context.TenantRoles.Select(item => item.RoleName)))</MudTd>
+                                    <MudTd Class="user-row-text" Style="width: fit-content;word-wrap:anywhere;padding:5px 0px" DataLabel="@Strings.Actions">
+                                        <Row Spacing="0" AlignItems="@AlignItems.Center">
+
+                                            <StoreIconButton Color="Color.Primary"
+                                                             OnClick="@(() => OnClickOfEditUser(context))"
+                                                             Size="@Size.Medium" Icon="@AppIcons.Outlined.Edit"
+                                                             AriaLabel="@GetActionButtonName(Strings.Edit, context.UserId)" />
+
+                                            <StoreIconButton Style="@GetDeleteIconStyle()"
+                                                             OnClick="@(() => OnClickOfDeleteUser(context))"
+                                                             Size="@Size.Medium" Icon="@AppIcons.Outlined.Delete"
+                                                             AriaLabel="@GetActionButtonName(Strings.Delete, context.UserId)" />
+
+                                            <StoreSwitch T="bool"
+                                                         Class="mx-3"
+                                                         Value="@context.Active"
+                                                         ThumbIcon="@(context.Active? AppIcons.Outlined.Check : null)"
+                                                         ValueChanged="@((value) => { OnUserActivaionSwitchChange(value, context); })" />
+                                        </Row>
+                                    </MudTd>
+                                </RowTemplate>
+                            </MudTable>
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudPagination ShowNextButton
+                                           MiddleCount="3"
+                                           ShowPageButtons
+                                           BoundaryCount="1"
+                                           ShowPreviousButton
+                                           Count="NumberOfPages"
+                                           Selected="CurrentPage"
+                                           Color="Color.Secondary"
+                                           SelectedChanged="PageChanged"
+                                           Variant="MudBlazor.Variant.Text"
+                                           Style="display:flex;place-content:center;margin:10px;" />
+                        </MudItem>
+                    }
+                    else
+                    {
+                        <MudItem xs="12">
+                            <MudStack Row="false" Class="center-horizontal center-vertical py-10 o-70" Style="height: 70vh">
+                                <MudImage Src="@AppStrings.ItemListIconPath" Height="36" Width="36" />
+                                <MudText Typo="Typo.h5" Style="width: 500px;" Align="Align.Center">@Strings.NoUserFound</MudText>
+                            </MudStack>
+                        </MudItem>
+                    }
+                    @if (IsLoading)
+                    {
+                        <LoaderComponent />
+                    }
+
+                </MudGrid>
+            </div>
+
+            @if (SelectedItemsFromTable.Count > 0)
+            {
+                <BottomActionButtonBar ActivateDisable="@(!CheckForActiveOrInactiveItem(false))"
+                                       DeactivateDisable="@(!CheckForActiveOrInactiveItem(true))"
+                                       OnDelete="@(EventCallback.Factory.Create(this, OnClickOfDeleteSelected))"
+                                       OnActivate="@(EventCallback.Factory.Create(this, OnClickOfActivateSelected))"
+                                       OnDeactivate="@(EventCallback.Factory.Create(this, OnClickOfDeactivateSelected))" />
+            }
+        </MudLayout>
+    </MudHidden>
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert>
+        <center style="margin-top: 200px">
+            <MudText style="color: #007fab; font-weight: 700;" Typo="Typo.h4"> Small screen size view </MudText>
+            <MudText Typo="Typo.h6">This view is not supported in small screen size.</MudText>
+        </center>
+    </MudHidden>
+</MudBreakpointProvider>

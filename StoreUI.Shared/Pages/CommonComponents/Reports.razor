@@ -1,0 +1,109 @@
+﻿@page "/reports"
+@using StoreInterface.Models.Report
+@using StoreUI.Pages.Layouts
+@using Common.Utility.Models.PowerBi;
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+    .root-screen-background {
+        padding: 16px;
+        background-color: @AppColors.ScreenBackgroundGray;
+        height:100%;
+        width:100%;
+    }
+
+    .white-background-flat-card {
+        height: 100%;
+        padding: 16px;
+        overflow-y: auto;
+        border-radius: 4px;
+        background-color: @AppColors.White;
+    }
+
+    .pbi-report-div-style{
+        height: 700px;
+        width:100%;
+        margin-top: 5px;
+        padding: 0px;
+        position: relative;
+    }
+</style>
+
+<MudLayout Class="root-screen-background">
+    <MudBreakpointProvider>
+        <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+            <div class="white-background-flat-card">
+                <MudGrid Spacing="0" Class="center-vertical">
+                    @* Header Section *@
+                    <MudItem xs="12">
+                        <MudStack Spacing="0">
+                            <MudText Typo="Typo.h5" Style="font-weight: bold">@Strings.Reports</MudText>
+                            <div class="div-divider-style mb-2 mt-2" />
+                            <MudStack Row="true" Style="align-items:center;width:fit-content;" Spacing="2">                            
+                                <MudText Style="font-weight:600; font-size:13px;">@Strings.SelectReport</MudText>
+                                <MudSelect Margin="Margin.Dense"
+                                           Style="width:250px;"
+                                       T="PowerBiReportModel"
+                                       Variant="Variant.Outlined"
+                                       @bind-Value="@SelectedReport"
+                                       Placeholder="Select Report"
+                                       AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                                    @foreach (var item in ReportsList)
+                                    {
+                                        <MudSelectItem T="PowerBiReportModel" Value="@item">@item.ReportName</MudSelectItem>
+                                    }
+                                </MudSelect>
+                                @if (PagesList.Count > 0)
+                                {   
+                                    <MudText Style="font-weight:600; font-size:13px;">Pages</MudText>
+                                    <MudSelect Margin="Margin.Dense"
+                                               Style="width:250px;"
+                                               T="PowerBIPagesModel"
+                                               ToStringFunc="@(page => page.PageName)"
+                                               Variant="Variant.Outlined"
+                                               @bind-Value="@SelectedPage"
+                                               Placeholder="Select Page"
+                                               AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                                        @foreach (var item in PagesList)
+                                        {
+                                            <MudSelectItem T="PowerBIPagesModel" Value="@item">@item.PageName</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                    }
+                            </MudStack>
+                        </MudStack>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudStack Style="overflow:hidden; justify-content:center;align-items:center;display:flex;">
+                            <div class="pbi-report-div-style">
+                                @if (IsReportLoading)
+                                {
+                                    <LoaderComponent IsFullPageLoader="false" />
+                                }
+                                else
+                                {
+                                    // Render Power BI Report Component only if data is available
+                                    @if (IsDataAvailable)
+                                    {
+                                        <PowerBiReportComponent 
+                                            ContainerId="@ContainerId"
+                                            ReportId="@ReportId"
+                                            EmbedToken="@EmbedToken"
+                                            EmbedUrl="@EmbedURL"
+                                            OnComponentRendered="OnComponentRendered"/>
+                                    }
+                                    
+                                }
+                            </div>
+                        </MudStack>
+                    </MudItem>
+                </MudGrid>
+                @if (IsLoading)
+                {
+                    <LoaderComponent IsFullPageLoader="false" />
+                }
+            </div>
+        </MudHidden>
+    </MudBreakpointProvider>
+
+</MudLayout>

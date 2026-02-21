@@ -1,0 +1,390 @@
+@attribute [Route(Routes.Drawers.CloseDrawer), Route(Routes.Drawers.CloseDrawerById)]
+
+@using System.Collections.Immutable
+@using StoreUI.Pages.Components.Common
+@using StoreUI.Pages.Pages.HeaderManagement
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoreUI.Pages.Components.Stepper
+@using StoreUI.Pages.Pages.Drawer.Denomination
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+
+    .close-drawer-center-vertical {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        align-self: center;
+        row-gap: 14px;
+    }
+
+    .close-drawer-container-style {
+        background-color: @AppColors.White;
+        padding: 12px;
+        border-width: 1px;
+        border-color: @AppColors.LighterGray;
+        border-radius: 4px;
+        margin-bottom: 24px;
+    }
+
+    .close-drawer-title-style {
+        font-size: 22px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .close-drawer-body-bold-style {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.HintGray;
+    }
+
+    .close-drawer-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+    }
+
+    .outlined-button-style {
+        text-transform: none;
+        border-color: @AppColors.SecondaryIntenseGreen;
+        color: @AppColors.SecondaryIntenseGreen;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 10px 5px;
+        width: 125px;
+        --mud-palette-action-default-hover: @AppColors.LighterGray !important;
+    }
+
+    .filled-button-style.positive {
+        background-color: @AppColors.SecondaryIntenseGreen;
+        color: @AppColors.White;
+        --mud-palette-action-default-hover: @AppColors.SecondaryIntenseGreen !important;
+    }
+
+    .filled-button-style {
+        text-transform: none;
+        color: @AppColors.TextColor;
+        background-color: @AppColors.LighterGray;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 10px 5px;
+        width: 125px;
+        --mud-palette-action-default-hover: @AppColors.LighterGray !important;
+    }
+
+    .close-drawer-back-arrow {
+        color: @AppColors.VeryDarkShade;
+    }
+
+    .close-drawer-screen-background {
+        padding: 0;
+        height: 100vh;
+        overflow-y: auto;
+        width: 100%;
+        background-color: @AppColors.ScreenBackgroundGray;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding: 0;
+        margin: 0;
+    }
+
+    .step-item-container {
+        padding: 16px;
+        background-color: @AppColors.BorderGrayColor;
+        border-color: @AppColors.BorderColor;
+        border-width: 1px;
+        border-radius: 4px;
+    }
+
+    .print-close-drawer-label {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.TextColor;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding: 0px;
+        margin: 0px;
+        overflow: hidden;
+    }
+
+    .close-drawer-location-event-chip {
+        background-color: @AppColors.HigherGray;
+        border-color: @AppColors.LighterGray;
+        color: @AppColors.DarkTextColor;
+        fill: @AppColors.DarkTextColor;
+        font-size: 12px;
+        font-weight: 400;
+        border-radius: 8px;
+    }
+
+</style>
+
+<MudStack Spacing="0" Class="close-drawer-screen-background ">
+    <div style="margin:24px;">
+        <MudGrid Spacing="0"
+                 Class="close-drawer-container-style">
+
+            <MudItem xs="12">
+                <MudStack Spacing="2"
+                          Row="true"
+                          AlignItems="AlignItems.Center">
+
+                    <MudStack Row="false"
+                              Spacing="2">
+                        <!-- Title -->
+                        <MudText Class="close-drawer-title-style">@Title</MudText>
+
+                        <MudStack Row="true"
+                                  Spacing="1"
+                                  Wrap="Wrap.Wrap">
+
+                            <!-- Location -->
+                            @if (HasLocation)
+                            {
+                                <MudChip T="string"
+                                         Variant="Variant.Outlined"
+                                         Icon="@AppIcons.Outlined.Location"
+                                         Class="close-drawer-location-event-chip">@LocationText</MudChip>
+                            }
+
+                            <!-- Event -->
+                            @if (HasEvent)
+                            {
+                                <MudChip T="string"
+                                         Variant="Variant.Outlined"
+                                         Icon="@AppIcons.Outlined.Map"
+                                         Class="close-drawer-location-event-chip">@EventText</MudChip>
+                            }
+                        </MudStack>
+                    </MudStack>
+
+                    <MudSpacer/>
+
+                    <!-- Drawer Total -->
+                    <MudStack Row="false"
+                              Spacing="0"
+                              AlignItems="AlignItems.End"
+                              Class="flex-shrink-0">
+                        <MudText Class="close-drawer-body-bold-style">@Strings.DrawerTotal</MudText>
+                        <MudText Class="close-drawer-title-style">@DrawerTotalDisplay</MudText>
+                    </MudStack>
+                </MudStack>
+            </MudItem>
+
+            <!-- Divider -->
+            <MudItem xs="12">
+                <div class="close-drawer-divider-style my-3"></div>
+            </MudItem>
+
+            <!-- Side space for larger screens -->
+            <MudItem xs="0"
+                     md="1"
+                     lg="2"
+                     xl="3"/>
+
+            <!-- Stepper Component -->
+            <MudItem xs="12"
+                     md="10"
+                     lg="8"
+                     xl="6">
+                <StoreStepper Vertical="true"
+                              @ref="_stepper"
+                              HeaderClass="no-print"
+                              Centered="false">
+
+                    <!-- Step 1: Cash -->
+                    <StepItem Order="1"
+                              Title="@Strings.Cash">
+                        <MudContainer
+                            MaxWidth="@(CloseDrawerDataState.ViewMode == CalculatorViewMode.Simple ? MaxWidth.Small : MaxWidth.ExtraExtraLarge)"
+                            Style="padding: 0 !important;">
+                            <MudGrid Spacing="0"
+                                     Class="step-item-container">
+                                <MudItem xs="12">
+
+                                    <CloseDrawerCashComponent Title="@Strings.ClosingAmount"
+                                                              ViewMode="CloseDrawerDataState.ViewMode"
+                                                              ClosingAmount="CloseDrawerDataState.RecordedCashTotal"
+                                                              Denominations="@(CloseDrawerDataState.RecordedCloseDrawerData.Cash.ToImmutableDictionary())"
+                                                              OnAmountChanged="OnCashDataChanged"
+                                                              OnViewModeChanged="OnCashCalculatorViewModeChanged"/>
+                                </MudItem>
+                                <MudItem xs="12"
+                                         Class="mt-5">
+                                    <MudStack Row="true"
+                                              Justify="Justify.FlexEnd">
+
+                                        <!-- Next Button -->
+                                        @if (ShowNextStep)
+                                        {
+                                            <MudButton Variant="Variant.Filled"
+                                                       DropShadow="false"
+                                                       OnClick="@NextStepAsync"
+                                                       Class="filled-button-style positive">
+                                                @Buttons.Next
+                                            </MudButton>
+                                        }
+
+                                        <!-- Cancel Button -->
+                                        <MudButton DropShadow="false"
+                                                   OnClick="@CancelAsync"
+                                                   Class="filled-button-style">
+                                            @Buttons.Cancel
+                                        </MudButton>
+                                    </MudStack>
+                                </MudItem>
+                            </MudGrid>
+                        </MudContainer>
+                    </StepItem>
+
+                    <!-- Step 2: Check -->
+                    @if (CloseDrawerDataState.HasSalesChecks)
+                    {
+                        <StepItem Order="2"
+                                  Title="@Strings.Check">
+                            <MudGrid Spacing="0"
+                                     Class="step-item-container">
+                                <MudItem xs="12">
+                                    <CheckDrawerComponent Checks="@(CloseDrawerDataState.SalesCloseDrawerData.Checks)"
+                                                          SelectedChecks="@(CloseDrawerDataState.RecordedCloseDrawerData.Checks.ToHashSet())"
+                                                          OnCheckSelectionChanged="OnCheckSelections"/>
+                                </MudItem>
+                                <MudItem xs="12"
+                                         Class="mt-5">
+                                    <MudStack Row="true"
+                                              Justify="Justify.FlexEnd">
+
+                                        <!-- Previous Button -->
+                                        @if (ShowPrevStep)
+                                        {
+                                            <MudButton Variant="Variant.Outlined"
+                                                       OnClick="@PreviousStepAsync"
+                                                       Class="outlined-button-style">
+                                                @Buttons.Previous
+                                            </MudButton>
+                                        }
+
+                                        <!-- Next Button -->
+                                        @if (ShowNextStep)
+                                        {
+                                            <MudButton Variant="Variant.Filled"
+                                                       OnClick="@NextStepAsync"
+                                                       Class="filled-button-style positive">
+                                                @Buttons.Next
+                                            </MudButton>
+                                        }
+
+                                        <!-- Cancel Button -->
+                                        <MudButton DropShadow="false"
+                                                   OnClick="@CancelAsync"
+                                                   Class="filled-button-style">
+                                            @Strings.Cancel
+                                        </MudButton>
+                                    </MudStack>
+                                </MudItem>
+                            </MudGrid>
+                        </StepItem>
+                    }
+
+                    <!-- Step 3: Preview Close -->
+                    <StepItem Order="3"
+                              Title="@Strings.PreviewClose">
+
+                        <MudGrid Spacing="0"
+                                 Class="step-item-container">
+                            <MudItem xs="12">
+                                <PreviewCloseDrawer CloseDrawerDataState="CloseDrawerDataState"/>
+                            </MudItem>
+                            <MudItem xs="12"
+                                     Class="mt-5 no-print">
+                                <MudGrid Justify="Justify.Center"
+                                         Class="align-center">
+
+                                    <!-- Print Close Drawer Checkbox -->
+                                    <MudItem xs="12"
+                                             md="4"
+                                             Class="align-center">
+                                        <MudStack Row="true"
+                                                  AlignItems="AlignItems.Center"
+                                                  Spacing="2">
+                                            <MudCheckBox T="bool"
+                                                         Size="Size.Medium"
+                                                         Dense="true"
+                                                         Color="Color.Secondary"
+                                                         UncheckedColor="Color.Default"
+                                                         @bind-Value="CloseDrawerDataState.PrintCloseDrawerReport"/>
+                                            <MudText
+                                                Class="print-close-drawer-label">@Strings.PrintCloseDrawer</MudText>
+                                        </MudStack>
+                                    </MudItem>
+
+                                    <!-- Print Close Drawer Buttons-->
+                                    <MudItem xs="12"
+                                             md="8">
+
+                                        <MudStack Row="true"
+                                                  Justify="Justify.FlexEnd">
+
+                                            <!-- Previous Button -->
+                                            @if (ShowPrevStep)
+                                            {
+                                                <MudButton Variant="Variant.Outlined"
+                                                           DropShadow="false"
+                                                           Size="Size.Medium"
+                                                           OnClick="@PreviousStepAsync"
+                                                           Class="outlined-button-style">
+                                                    @Buttons.Previous
+                                                </MudButton>
+                                            }
+
+                                            <!-- Close Drawer Button -->
+                                            @if (ShowCompleteInsteadOfNext)
+                                            {
+                                                <MudButton Variant="Variant.Filled"
+                                                           DropShadow="false"
+                                                           OnClick="@CloseDrawerAsync"
+                                                           Class="filled-button-style positive">
+                                                    @Strings.CloseDrawer
+                                                </MudButton>
+                                            }
+
+                                            <!-- Cancel Button -->
+                                            <MudButton DropShadow="false"
+                                                       OnClick="@CancelAsync"
+                                                       Class="filled-button-style">
+                                                @Strings.Cancel
+                                            </MudButton>
+
+                                        </MudStack>
+                                    </MudItem>
+                                </MudGrid>
+                            </MudItem>
+                        </MudGrid>
+                    </StepItem>
+                </StoreStepper>
+            </MudItem>
+
+            <!-- Side space for larger screens -->
+            <MudItem xs="0"
+                     md="1"
+                     lg="2"
+                     xl="3"/>
+
+        </MudGrid>
+    </div>
+
+</MudStack>
+
+@if (IsLoading)
+{
+    <LoaderComponent IsFullPageLoader="true"/>
+}

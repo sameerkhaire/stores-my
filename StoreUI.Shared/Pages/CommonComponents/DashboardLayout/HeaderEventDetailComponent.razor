@@ -1,0 +1,39 @@
+﻿@using System.ComponentModel.DataAnnotations
+<style>
+    .popover-container-style{
+        background-color:white;
+        padding:10px;
+        border-radius:10px;
+    }
+    .event-name-style{
+        font-size:14px;
+        color:@AppColors.TextColor;
+        font-weight:bold;
+    }
+
+    .daily-hours-label-style {
+        font-size: 14px;
+        font-weight:700;
+        color: @AppColors.HintGray;
+    }
+    .event-duration-style{
+        font-size: 12px;
+        font-weight:400;
+        color: @AppColors.HintGray;
+    }
+</style>
+<MudStack Spacing="1" Class="popover-container-style">
+    <MudText Class="event-name-style">@EventName</MudText>
+    <MudText Class="event-duration-style">@EventDurationString</MudText>
+    <MudStack Row="true" Spacing="1" Style="align-items:center;">
+        <MudText Class="daily-hours-label-style">@($"{Strings.DailyHours}: ")</MudText>
+        <MudText Class="event-duration-style">@Dailyhours</MudText>
+    </MudStack>
+    
+</MudStack>
+
+@code {
+    [Parameter] public string? EventName { get; set; }
+    [Parameter] public string? EventDurationString { get; set; }
+    [Parameter] public string? Dailyhours { get; set; }
+}

@@ -1,0 +1,208 @@
+﻿@using MudBlazor
+@typeparam T
+
+<style>
+    .no-border .mud-input-outlined-border {
+        border-color: #ffffff !important;
+    }
+
+    mud-input-root-outlined {
+        padding: 0px !important;
+    }
+
+    .no-padding-field .mud-input-slot.mud-input-root-outlined,
+    .no-padding-field .mud-input-slot.mud-input-slot-nopadding {
+        padding: 1px 2px !important;
+        
+    }
+
+    .no-padding-field .mud-input-slot.mud-input-root-outlined input::placeholder,
+    .no-padding-field .mud-input-slot.mud-input-slot-nopadding input::placeholder {
+            font-size: 16px;
+            font-weight: normal;
+            opacity: 1 !important;
+            color: @AppColors.Black_64_visible !important;
+    }
+    .auto-complete-chip-style{
+        color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreenHighTranparent;
+    }
+
+    .auto-complete-field {
+        font-weight: normal;
+        font-size: 16px !important;
+        color: @AppColors.TextColor;
+    }
+
+        .auto-complete-field input,
+        .auto-complete-field textarea {
+            margin: 0 !important;
+            padding: 8px 12px !important;
+        }
+
+            .auto-complete-field input::placeholder {
+                opacity: 1 !important;
+                color: @AppColors.SurfaceTextStaticBlackSubtle !important;
+            }
+
+    .auto-complete-field .mud-input.mud-input-outlined.mud-input-adorned-end {
+        padding-inline-start: unset;
+        padding: 8px 12px !important;
+        padding-inline-end: 12px !important;
+    }
+
+    .mud-chip.no-margin,
+    .mud-input-control.no-margin {
+        margin: 0 !important;
+    }
+
+    .chip-set {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .chip-field-wrapper {
+        gap: 4px;
+        display: flex;
+        padding: 4px 0;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .lci-chip-style {
+        white-space: normal;
+        height: auto !important;
+        overflow-wrap: break-word;
+        padding: 4px 8px !important;
+        transition: none !important;
+        color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreenHighTranparent !important;
+    }
+
+        .lci-chip-style:hover {
+            background-color: @AppColors.SecondaryGreenHighTranparent !important;
+        }
+</style>
+
+<div class="@FieldClass">
+
+    <MudText Class="@GetLabelClass()">@Lablevalue</MudText>
+
+    <MudField Variant="Variant.Outlined" Class="no-padding-field mt-1" Error="@(!string.IsNullOrEmpty(ErrorText))" ErrorText="@ErrorText">
+
+        @if (SelectedValues?.Any() == true)
+        {
+            <!-- Display the list of chips -->
+            <MudChipSet T="T"
+                        Ripple="false"
+                        CheckMark="false"
+                        AllClosable="@true"
+                        Class="@ChipSetStyleClass"
+                        SelectionMode="@SelectionMode.MultiSelection">
+                @foreach (var chip in SelectedValues.Take(CompressAfterNumberOfChips))
+                {
+                    <MudChip T="T"
+                             Value="@chip"
+                             Closeable="true"
+                             Size="Size.Small"
+                             OnClose="() => RemoveItem(chip)"
+                             Class="no-margin lci-chip-style">
+                        @DisplayFunc(chip)
+                    </MudChip>
+                }
+
+                @if (SelectedValues.Count > CompressAfterNumberOfChips)
+                {
+                    <MudChip T="T"
+                             Size="Size.Small"
+                             Color="Color.Primary"
+                             Variant="Variant.Filled"
+                             CloseIcon=""
+                             OnClick="ViewChipSelected"
+                             Class="auto-complete-chip-style my-0"
+                             Icon="@Icons.Material.Filled.RemoveRedEye">
+                        +@((SelectedValues.Count - CompressAfterNumberOfChips)) more
+                    </MudChip>
+                }
+            </MudChipSet>
+
+            @* <div class="d-flex flex-wrap align-items-center">
+                @foreach (var item in SelectedValues.Take(CompressAfterNumberOfChips))
+                {
+                    <MudChip T="T" Class="no-margin lci-chip-style" Closeable="true" Size="Size.Small" OnClose="() => RemoveItem(item)">
+                        @DisplayFunc(item)
+                    </MudChip>
+                }
+
+                @if (SelectedValues.Count > CompressAfterNumberOfChips)
+                {
+                    <MudChip T="T"
+                             Color="Color.Secondary"
+                             Variant="Variant.Filled"
+                             Class="auto-complete-chip-style"
+                             Size="Size.Small"
+                             Icon="@Icons.Material.Filled.RemoveRedEye"
+                             OnClick="ViewChipSelected">
+                        +@((SelectedValues.Count - CompressAfterNumberOfChips)) more
+                    </MudChip>
+                } *@
+
+                @*  Hide Clear All button for now, Method leave it as it so might be use in the future.
+
+                   <MudButton Variant="Variant.Text"
+                           Size="Size.Small"
+                           Color="Color.Error"
+                           OnClick="ClearAll">
+                    Clear All
+                </MudButton> *@
+            @* </div> *@
+        }
+        <MudAutocomplete T="T"
+                         Clearable="false"
+                         CoerceText="true"
+                         Margin="Margin.Dense"
+                         Value="@SelectedItem"
+                         @ref="autocompleteRef"
+                         Variant="Variant.Outlined"
+                         OnBlur="OnAutocompleteBlur"
+                         MaxItems="@MaxItemLimit"
+                         ToStringFunc="@DisplayFunc"
+                         ResetValueOnEmptyText="true"
+                         Placeholder="@PlaceHolderText"
+                         PopoverClass="chip-auto-popover"
+                         SearchFunc="@GetCurrentSearchFunc"
+                         AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                         Class="no-border auto-complete-field no-margin"
+                         ValueChanged="@(value => OnItemSelected(value))">
+
+            @*  Hide Select All button for now, Method leave it as it so might be use in the future.
+
+             <BeforeItemsTemplate>
+                @if (ShowAddAllButton && !showOnlySelected)
+                {
+                    <MudCheckBox T="bool" @bind-Checked="IsAllSelected"
+                                 Label="Select All"
+                                 Color="Color.Secondary"
+                                 Class="mx-2 my-1"
+                                 ValueChanged="ToggleSelectAll">
+                    </MudCheckBox>
+                    <MudDivider />
+                }
+            </BeforeItemsTemplate> *@
+
+            <ItemTemplate>
+                @{
+                    var isChecked = SelectedValues.Contains(context);
+                }
+                <MudCheckBox T="bool"
+                             Value="isChecked"
+                             Label="@DisplayFunc(context)"
+                             Dense="true"
+                             ValueChanged="checkedVal => ToggleSelection(context, checkedVal)" />
+            </ItemTemplate>
+
+        </MudAutocomplete>
+    </MudField>
+
+</div>

@@ -1,0 +1,151 @@
+﻿@using Common.Utility.Models
+@using StoreInterface.Models.Color
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+
+<style>
+
+    .mud-dialog .mud-dialog-content {
+       padding:0px;
+    }
+
+    .font-16-weight-700 {
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .font-14-weight-700 {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .font-14-weight-400 {
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .required:after {
+        content: "*";
+        color: red; /* Change color as needed */
+        margin-left: 4px; /* Space between text and asterisk */
+    }
+
+    #green-colored-saved-button {
+        text-transform: none;
+        font-weight: 700;
+        border-radius: 6px;
+        font-size: 14px;
+        height: 38px;
+        box-shadow: none;
+        background-color: @AppColors.SecondaryGreen;
+        color: @AppColors.White;
+    }
+
+    #gray-colored-cancel-button {
+        text-transform: none;
+        font-weight: 700;
+        border-radius: 6px;
+        font-size: 14px;
+        height: 38px;
+        box-shadow: none;
+        background-color: @AppColors.NegativeButtonBackGray;
+        color: @AppColors.PrimaryGray;
+    }
+
+    .color-hint-for-dropdown-style {
+        width: 24px;
+        height: 24px;
+        border-radius: 4px;
+        border-color: #929292;
+        border-width: 2px;
+    }
+</style>
+<MudDialog Style="width: 400px">
+    <DialogContent>
+        <MudStack>
+            @if(IsLoading){
+                <LoaderComponent/>
+            }
+        </MudStack>
+        <MudStack Row="false" Spacing="0" Class="px-4 py-2">
+
+            <MudText Class="font-16-weight-700">@Strings.AddNewItem</MudText>
+
+            <div style="height: 1px; background-color: @AppColors.LighterGray;" class="mt-3" />
+
+            <MudText Class="font-14-weight-700 mt-3">@Strings.Barcode</MudText>
+            <MudText Class="font-14-weight-400">@Barcode</MudText>
+            <MudText Class="font-14-weight-700 mt-2 required">@Strings.Name</MudText>
+            <MudTextField Lines="1"
+                          Class="font-14-weight-400"
+                          MaxLines="1"
+                          Placeholder="@Strings.ItemName"
+                          Margin="Margin.Dense"
+                          MaxLength="50"
+                          OnBlur="@OnItemNameFieldFocusChanged"
+                          Immediate="true"
+                          Error="@IsErrorForProperName"
+                          ErrorText="@NameFieldValidationMessage"
+                          @bind-Value="ItemCreateUpdateRequest.Name"
+                          Variant="Variant.Outlined" />
+
+            <MudText Class="font-14-weight-700 mt-2 required">@Strings.Price</MudText>
+            <MudTextField Lines="1"
+                          Class="font-14-weight-400"
+                          MaxLines="1"
+                          Placeholder="@Strings.PricePlaceHolder"
+                          Margin="Margin.Dense"
+                          MaxLength="8"
+                          Error="@IsErrorForPrice"
+                          InputType="InputType.Number"
+                          ErrorText="@PriceFieldValidationMsg"
+                          @bind-Value="ItemPrice"
+                          Format="F2"
+                          Variant="Variant.Outlined" />
+
+            <MudText Class="font-14-weight-700 mt-2 required">@Strings.SKU</MudText>
+            <MudTextField Lines="1"
+                          Class="font-14-weight-400"
+                          MaxLines="1"
+                          Placeholder="@Strings.SKUPlaceHolder"
+                          Margin="Margin.Dense"
+                          MaxLength="20"
+                          Immediate="true"
+                          Error="@IsErrorForProperSKU"
+                          ErrorText="@IsErrorForProperSKUMsg"
+                          @bind-Value="ItemCreateUpdateRequest.Sku"
+                          Variant="Variant.Outlined" />
+
+            <MudText Class="font-14-weight-700 mt-2">@Strings.Category</MudText>
+
+            <MudAutocomplete Placeholder="@Strings.ItemTypeToSearch"
+                             AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                             Variant="Variant.Outlined"
+                             Immediate="true"
+                             Margin="Margin.Dense"
+                             MaxItems="100"
+                             @ref="CategoryAutoCompleteField"
+                             @bind-Value="SelectedCategory"
+                             SearchFunc="@SearchCategory"
+                             ResetValueOnEmptyText="true" />
+
+         @*    <MudSelect Variant="Variant.Outlined"
+                       Class="font-14-weight-400"
+                       @bind-Value="SelectedCategory"
+                       Immediate="true"
+                       T="string"
+                       Margin="Margin.Dense"
+                       Placeholder="@Strings.Select"
+                       AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+                @foreach (var text in CategoryList)
+                {
+                    <MudSelectItem T="string" Value="@text.Name" Class="font-14-weight-400">@text.Name</MudSelectItem>
+                }
+            </MudSelect> *@
+            <MudStack class="mt-6" Row>
+                <MudButton Id="green-colored-saved-button" Class="font-14-weight-700" OnClick="@OnClickOfSaveButton" FullWidth="true">@AppStrings.Save</MudButton>
+                <MudButton Id="gray-colored-cancel-button" Class="font-14-weight-700" OnClick="@OnClickOfCancelButton" FullWidth="true">@AppStrings.Cancel</MudButton>
+            </MudStack>
+        </MudStack>
+    </DialogContent>
+</MudDialog>

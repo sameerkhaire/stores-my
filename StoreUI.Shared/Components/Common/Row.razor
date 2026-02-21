@@ -1,0 +1,92 @@
+﻿@* Row component
+   
+   A lightweight wrapper around MudBlazor's MudStack configured for horizontal layout.
+   This component forwards layout-related parameters to MudStack and provides a concise API
+   for common row layout scenarios.
+   
+   Spacing is measured in increments of 4px. For example, a spacing value of 1 equals 4px,
+   and a spacing value of 3 equals 12px. The default spacing is 3 (12px), and maximum values
+   follow MudBlazor conventions, typically up to 20.
+   
+   Use the Wrap parameter to control whether child items wrap onto multiple lines.
+   Use StretchItems to control how children stretch along the cross axis.
+*@
+
+@inherits MudComponentBase
+
+<MudStack Row
+          Wrap="@Wrap"
+          Style="@Style"
+          Class="@Class"
+          Reverse="@Reverse"
+          Spacing="@Spacing"
+          Justify="@Justify"
+          AlignItems="@AlignItems"
+          StretchItems="@StretchItems"
+          ChildContent="@ChildContent" />
+
+@code {
+    /// <summary>
+    /// Gets or sets a value indicating whether the order of items should be reversed.
+    /// 
+    /// When set to true, reverses the visual order of child items within the row.
+    /// </summary>
+    [Parameter]
+    public bool Reverse { get; set; }
+
+    /// <summary>
+    /// Gets or sets the gap between items, measured in increments of 4px.
+    /// 
+    /// Default value is 3, which equals 12px.
+    /// Maximum value follows MudBlazor conventions, typically up to 20.
+    /// Examples: Spacing = 1 (4px), Spacing = 2 (8px), Spacing = 3 (12px).
+    /// </summary>
+    [Parameter]
+    public int Spacing { get; set; } = 3;
+
+    /// <summary>
+    /// Gets or sets the distribution of child items along the main axis (horizontal).
+    /// 
+    /// Controls how child items are positioned and distributed within the available
+    /// horizontal space. Accepts values from the Justify enumeration.
+    /// </summary>
+    [Parameter]
+    public Justify? Justify { get; set; }
+
+    /// <summary>
+    /// Gets or sets the alignment of child items along the cross axis (vertical).
+    /// 
+    /// Controls how child items are aligned vertically within the row. Accepts values
+    /// from the AlignItems enumeration.
+    /// </summary>
+    [Parameter]
+    public AlignItems? AlignItems { get; set; }
+
+    /// <summary>
+    /// Gets or sets the stretching behavior of child items along the main axis.
+    /// 
+    /// Controls how child items stretch horizontally to fill available space.
+    /// Note: With a single child, StretchItems.Start and StretchItems.End have the same effect.
+    /// StretchItems.Middle stretches all children except the first and last child.
+    /// With two or fewer elements, StretchItems.Middle has no effect.
+    /// </summary>
+    [Parameter]
+    public StretchItems? StretchItems { get; set; }
+
+    /// <summary>
+    /// Gets or sets the flexbox wrapping behavior of child items.
+    /// 
+    /// Defines whether child items should wrap onto multiple lines when there
+    /// is insufficient horizontal space. Accepts values from the Wrap enumeration.
+    /// </summary>
+    [Parameter]
+    public Wrap? Wrap { get; set; }
+
+    /// <summary>
+    /// Gets or sets the child content to be rendered within the row.
+    /// 
+    /// This render fragment contains the items to be displayed horizontally.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

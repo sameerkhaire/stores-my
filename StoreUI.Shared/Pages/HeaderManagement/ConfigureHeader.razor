@@ -1,0 +1,238 @@
+﻿@attribute [Route(Routes.NavRoutes.ConfigureHeaderPage)];
+@using StoreUI.Pages.Pages.CommonComponents.DashboardLayout
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+.background-blur-class {
+        backdrop-filter: blur(5px);
+    }
+
+    .root-screen-background {
+        background-color: @AppColors.ScreenBackgroundGray;
+    }
+
+    .white-background-flat-card {
+        background-color: @AppColors.White;
+        border-radius: 4px;
+        border-width: 1px;
+        height: 100%;
+        border-color: @AppColors.BorderColor;
+        margin: 16px;
+        padding: 16px;
+        overflow-y: auto;
+    }
+
+    #colored-border-white-back-button {
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 38px;
+        width: auto;
+        background-color: @AppColors.White;
+        border-radius: 4px;
+        border-width: 2px;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .div-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+    }
+
+    .center-vertical {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        align-self: center;
+    }
+
+    .center-horizontal {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        justify-items: center;
+        justify-self: center;
+    }
+
+    .online-offline-label {
+        color: #FFFFFF;
+        padding: 2px 10px;
+        font-family: var(--Typography-Typefaces-Body, "Nunito Sans"), sans-serif;
+        font-size: var(--Typography-Sizes-font-size-75, 12px);
+        font-style: normal;
+        font-weight: 400;
+        line-height: var(--Typography-Line-height-line-height-75, 18px);
+        border-radius: 12px;
+        z-index: 3;
+        background-color: @(IsConnected ? "#4E6F4A" : "#B42318");
+    }
+    
+</style>
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+
+        <MudItem Spacing="0" >
+            <div style="@HeaderBarStyle">
+                @*
+                @if (SyncButtonVisible)
+                {
+                    <MudButton>
+                        <MudImage Src="@AppStrings.SyncIcon" Style=" height:20px; width:20px;" Title="@Strings.Sync" />
+                    </MudButton>
+                }
+                *@
+                @if (DateAndTimeVisible)
+                {
+                    <MudStack Row="true" Spacing="1" Style="justify-content: center;align-items: center;">
+                        <MudIcon Size="Size.Small" Icon="@Icons.Material.Filled.AccessTime" Style="color:white;" />
+                        <MudText Style="font-size:14px;color:white;">@GetCurrentTime()</MudText>
+                    </MudStack>
+                }
+                @if (OnlineOfflineStatusVisible)
+                {
+                    <MudItem>
+                        <div class="online-offline-label">@(IsConnected ? Strings.Online : Strings.Offline)</div>
+                    </MudItem>
+                }
+                @if (SalePeriodVisible)
+                {
+                    <MudMenu AnchorOrigin="@AnchorOrigin" TransformOrigin="@TransformOrigin"
+                             Style="flex-grow:0 !important;">
+                        <ActivatorContent>
+                            <MudStack Row="true" Style="background-color: white;height: 25px;border-radius: 15px;padding: 15px 10px;justify-content: center;align-items: center;">
+                                @* <MudText Style="font-weight:bold;font-size:12px;color:black;">Sale: </MudText> *@
+                                <StoreIconButton 
+                                    AriaLabel="@Buttons.View"
+                                    Icon="@AppIcons.Outlined.Eye" 
+                                    Color="@Color.Dark"
+                                    Size="Size.Small" />
+                                <MudText Style="font-size:12px;color:black;">EventName</MudText>
+                            </MudStack>
+                        </ActivatorContent>
+                        <ChildContent>
+                            <HeaderEventDetailComponent EventName="@EventName" EventDurationString="@EventDurationString" Dailyhours="@DailyHoursString"/>
+                        </ChildContent>
+                    </MudMenu>
+                 
+                }
+
+                  @if (DrawerVisible && !OperatingSystem.IsBrowser())
+                {
+                    <StoreButton AriaLabel="@Buttons.Drawer"
+                                 StartIcon="@AppIcons.Outlined.Inbox"
+                                 Color="@Color.Surface"
+                                 Class="rounded-pill"
+                                 Disabled="@(!IsCashDrawerConnected)"
+                                 OnClick="OpenDrawerHardware"
+                                 Style="background-color: white;"
+                                 Size="Size.Small">
+                        <MudText Style="font-size:12px;">@Strings.PopDrawer</MudText>
+                    </StoreButton>
+                }
+
+                @if (SwitchLayoutButtonVisible)
+                {
+                        <StoreIconButton AriaLabel="@Buttons.SwitchLayout" Icon="@AppIcons.Outlined.SwitchLayout" Style="color:white;" />             
+                }
+
+                @if (PrinterSettingsVisible && !OperatingSystem.IsBrowser())
+                {
+                    <StoreIconButton AriaLabel="@Buttons.Printer" Icon="@AppIcons.Outlined.Printer" Style="color: white;" />
+                }   
+
+                   @if (ScannerVisible)
+                {
+                    <StoreIconButton AriaLabel="@Buttons.Scanner" Icon="@Icons.Material.Rounded.QrCodeScanner" Style="color: white;" />
+                }
+            </div>
+        </MudItem>
+
+        <MudLayout Class="root-screen-background">
+            <div class="white-background-flat-card">
+                <MudGrid Spacing="0" Class="center-vertical">
+                    <MudItem xs="6">
+                        <MudText Typo="Typo.h5" Style="font-weight: bold">@Strings.ConfigureHeader</MudText>
+                    </MudItem>
+                    <MudItem xs="6" Class="d-flex justify-end">
+                        <MudStack Row Spacing="3">
+                             <StoreButton 
+                                AriaLabel="@Buttons.Save"  
+                                Class="px-4" Style="width:110px;"
+                                OnClick="@SaveButtonClicked">
+                                @Buttons.Save
+                            </StoreButton>
+                           <StoreButton AriaLabel="@Buttons.Cancel" Color="@Color.Tertiary"  Class="px-4" Style="width:110px;" OnClick="@CancelButtonClicked">
+                                @Buttons.Cancel
+                            </StoreButton>
+                        </MudStack>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <div class="div-divider-style mb-4 mt-2" />
+                    </MudItem>
+                    
+                    <MudStack Row="false" xs="12" Spacing="1">
+                        <MudText Style="font-weight:bold;font-size:12px;">Select option to show on header</MudText>
+                        <MudCheckBox Color="@Color.Primary"
+                                     UncheckedColor="@Color.Default"
+                                     Label="@Strings.OnlineOfflineModeStatus"
+                                     @bind-Value="@OnlineOfflineStatusVisible" />
+                        @*<MudCheckBox @bind-Value="@SyncButtonVisible" Label="@Strings.SyncButton"></MudCheckBox>*@
+                        <MudCheckBox Color="@Color.Primary"
+                                     Label="@Strings.DateAndTime"
+                                     UncheckedColor="@Color.Default"
+                                     @bind-Value="@DateAndTimeVisible" />
+                        @*<MudCheckBox @bind-Value="@TenantTerminalInfoVisible">
+                            <MudStack Spacing="0">
+                                <MudText Style="font-size:16px;">
+                                    @Strings.TenantAndTerminalInfo
+                                </MudText>
+                                <MudText Style="font-style:italic; font-size:12px;">
+                                   @Strings.TenantAndTerminalInfoHelper
+                                </MudText>
+                            </MudStack>
+                        </MudCheckBox> *@
+                        
+                        <MudCheckBox Color="@Color.Primary"
+                                     UncheckedColor="@Color.Default"
+                                     @bind-Value="@SalePeriodVisible"
+                                     Label="@Strings.EventAndSaleInfo" />
+                        <MudCheckBox Color="@Color.Primary"
+                                     UncheckedColor="@Color.Default"
+                                     Label="@Strings.SwitchDashboardLayot"
+                                     @bind-Value="@SwitchLayoutButtonVisible" />
+                        @if (!OperatingSystem.IsBrowser())
+                        {
+                            <MudCheckBox Color="@Color.Primary"
+                                         UncheckedColor="@Color.Default"
+                                         Label="@Strings.PrinterSettings"
+                                         @bind-Value="@PrinterSettingsVisible" />
+
+                            <MudCheckBox Color="@Color.Primary"
+                                         UncheckedColor="@Color.Default"
+                                         Label="@Strings.OpenDrawer"
+                                         @bind-Value="@DrawerVisible" />
+                        }
+
+                         <MudCheckBox Color="@Color.Primary"
+                                         UncheckedColor="@Color.Default"
+                                         Label="@Strings.Scanner"
+                                         @bind-Value="@ScannerVisible" />
+                    </MudStack>
+                </MudGrid>
+            </div>
+            <StoreUI.Pages.Pages.CommonComponents.LoaderComponent IsFullPageLoader="true" IsLoading="IsLoading"/>
+        </MudLayout>
+    </MudHidden>
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+        <center style="margin-top: 200px">
+            <MudText style="color: #007fab; font-weight: 700;" Typo="Typo.h4"> Small screen size view </MudText>
+            <MudText Typo="Typo.h6">This view is not supported in small screen size.</MudText>
+        </center>
+    </MudHidden>
+</MudBreakpointProvider>

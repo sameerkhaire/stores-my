@@ -1,0 +1,106 @@
+@using StoreUI.Pages.Pages.CommonComponents.QuantityAndPrice
+
+<style>
+
+    .history-header-title {
+        font-weight: 600;
+        font-size: 18px;
+        color: @AppColors.TextColor;
+    }
+
+    .history-header-subtitle {
+        font-weight: 400;
+        font-size: 16px;
+        color: @AppColors.GreyColor;
+    }
+
+
+    .history-root {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .history-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .side-divider {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+        margin: 0;
+    }
+
+    .history-loader {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .no-changelog-container {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        text-align: center;
+    }
+
+</style>
+
+<MudDrawer @bind-Open="@Open"
+           Anchor="Anchor.Right"
+           Overlay="true"
+           Elevation="1"
+           Width="350px"
+           Variant="DrawerVariant.Temporary">
+
+    <div class="history-root">
+
+        <!-- Header (NON scrollable) -->
+        <div class="history-header pa-4">
+            <MudStack Row="true"
+                      StretchItems="StretchItems.Start"
+                      AlignItems="AlignItems.Start">
+
+                <MudStack Spacing="1">
+                    <MudText Class="history-header-title">@Strings.ChangeLog</MudText>
+                    <MudText Class="history-header-subtitle">@ItemName</MudText>
+                </MudStack>
+
+                <StoreIconButton Icon="@AppIcons.Outlined.Close"
+                                 Color="Color.Secondary"
+                                 Size="Size.Small"
+                                 AriaLabel="@Strings.CloseDrawerHistory"
+                                 OnClick="@Close" />
+            </MudStack>
+        </div>
+
+        <div class="side-divider"></div>
+
+        <div class="history-body pa-4 pt-0">
+
+            @if (IsLoading)
+            {
+                <div class="history-loader">
+                    <LoaderComponent IsFullPageLoader="false" />
+                </div>
+            }
+            else if (QuantityAndPriceChangeLogModel is not null && QuantityAndPriceChangeLogModel.Count > 0)
+            {
+                <QuantityAndPriceHistoryComponent QuantityAndPriceChangeLogModel="@QuantityAndPriceChangeLogModel" />
+            }
+            else
+            {
+                <div class="no-changelog-container">
+                    <MudText>@Strings.NoChangeLogFound</MudText>
+                </div>
+            }
+
+        </div>
+    </div>
+</MudDrawer>

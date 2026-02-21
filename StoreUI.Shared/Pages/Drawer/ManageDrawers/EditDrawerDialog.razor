@@ -1,0 +1,120 @@
+﻿@using StoreUI.Pages.Pages.CommonComponents.Dialog
+
+<style>
+
+    .header-title {
+        font-weight: 700;
+        font-size: 16px;
+        color: @AppColors.TextColor;
+    }
+
+    .header-subtitle {
+        font-weight: 700;
+        font-size: 11px;
+        color: @AppColors.GreyColor;
+    }
+
+</style>
+
+<StoreDialog IsLoading="@IsLoading">
+
+    <!-- Header content -->
+    <HeaderContent>
+        <MudStack Row="true"
+                  StretchItems="StretchItems.Start"
+                  AlignItems="AlignItems.Center">
+
+            <!-- Title -->
+            <MudStack Spacing="1">
+                <MudText Class="header-title">@(Drawer.TerminalName)</MudText>
+                <MudText Class="header-subtitle">@(Drawer.UserName)</MudText>
+            </MudStack>
+
+            <!-- Edit Drawer Button -->
+            @if (CanEditDrawer)
+            {
+                <StoreButton AriaLabel="@Strings.EditDrawer"
+                             StartIcon="@AppIcons.Outlined.Edit"
+                             IconSize="Size.Small"
+                             OnClick="@EditAsync">@Strings.Edit</StoreButton>
+            }
+
+            <StoreIconButton Icon="@AppIcons.Outlined.Close"
+                             Color="Color.Secondary"
+                             AriaLabel="@Strings.CloseEditDrawer"
+                             Size="Size.Small"
+                             OnClick="@Close" />
+
+        </MudStack>
+    </HeaderContent>
+
+    <!-- Dialog content -->
+    <DialogContent>
+        <MudGrid Spacing="6">
+
+            <MudItem xs="12"
+                     sm="6"
+                     md="8">
+                <MudStack AlignItems="AlignItems.Stretch"
+                          Spacing="6">
+
+                    <!-- Drawer Transaction Summary -->
+                    <CascadingValue Value="BusyState">
+                        <DrawerTransactionSummary Drawer="@Drawer" />
+                    </CascadingValue>
+
+                    <!-- Cashier Section -->
+                    @if (Mode == EditDrawerDialogMode.Edit)
+                    {
+                        <CashierSection TillAmount="@CashierState.TillAmount"
+                                        RecordedCheck="@CashierState.RecordedCheck"
+                                        RecordedCash="@CashierState.RecordedCash"
+                                        RetainCashier="@CashierState.RetainCashier"
+                                        ReasonForChange="@CashierState.ReasonForChange"
+                                        ReasonForChangeErrorMessage="@_reasonForChangeError"
+                                        CashierStateChanged="@OnCashierStateChangedAsync" />
+                    }
+                </MudStack>
+            </MudItem>
+
+            <!-- Drawer Info -->
+            <MudItem xs="12"
+                     sm="6"
+                     md="4">
+                <DrawerInfoComponent Drawer="@Drawer" />
+            </MudItem>
+
+        </MudGrid>
+    </DialogContent>
+
+    <!-- Action content -->
+    <DialogActions>
+
+        <MudStack Row="true"
+                  Spacing="3"
+                  Justify="Justify.FlexEnd"
+                  AlignItems="AlignItems.Center">
+
+            @if (Mode == EditDrawerDialogMode.Edit)
+            {
+                <!-- Confirm Button -->
+                <StoreButton AriaLabel="@Strings.Confirm"
+                             Color="Color.Primary"
+                             OnClick="@ConfirmAsync">@Strings.Confirm</StoreButton>
+            }
+
+            <!-- Close Drawer button -->
+            @if (CanCloseDrawer && HasCloseDrawerPermission())
+            {
+                <StoreButton Color="Color.Tertiary"
+                             AriaLabel="@Strings.CloseDrawer"
+                             OnClick="@CloseDrawer">@Strings.CloseDrawer</StoreButton>
+            }
+
+            <!-- Cancel Button -->
+            <StoreButton Color="Color.Tertiary"
+                         AriaLabel="@Strings.Cancel"
+                         OnClick="@Close">@Strings.Cancel</StoreButton>
+        </MudStack>
+    </DialogActions>
+</StoreDialog>

@@ -1,0 +1,100 @@
+﻿
+<style>
+
+	.method-card-container {
+		padding: 12px;
+		background-color: @AppColors.HigherGray;
+		border-color: @AppColors.BorderGrayDisabled;
+		border-width: 1px;
+		border-radius: 4px;
+		cursor: pointer;
+	}
+
+		.method-card-container.active {
+			background-color: @AppColors.SecondaryGreen_9;
+			border-color: @AppColors.SecondaryGreen;
+		}
+
+	.method-icon-container {
+		background-color: @AppColors.LighterGray;
+		border-radius: 4px;
+		height: 36px;
+		width: 36px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+
+		.method-icon-container.active {
+			background-color: @AppColors.SecondaryGreen;
+		}
+
+	.method-icon {
+		fill: @AppColors.TextColor;
+	}
+
+		.method-icon.active {
+			fill: @AppColors.White;
+		}
+
+	.method-title {
+		font-size: 14px;
+		font-weight: 700;
+		color: @AppColors.TextColor;
+	}
+
+	.method-description {
+		font-size: 12px;
+		font-weight: 400;
+		color: @AppColors.TextColor;
+	}
+
+	.method-sub-description {
+		font-size: 12px;
+		font-weight: 400;
+		color: @AppColors.SecondaryGreen;
+	}
+
+</style>
+
+<MudStack Row="true"
+		  Class="@InnerContainerClass"
+		  AlignItems="AlignItems.Center"
+		  StretchItems="StretchItems.Middle"
+		  Spacing="4"
+		  @onclick="OnMethodSelect">
+
+	<!-- Icon -->
+	<MudPaper Elevation="0"
+			  Class="@InnerIconContainerClass">
+		<MudIcon Icon="@Icon"
+				 Size="Size.Small"
+				 Class="@InnerIconClass" />
+	</MudPaper>
+
+	<!-- Texts -->
+	<MudStack Spacing="1">
+
+		<MudText Class="method-title">@Title</MudText>
+
+		@if (!string.IsNullOrWhiteSpace(Description))
+		{
+			<MudText Class="method-description">@Description</MudText>
+		}
+
+		@if (!string.IsNullOrWhiteSpace(SubDescription))
+		{
+			<MudText Class="method-sub-description">@SubDescription</MudText>
+		}
+	</MudStack>
+
+	<!-- Arrow -->
+	@if(!string.IsNullOrWhiteSpace(EndIcon))
+	{
+		<MudIcon Icon="@EndIcon"
+				 Size="Size.Small"
+				 Style="fill: #647077" />
+	}
+
+</MudStack>

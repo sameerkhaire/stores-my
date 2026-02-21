@@ -1,0 +1,195 @@
+﻿@page "/appbarlayout"
+@using MudBlazor
+@inject IJSRuntime JSRuntime
+@using Common.resources
+@inject NavigationManager navigationManager
+
+<PageTitle>Store</PageTitle>
+<link rel="stylesheet" href="css/animation.css" />
+@code {
+    private string? _searchText;
+    private string? _appBarTitle = "Home";
+    private bool _isShowMenu = true;
+    private bool _isSearchActive = false;
+    private string? _placeHolderText;
+    private int _currentPlaceholderIndex = 0;
+    private Timer? _placeholderTimer;
+
+    private string[] _placeHolderTexts = new[]
+    {
+        AppStrings.SearchStoreItems,
+        AppStrings.SearchStoreItems, 
+        AppStrings.SearchStudentFees, 
+        AppStrings.SearchMealPayments, 
+        AppStrings.SearchEvents 
+    };
+
+    [Parameter]
+    public string? SearchText
+    {
+        get => _searchText;
+        set => _searchText = value;
+    }
+
+    [Parameter]
+    public string? AppBarTitle
+    {
+        get => _appBarTitle;
+        set => _appBarTitle = value;
+    }
+
+    [Parameter]
+    public bool IsShowMenu
+    {
+        get => _isShowMenu;
+        set => _isShowMenu = value;
+    }
+
+    [Parameter]
+    public bool IsSearchActive
+    {
+        get => _isSearchActive;
+        set => _isSearchActive = value;
+    }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        StartPlaceholderTimer();
+    }
+
+    private void StartPlaceholderTimer()
+    {
+        _placeholderTimer = new Timer(ChangePlaceHolderText, null, 0, 2000);
+    }
+
+    private void ChangePlaceHolderText(object? state)
+    {
+        _currentPlaceholderIndex = (_currentPlaceholderIndex + 1) % _placeHolderTexts.Length;
+        _placeHolderText = _placeHolderTexts[_currentPlaceholderIndex];
+        InvokeAsync(StateHasChanged); // Notify Blazor to re-render the component
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+    }
+
+    public void OnClickOfMenuIcon(bool isShowMenu, string appBarTitle, string navigationPath)
+    {
+        _isShowMenu = isShowMenu;
+        _appBarTitle = appBarTitle;
+        navigationManager.NavigateTo(navigationPath);
+    }
+
+    private void OnClickOfSearchIcon()
+    {
+        IsSearchActive = !IsSearchActive;
+    }
+
+    public async void OnBackClick()
+    {
+        await JSRuntime.InvokeVoidAsync("history.back");
+    }
+}
+<style>
+    /* Custom style for submenu with triangle tip */
+    .submenu {
+        position: relative;
+    }
+
+        .submenu::before {
+            content: "";
+            position: absolute;
+            top: -10px; /* Adjust this value to position the triangle */
+            left: 10px; /* Adjust to align the triangle with the parent menu item */
+            border-width: 10px;
+            border-style: solid;
+            border-color: transparent transparent #ffffff transparent;
+        }
+</style>
+
+<MudBreakpointProvider>
+
+
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+        <MudGrid Spacing="1">
+            <MudItem xs="12">
+                <MudStack Row="false">
+                    <MudAppBar Color="Color.Primary" Fixed="true">
+                        <MudStack StretchItems="StretchItems.End" AlignItems="AlignItems.Center" Row="true" Spacing="2" Justify="Justify.Center">
+                            @if (_isShowMenu)
+                            {
+                                <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@OnBackClick" />
+                            }
+                            else
+                            {
+                                <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Color="Color.Inherit" Edge="Edge.Start" OnClick="@OnBackClick" />
+                            }
+                            <MudText Typo="Typo.h6" Color="Color.Tertiary">@_appBarTitle?.ToUpper()</MudText>
+                        </MudStack>
+                        <MudSpacer />
+                        <MudStack StretchItems="StretchItems.End" AlignItems="AlignItems.Center" Row="true" Spacing="4" Justify="Justify.Center">
+                            <MudTextField Style="background-color: #FFFFFF; border-radius: 4px; padding: 6px; height: 38px; min-width: 300px" @bind-Value="@SearchText" Placeholder="@_placeHolderText" AdornmentColor="Color.Primary" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Underline="false" />
+                            <MudMenu Icon="@Icons.Material.Outlined.Settings" Color="Color.Tertiary" IconColor="Color.Tertiary" AnchorOrigin="Origin.BottomCenter" TransformOrigin="Origin.TopRight">
+                                <MudText Style="margin-top: 14px; margin-left: 14px; color: #929292; font-weight: bold; font-size: 12px; min-width: 200px">Settings</MudText>
+                                <MudMenuItem OnClick="@(()=> OnClickOfMenuIcon(false, "Settings", "/buttonlistinglayout"))">Button Layouts</MudMenuItem>
+                                <MudMenuItem OnClick="@(()=> OnClickOfMenuIcon(false, "Settings", "/underdevelopment"))">Screen Layouts</MudMenuItem>
+                                <MudMenuItem OnClick="@(()=> OnClickOfMenuIcon(false, "Settings", "/underdevelopment"))">Manage stores</MudMenuItem>
+                                <MudMenuItem OnClick="@(()=> OnClickOfMenuIcon(false, "Settings", "/underdevelopment"))">Setting 4</MudMenuItem>
+                            </MudMenu>
+                        </MudStack>
+                    </MudAppBar>
+                    <MudProgressLinear Color="Color.Secondary" Indeterminate="false" Value="100" Min="0" Max="100" />
+                </MudStack>
+            </MudItem>
+        </MudGrid>
+    </MudHidden>
+
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+        <MudGrid Spacing="1">
+            <MudItem xs="12">
+                <MudStack Row="false">
+                    <MudAppBar Color="Color.Primary" Fixed="true" Elevation="0">
+                        <MudStack StretchItems="StretchItems.End" AlignItems="AlignItems.Center" Row="true" Spacing="2" Justify="Justify.Center">
+
+                            @if (_isSearchActive)
+                            {
+                                <MudTextField @bind-Value="@SearchText" Style="color: #FFFFFF" AdornmentColor="Color.Tertiary" OnAdornmentClick="@OnClickOfSearchIcon" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Close" Underline="false" Placeholder="@_placeHolderText" />
+                            }
+                            else
+                            {
+                                @if (_isShowMenu)
+                                {
+                                    <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@OnBackClick" />
+                                }
+                                else
+                                {
+                                    <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Color="Color.Inherit" Edge="Edge.Start" OnClick="@OnBackClick" />
+                                }
+                                <MudText Typo="Typo.h6" Color="Color.Tertiary">@_appBarTitle?.ToUpper()</MudText>
+                            }
+                        </MudStack>
+                        @if (!_isSearchActive)
+                        {
+                            <MudSpacer />
+                            <MudStack StretchItems="StretchItems.End" AlignItems="AlignItems.Center" Row="true" Spacing="0" Justify="Justify.Center">
+                                @* <MudTextField Style="background-color: #FFFFFF; border-radius: 4px; padding: 6px; height: 38px; min-width: 300px" @bind-Value="@SearchText" Placeholder="@_placeHolderText" AdornmentColor="Color.Primary" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Underline="false" /> *@
+                                <MudIconButton Icon="@Icons.Material.Rounded.Search" Size="Size.Medium" Color="Color.Tertiary" OnClick="@OnClickOfSearchIcon" />
+                                <MudMenu Icon="@Icons.Material.Outlined.Settings" Color="Color.Tertiary" IconColor="Color.Tertiary" AnchorOrigin="Origin.BottomCenter" TransformOrigin="Origin.TopRight">
+                                    <MudText Style="margin-top: 14px; margin-left: 14px; color: #929292; font-weight: bold; font-size: 12px; min-width: 200px">Settings</MudText>
+                                    <MudMenuItem OnClick="@(()=> OnClickOfMenuIcon(false, "Settings", "/buttonlistinglayout"))">Button Layouts</MudMenuItem>
+                                    <MudMenuItem OnClick="@(()=> OnClickOfMenuIcon(false, "Settings", "/underdevelopment"))">Screen Layouts</MudMenuItem>
+                                    <MudMenuItem OnClick="@(()=> OnClickOfMenuIcon(false, "Settings", "/underdevelopment"))">Manage stores</MudMenuItem>
+                                    <MudMenuItem OnClick="@(()=> OnClickOfMenuIcon(false, "Settings", "/underdevelopment"))">Setting 4</MudMenuItem>
+                                </MudMenu>
+                            </MudStack>
+                        }
+                    </MudAppBar>
+                    <MudProgressLinear Color="Color.Secondary" Indeterminate="false" Value="100" Min="0" Max="100" />
+                </MudStack>
+            </MudItem>
+        </MudGrid>
+    </MudHidden>
+
+</MudBreakpointProvider>

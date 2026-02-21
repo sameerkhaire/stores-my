@@ -1,0 +1,112 @@
+@using StoresUI.Shared
+@using Strings = StoresUI.Shared.Resources.Strings
+@using StoreUI.Pages.Pages.Drawer.Tabs
+@using StoreUI.Pages.Pages.Drawer.Denomination
+
+<style>
+
+    .center-vertical {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        align-self: center;
+    }
+
+    .other-payment-container-style {
+        padding: 8px;
+        border-radius: 4px;
+        border-width: 1px;
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.HigherGray;
+    }
+
+    .other-payment-text-style {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .other-payment-chip-style {
+        color: @AppColors.TextColor;
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .other-payment-chip-text-style {
+        font-size: 12px;
+        font-weight: 600;
+        color: @AppColors.TextColor;
+    }
+
+</style>
+
+<MudGrid Spacing="3"
+         Class="center-vertical">
+
+    <!-- Other Payment Modes -->
+    <MudItem xs="12">
+        <MudStack Row="true"
+                  Spacing="3"
+                  AlignItems="AlignItems.Center"
+                  Justify="Justify.FlexStart">
+
+            <!-- Cards Info -->
+            @if (CloseDrawerDataState.HasCards)
+            {
+                <MudPaper Outlined="true"
+                          Class="other-payment-container-style">
+                    <MudStack Row="true"
+                              AlignItems="AlignItems.Center"
+                              Justify="Justify.Center"
+                              Spacing="1">
+                        <MudText Class="other-payment-text-style">@Strings.Cards</MudText>
+                        @*<MudChip T="int" Class="other-payment-chip-style">
+                            <MudText Class="other-payment-chip-text-style">@(SalesCloseDrawerData!.Cards.Count)</MudText>
+                        </MudChip>*@
+                        <MudChip T="int" Class="other-payment-chip-style">
+                            <MudText Class="other-payment-chip-text-style">@GetSalesCardsTotal()</MudText>
+                        </MudChip>
+                    </MudStack>
+                </MudPaper>
+            }
+
+            <!-- Source Account Info -->
+            @if (CloseDrawerDataState.HasSourceAccounts)
+            {
+                <MudPaper Outlined="true"
+                          Class="other-payment-container-style">
+                    <MudStack Row="true"
+                              AlignItems="AlignItems.Center"
+                              Justify="Justify.Center"
+                              Spacing="1">
+                        <MudText Class="other-payment-text-style">@Strings.SourceAccount</MudText>
+                        @*<MudChip T="int" Class="other-payment-chip-style">
+                            <MudText
+                                Class="other-payment-chip-text-style">@(CloseDrawerData!.SourceAccounts.Count)</MudText>
+                        </MudChip>*@
+                        <MudChip T="int" Class="other-payment-chip-style">
+                            <MudText Class="other-payment-chip-text-style">@GetSalesSourceAccountTotal()</MudText>
+                        </MudChip>
+                    </MudStack>
+                </MudPaper>
+            }
+        </MudStack>
+    </MudItem>
+
+    <!-- Tabs -->
+    <MudItem xs="12">
+        <AppTabs KeepTabsAlive="true">
+            <TabItem Text="@Strings.Cash"
+                     BadgeData="@GetRecordedCashTotal()">
+                <CloseDrawerCashComponent Title="@Strings.ClosingAmount"
+                                          OnAmountChanged="OnCashDataChanged"/>
+            </TabItem>
+            <TabItem Text="@Strings.Check"
+                     BadgeData="@GetRecordedChecksTotal()">
+                <CheckDrawerComponent Checks="@(CloseDrawerDataState.SalesCloseDrawerData!.Checks)"
+                                      OnCheckSelectionChanged="OnCheckSelections"/>
+            </TabItem>
+        </AppTabs>
+    </MudItem>
+
+</MudGrid>

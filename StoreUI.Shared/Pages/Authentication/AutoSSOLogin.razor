@@ -1,0 +1,44 @@
+﻿@attribute [Route(Routes.Auth.AutoSSOLogin)]
+@using StoreInterface.Models.Auth
+@inherits StoreUI.Pages.Pages.Base.NonAuthPageBase
+
+<style>
+    .root-layout-div-style {
+        height: 100vh;
+        width: 100vw;
+        align-content: center;
+    }
+</style>
+
+<div class="root-layout-div-style">
+    <MudStack Spacing="6" AlignItems="AlignItems.Center" Justify="Justify.Center">
+        <MudImage Src="@AppIcons.ImageAssets.StoreWebLogoPath"
+                  Fluid="true"
+                  Width="180"
+                  Height="72"
+                  ObjectFit="@ObjectFit.Cover"
+                  ObjectPosition="ObjectPosition.Center" />
+        <MudProgressCircular Color="Color.Secondary" Size="Size.Large" Indeterminate="true" StrokeWidth="4" />
+    </MudStack>
+</div>
+
+@code
+{
+    protected override async Task OnStoreInitializedAsync()
+    {
+        await base.OnStoreInitializedAsync();
+        var request = new SsoGetRequest();
+        request.TenantId = TerminalData.LocalTerminalConfig.TenantId;
+        var result = await TerminalData.DataApi.SsoGet(request);
+        if (result.IsSuccess && result.Data != null)
+        {
+            var ssoUrl = result.Data.NoHintUrl;
+            NavigateTo(ssoUrl, replace: true);
+        }
+        else
+        {
+            await ShowDialog(Strings.LoginFailed, Strings.AutoSSOLoginErrorMsg, false, Strings.Ok, null);
+            NavigateTo(Routes.Auth.Login, replace: true);
+        }
+    }
+}

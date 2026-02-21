@@ -1,0 +1,53 @@
+﻿@using MudBlazor
+@using MudBlazor.Utilities
+<style>
+    .label-gray-color{
+        color: @AppColors.HintGray;
+    }
+    .value-wrap-style{
+        white-space: normal;
+        word-break: break-word;
+    }
+</style>
+<MudStack Row="false" Spacing="0" Class="@ComponentClass">
+    <MudText Class="@LabelClass">@Title</MudText>
+    <MudText Class="@ValueClass">@Value</MudText>
+</MudStack>
+@code {
+
+    [Parameter]
+    public string Class { get; set; } = string.Empty;
+
+    [Parameter]
+    public string TitleClass { get; set; } = string.Empty;
+
+    [Parameter]
+    public string DataClass { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Value { get; set; } = string.Empty;
+
+    private string LabelClass =>
+        new CssBuilder()
+            .AddClass("font-14-weight-400", TitleClass.Length == 0)
+            .AddClass("label-gray-color", TitleClass.Length == 0)
+            .AddClass(TitleClass, TitleClass.Length > 0)
+            .ToString();
+
+    private string ValueClass =>
+        new CssBuilder()
+            .AddClass("font-16-weight-400", DataClass.Length == 0)
+            .AddClass("value-wrap-style")
+            .AddClass(DataClass, DataClass.Length > 0)
+            .ToString();
+
+    private string ComponentClass =>
+        new CssBuilder()
+            .AddClass(Class, Class.Length > 0)
+            .AddClass("py-2", Class.Length == 0)
+            .ToString();
+
+}

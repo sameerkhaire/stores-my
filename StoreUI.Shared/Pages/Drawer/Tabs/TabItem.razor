@@ -1,0 +1,96 @@
+@using StoresUI.Shared
+
+<style>
+
+    .tab-container-flexible {
+        display: flex;
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: 0;
+        min-width: 0;
+        flex-wrap: nowrap;
+    }
+
+    .tab-container-scrollable {
+        display: flex;
+        flex-grow: 0;
+        flex-shrink: 0;
+        flex-wrap: nowrap;
+    }
+
+    .tab-inactive-text-style {
+        font-size: 16px;
+        font-weight: 700;
+        text-transform: none;
+        color: @AppColors.LighterBlack;
+        max-lines: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .tab-active-text-style {
+        font-size: 16px;
+        font-weight: 700;
+        text-transform: none;
+        color: @AppColors.SecondaryGreen;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .tab-badge-style {
+        background-color: @AppColors.BackgroundGrey;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .tab-inactive-slider-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+        width: 100%;
+    }
+
+    .tab-active-slider-style {
+        background-color: @AppColors.SecondaryGreen;
+        height: 2px;
+        width: 100%;
+    }
+
+    .tab-button-style {
+        border-radius: 0;
+    }
+    
+    .tab-button-content-style {
+        min-height: 42px;
+    }
+
+</style>
+
+<MudStack Class="@(FitToWidth ? "tab-container-flexible" : "tab-container-scrollable")"
+          Spacing="0">
+
+    <!-- Tab Button -->
+    <MudButton Variant="Variant.Text"
+               Class="tab-button-style"
+               OnClick="HandleClick">
+        <MudStack Row="true"
+                  Spacing="1"
+                  Class="tab-button-content-style"
+                  AlignItems="AlignItems.Center"
+                  Justify="Justify.Center">
+            <MudText Class="@(IsActive ? "tab-active-text-style" : "tab-inactive-text-style")">@Text</MudText>
+
+            @if (!string.IsNullOrEmpty(BadgeData))
+            {
+                <MudChip T="string"
+                         Class="tab-badge-style"
+                         Value="@BadgeData"/>
+            }
+        </MudStack>
+    </MudButton>
+
+    <!-- Slider -->
+    <div class="@(IsActive ? "tab-active-slider-style" : "tab-inactive-slider-style")"></div>
+
+</MudStack>

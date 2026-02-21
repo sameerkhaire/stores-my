@@ -1,0 +1,79 @@
+﻿@page "/addbutton"
+@using MudBlazor
+@using Common.resources
+@using System.ComponentModel.DataAnnotations
+@using Common.models;
+
+<MudLayout Style="background:#ffffff;">
+    <MudText Class="margin-left font-size-12 font-weight-bold">Button Layout Configuration</MudText>
+    <MudDivider Class="margin-left custom-divider" Color="@Color.Secondary" Indeterminate="false" Value="100" Min="0" Max="100" />
+
+    <div class="margin-left" Style="margin-top:10px;">
+        <StoreTextField IsCompulsary="true"
+                        @bind-Value="@Name"
+                        Lines="1"
+                        Label="@AppStrings.ButtonLayoutNameHint"
+                        TopLabel="@AppStrings.Name"
+                        Margin="Margin.Dense"
+                        IsError="@IsValidateName"
+                        ErrorMessage="@ErrorName"
+                        />
+    </div>
+
+    <div class="margin-left" style="margin-top:10px;">
+        <StoreTextField Value="@Description"
+                        Lines="1"
+                        Label="@AppStrings.DescriptionAboutButtonLayout"
+                        TopLabel="@AppStrings.Description"
+                        Margin="Margin.Dense"
+                        IsError="@IsValidateDesc"
+                        ErrorMessage="@ErrorDescription"
+                        />
+    </div>
+
+    <MudCheckBox Style="margin-top:10px;" Class="margin-bottom font-size-20" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@ShowImage">
+        <MudText Class="font-size-20">@AppStrings.ShowImageButton</MudText>
+    </MudCheckBox>
+
+    <MudCheckBox Class="margin-bottom font-size-20" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@ShowPrice">
+        <MudText Class="font-size-20">@AppStrings.ShowPriceButton</MudText>
+    </MudCheckBox>
+
+    <MudCheckBox Class="margin-bottom font-size-20" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@AdditionalInfo">
+        <MudText Class="font-size-20">@AppStrings.ShowAdditionalInfoButton</MudText>
+    </MudCheckBox>
+
+    <MudCheckBox Class="margin-bottom font-size-20" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@AddButton">
+        <MudText Class="font-size-20">@AppStrings.ShowAddButton</MudText>
+    </MudCheckBox>
+
+    <MudCheckBox Class="margin-bottom font-size-20" Dense="true" Color="@Color.Secondary" UncheckedColor="Color.Primary" @bind-Value="@ItemName">
+        <MudText Class="font-size-20">@AppStrings.ShowItemNameButton</MudText>
+    </MudCheckBox>
+</MudLayout>
+
+<style>
+    .margin-left {
+        margin-left: 5px;
+        margin-right: 5px;
+    }
+
+    .margin-bottom {
+        margin-top: 5px; /* Reduced top margin for compactness */
+        margin-bottom: 5px; /* Reduced bottom margin for compactness */
+    }
+
+    .custom-divider {
+        background-color: #3CBEAE; /* Custom color */
+        height: 2px; /* Set height if needed */
+    }
+
+    .font-size-20 {
+        font-size: 10px; /* Set font size to 10px */
+    }
+
+    .font-size-12 {
+        font-size: 12px;
+    }
+</style>
+

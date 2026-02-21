@@ -1,0 +1,117 @@
+﻿@using StoresUI.Shared.Extensions
+
+<style>
+
+    .step-item {
+        position: relative;
+        display: flex;
+        align-items: flex-start; /* top align text block */
+        gap: 16px;
+        padding-bottom: 24px;
+    }
+
+    .step-item.last {
+        padding-bottom: 0; /* no extra gap after last; so previous line ends at its top */
+    }
+
+    /* Vertical connector (all except last) */
+    .step-item.with-connector::before {
+        content: '';
+        position: absolute;
+        left: calc(28px / 2);
+        top: calc(28px + 8px);
+        width: 1px;
+        height: calc(100% - 28px - (8px * 2)); /* includes bottom padding so it reaches next circle */
+        background: @AppColors.SurfaceBorderGray;
+        transform: translateX(-50%);
+        z-index: 0;
+    }
+
+    .step-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: @AppColors.BlueColorHighTransparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 1;
+    }
+
+    .step-icon.active {
+        background: @AppColors.SecondaryGreen_9;
+    }
+
+    .inner-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: @AppColors.IntenseGrey;
+    }
+
+    .inner-dot.active {
+        background: @AppColors.SecondaryIntenseGreen;
+    }
+
+    .content-container {
+        display: flex;
+        flex-direction: column;
+        row-gap: 4px;
+        margin-top: 0; /* ensure top aligns with top of icon */
+    }
+
+    .cashier-font {
+        font-weight: 700;
+        font-size: 14px;
+        color:@AppColors.TextColor;
+    }
+
+    .timeline-font {
+        font-weight: 600;
+        font-size: 14px;
+        color:@AppColors.HintGray;
+    }
+
+    .change-reason-font {
+        font-weight: 600;
+        font-size: 14px;
+        color:@AppColors.TextColor;
+    }
+
+    .date-time-font {
+        font-weight: 400;
+        font-size: 12px;
+        color:@AppColors.HintGray;
+    }
+
+</style>
+
+<div>
+
+    @foreach (var history in Drawer.History)
+    {
+        <div class="@StepItemClass(history)">
+
+            <!-- Icon -->
+            <div class="@StepIconClass(history)">
+                <span class="@InnerDotClass(history)"></span>
+            </div>
+
+            <!-- Content -->
+            <div class="content-container">
+                <MudText Class="cashier-font">@(history.UserName.IfNullOrWhiteSpace("-"))</MudText>
+                <MudText Class="timeline-font">@FormatTimelineMessage(history)</MudText>
+
+                @if(!string.IsNullOrWhiteSpace(history.Note))
+                {
+                    <MudText Class="change-reason-font">@(history.Note.IfNullOrWhiteSpace("-"))</MudText>
+                }
+
+                <MudText Class="date-time-font">@FormatDateTime(history.StatusDate)</MudText>
+            </div>
+        </div>
+    }
+
+</div>

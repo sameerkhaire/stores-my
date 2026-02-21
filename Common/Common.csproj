@@ -1,0 +1,77 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Services\**" />
+    <Content Remove="Services\**" />
+    <EmbeddedResource Remove="Services\**" />
+    <None Remove="Services\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="resources\AppStrings.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Routes.razor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Components\ButtonLayoutConfiguration.razor.css" />
+    <None Remove="Components\StoreTextField.razor.css" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="wwwroot\ThemeSettings.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Components\ButtonLayoutConfiguration.razor.css" />
+    <Content Include="Components\StoreTextField.razor.css" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="wwwroot\fonts\NunitoSans-Black.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-BlackItalic.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-Bold.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-BoldItalic.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-ExtraBold.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-ExtraBoldItalic.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-ExtraLight.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-ExtraLightItalic.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-Italic.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-Light.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-LightItalic.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-Regular.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-SemiBold.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-SemiBoldItalic.ttf" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Couchbase.Extensions.DependencyInjection" Version="3.6.3" />
+    <PackageReference Include="CouchbaseNetClient" Version="3.6.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.8" />
+    <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.2.0" />
+    <PackageReference Include="MudBlazor" Version="7.8.0" />
+    <PackageReference Include="MudBlazor.ThemeManager" Version="2.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="NewFolder\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StoresUI.Shared\StoresUI.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

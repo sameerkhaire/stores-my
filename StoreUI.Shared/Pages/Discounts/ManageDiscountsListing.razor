@@ -1,0 +1,210 @@
+﻿@attribute [Route(Routes.NavRoutes.Discount)]
+
+@using MudBlazor
+@using StoreUI.Pages.Navigation
+@using StoreUI.Pages.Pages.CommonComponents
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+    .table-row {
+        align-content: center;
+        padding: 4px 16px !important;
+        background-color: @AppColors.White;
+    }
+
+    .table-head {
+        font-weight: bold !important;
+        align-content: center !important;
+        background-color: @AppColors.TableHeaderGray;
+    }
+
+    .active-status-text-style {
+        width: fit-content;
+        border-radius: 32px;
+        color: @AppColors.FeedbackTextPositveIntense;
+        background-color: @AppColors.FeedbackBackgroundColor;
+    }
+
+    .expired-status-text-style {
+        width: fit-content;
+        border-radius: 32px;
+        color: @AppColors.Red01;
+        background-color: @AppColors.RedBadgeBackground;
+    }
+
+    .future-status-text-style {
+        width: fit-content;
+        border-radius: 32px;
+        color: @AppColors.IntenseGrey;
+        background-color: @AppColors.BlueColorHighTransparent;
+    }
+
+    .mud-icon-root {
+        padding: 0px !important;
+    }
+
+    .desc-text-style{
+        width: 180px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: @AppColors.HintGray;
+    }
+</style>
+
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert>
+        <MudLayout Class="screen-background-style no-print">
+            <div class="screen-white-card-style">
+                <MudGrid Spacing="0" Class="center-vertical">
+                    <MudItem xs="6">
+                        <MudText Typo="Typo.h5" Style="font-weight: bold">@Strings.ManageCartDiscounts</MudText>
+                    </MudItem>
+                    @if (DiscountApi.HasPermission(Permission.DiscountCreate))
+                    {
+                        <MudItem xs="6" Class="d-flex justify-end">
+                            <StoreButton OnClick="@OnClickOfAddDiscount"
+                                         AriaLabel="@Strings.AddCartDiscount"
+                                         StartIcon="@AppIcons.Outlined.Plus">
+                                @Strings.AddCartDiscount
+                            </StoreButton>
+                        </MudItem>
+                    }
+                    <MudItem xs="12">
+                        <div class="div-divider-style mb-4 mt-2" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <div style="width:300px;" class="align-content-end">
+                            <SearchField Immediate
+                                         FullWidth="false"
+                                         Placeholder="@Strings.SearchText"
+                                         Variant="MudBlazor.Variant.Outlined"
+                                         SearchTextChanged="@OnSearchTextChanged"
+                                         IsShowProgressIndicator="@GetIsShowLoader()" />
+                        </div>
+                    </MudItem>
+                    @if (DiscountApi.Discounts.Count > 0)
+                    {
+                        <MudItem xs="12">
+                            <MudTable Dense
+                                      Hover
+                                      MultiSelection="false"
+                                      Bordered="false"
+                                      Striped="false"
+                                      RowClass="table-row"
+                                      Class="box-border-style"
+                                      CurrentPage="@CurrentPage"
+                                      Items="@DiscountApi.Discounts">
+
+                                <HeaderContent>
+                                    <MudTh Class="table-head font-16-weight-700 align-self-center">
+                                        @Strings.DiscountName
+                                    </MudTh>
+                                    <MudTh Class="table-head font-16-weight-700 align-self-center">
+                                        @Strings.Summary
+                                    </MudTh>
+                                    <MudTh Class="table-head align-self-center">
+                                        <MudStack Row="false" Spacing="0">
+                                            <MudText Class="font-16-weight-700">@Strings.Start</MudText>
+                                            <MudText Class="font-16-weight-700">@Strings.DateTimeWithAndSign</MudText>
+                                        </MudStack>
+                                    </MudTh>
+                                    <MudTh Class="table-head align-self-center">
+                                        <MudStack Row="false" Spacing="0">
+                                            <MudText Class="font-16-weight-700">@Strings.Expiration</MudText>
+                                            <MudText Class="font-16-weight-700">@Strings.DateTimeWithAndSign</MudText>
+                                        </MudStack>
+                                    </MudTh>
+                                    <MudTh Class="table-head font-16-weight-700 align-self-center">
+                                        @Strings.Status
+                                    </MudTh>
+                                    <MudTh Class="table-head font-16-weight-700 align-self-center">
+                                        @Strings.Actions
+                                    </MudTh>
+                                </HeaderContent>
+
+                                <RowTemplate>
+                                    <MudTd Class="table-row" Style="width: 20%;">
+                                        <Column Spacing="0">
+                                            <MudText Class="font-14-weight-400">@context.Name</MudText>
+                                            <MudText Class="font-12-weight-400 desc-text-style">@context.Description</MudText>
+                                        </Column>
+                                    </MudTd>
+                                    <MudTd Class="table-row" Style="width: 40%;">
+                                        <MudText Class="font-14-weight-400">@context.Summary</MudText>
+                                    </MudTd>
+                                    <MudTd Class="table-row" Style="width: 15%;">
+                                        <MudText Class="font-14-weight-400">@DiscountApi.GetLocalDateTime(context.StartDate)</MudText>
+                                    </MudTd>
+                                    <MudTd Class="table-row" Style="width: 15%;">
+                                        <MudText Class="font-14-weight-400">@DiscountApi.GetLocalDateTime(context.EndDate)</MudText>
+                                    </MudTd>
+                                    <MudTd Class="table-row" Style="width: 10%;">
+                                        <MudText Class="@(DiscountApi.GetStatusStyle(context))">@DiscountApi.GetStatusOfDiscount(context)</MudText>
+                                    </MudTd>
+                                    <MudTd Class="table-row" Style="width: fit-content;">
+                                        <Row Spacing="0" AlignItems="@AlignItems.Center">
+                                            <StoreIconButton AriaLabel="@Buttons.View" Icon="@Icons.Material.Outlined.Visibility" Color="Color.Primary" OnClick="@(() => OnClickOfViewDiscount(context))" />
+                                            @if (DiscountApi.HasPermission(Permission.DiscountEdit))
+                                            {
+                                                <StoreIconButton AriaLabel="@Buttons.Edit" Size="@Size.Medium" Icon="@AppIcons.Outlined.Edit" Color="Color.Primary" OnClick="@(() => OnClickOfEditDiscount(context))" />
+                                            }
+                                            @if (DiscountApi.HasPermission(Permission.DiscountDelete))
+                                            {
+                                                <StoreIconButton AriaLabel="@Buttons.Delete" Size="@Size.Medium" Icon="@AppIcons.Outlined.Delete" Color="Color.Error" Style="@GetDeleteIconStyle()" OnClick="@(() => OnClickOfDeleteDiscount(context))" />
+                                            }
+                                            <StoreSwitch T="bool"
+                                                         AriaLabel="@Buttons.ActiveInactiveSwitch"
+                                                         Class="ml-3"
+                                                         Value="@context.Active"
+                                                         ThumbIcon="@(context.Active? AppIcons.Outlined.Check : null)"
+                                                         Disabled="@(!DiscountApi.HasPermission(Permission.DiscountEdit))"
+                                                         ValueChanged="@((value) => OnDiscountSwitchChange(value, context))" />
+                                        </Row>
+                                    </MudTd>
+                                </RowTemplate>
+
+                            </MudTable>
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudPagination ShowPreviousButton="true"
+                                           ShowNextButton="true"
+                                           Style="display:flex;place-content:center;margin:10px 10px 20px 10px;"
+                                           Color="Color.Secondary"
+                                           BoundaryCount="1"
+                                           MiddleCount="3"
+                                           Variant="MudBlazor.Variant.Text"
+                                           Count="NumberOfPages"
+                                           Selected="CurrentPage"
+                                           ShowPageButtons="true"
+                                           SelectedChanged="@PageChanged" />
+                        </MudItem>
+                    }
+                    else
+                    {
+                        <MudItem xs="12">
+                            <MudItem xs="12">
+                                <MudStack Row="false" Class="center-horizontal center-vertical py-10 o-70" Style="height: 70vh">
+                                    <MudImage Alt="@Labels.DiscountTag" Src="@AppStrings.DiscountIconPath" Height="36" Width="36" />
+                                    <MudText Typo="Typo.h5" Style="width: 500px;" Align="Align.Center">@Strings.NoDiscountsFound</MudText>
+                                </MudStack>
+                            </MudItem>
+                        </MudItem>
+                    }
+                </MudGrid>
+            </div>
+        </MudLayout>
+        @if (IsLoading)
+        {
+            <LoaderComponent IsFullPageLoader="true" />
+        }
+    </MudHidden>
+
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert>
+        <center style="margin-top: 200px">
+            <MudText style="color: #007fab; font-weight: 700;" Typo="Typo.h4"> Small screen size view </MudText>
+            <MudText Typo="Typo.h6">This view is not supported in small screen size.</MudText>
+        </center>
+    </MudHidden>
+</MudBreakpointProvider>
+

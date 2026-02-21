@@ -1,0 +1,96 @@
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+
+<style>
+
+    .drawer-card-style {
+        padding: 24px;
+        border-radius: 4px;
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.HigherGray;
+        display: flex;
+        align-items:flex-start;
+        height: 100%;
+        width: 100%;
+        cursor: pointer;
+    }
+
+        .drawer-card-style:disabled {
+            cursor: not-allowed !important;
+            pointer-events: auto !important;
+            border-color: @AppColors.BorderColor !important;
+        }
+
+    .title-label-style {
+        font-size: 16px;
+        font-weight: 700;
+        text-align: start;
+        color: @AppColors.TextColor;
+    }
+
+    .title-disabled-label-style {
+        font-size: 16px;
+        font-weight: 700;
+        text-align: start;
+        color: @AppColors.DisabledTextColor;
+    }
+
+    .description-label-style {
+        font-size: 12px;
+        font-weight: 400;
+        text-align: start;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .description-disabled-label-style {
+        font-size: 12px;
+        font-weight: 400;
+        text-align: start;
+        color: @AppColors.DisabledTextColor;
+    }
+
+    .drawer-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+    }
+
+</style>
+
+<MudButton Disabled="@(!IsEnable)"
+           Class="@DrawerCardClass"
+           Variant="Variant.Outlined"
+           Ripple="@IsEnable"
+           aria-label="@Title"
+           OnClick="OnDrawerClick">
+    <MudGrid Spacing="2"
+             Justify="Justify.FlexStart">
+
+        <!-- Drawer title and description -->
+        <MudItem xs="9">
+            <MudStack Spacing="1">
+                <MudText Class="@(IsEnable ? "title-label-style" : "title-disabled-label-style")">@Title</MudText>
+                <MudText Class="@(IsEnable ? "description-label-style" : "description-disabled-label-style")">@Description</MudText>
+            </MudStack>
+        </MudItem>
+
+        <!-- Button -->
+        <MudItem xs="3" Class="d-flex justify-end">
+            <MudIcon Icon="@(IsEnable? EndIcon : AppIcons.GetColoredSvg(EndIcon, AppColors.PrimaryDisabled))"
+                     Size="Size.Large" />
+        </MudItem>
+
+        <!-- Extra Information -->
+        @if (!string.IsNullOrEmpty(ExtraInfoLabel))
+        {
+            <MudItem xs="12">
+                <div class="drawer-divider-style my-2"></div>
+            </MudItem>
+
+            <MudItem xs="12">
+                <MudText Class="description-label-style">@ExtraInfoLabel</MudText>
+            </MudItem>
+        }
+
+    </MudGrid>
+</MudButton>

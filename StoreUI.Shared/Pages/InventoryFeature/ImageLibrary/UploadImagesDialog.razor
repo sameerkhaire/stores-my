@@ -1,0 +1,215 @@
+@using Common.Utility.Models.ScreenLayoutModels
+@using EmbeddedApiInterface.Service
+@using Microsoft.AspNetCore.Components
+@using MudBlazor
+@using StoreUI.Pages.Pages.CommonComponents.Inventory
+@using StoreApi
+@using StoreInterface.Models.Image
+@using StoresUI.Shared.Utils
+@using System.Security.Cryptography
+
+<style>
+    .dlg-root {
+        padding: 12px 16px 18px;
+        width: 680px;
+        max-width: 92vw;
+    }
+
+    .dlg-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .dlg-divider {
+        height: 1px;
+        background: #E6E8EB;
+        margin: 10px 0 16px 0;
+    }
+
+    .drop-wrap {
+        padding: 0;
+    }
+
+    .progress-card {
+        margin-top: 16px;
+        border: 1px solid #E5E7EA;
+        border-radius: 8px;
+        padding: 10px 12px;
+    }
+
+    .row {
+        display: flex;
+        align-items: center;
+    }
+
+    .dlg-footer {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 16px;
+    }
+</style>
+
+<CascadingValue Value="this">
+    <div class="dlg-root">
+        <div class="dlg-header">
+            <MudText Typo="Typo.h6" Style="font-weight: bold">@Strings.UploadImages</MudText>
+            <MudIconButton Icon="@Icons.Material.Filled.Close" OnClick="@Close" />
+        </div>
+        <div class="dlg-divider" />
+
+        <div class="drop-wrap">
+            <ImageLibraryFileUpload FileUploadLimit="@int.MaxValue"
+                                    AcceptedExtensions="@Strings.ImageExtensions"
+                                    UploadSectionInfoText="Drop Images here to upload"
+                                    OnInputFileChanges="HandleFilesChanged"
+                                    OnUploadedFileRemove="HandleRemoved" />
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(UploadErrorMessage))
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mt-3">
+                <MudText Typo="Typo.subtitle2" Style="font-weight:700; display:block;">Upload error</MudText>
+                @UploadErrorMessage
+            </MudAlert>
+        }
+
+        @if (ShowProgressCard && string.IsNullOrWhiteSpace(UploadErrorMessage))
+        {
+            <div class="progress-card">
+                <div class="row mt-1">
+                    <MudText Class="mb-1">@HeaderText</MudText>
+                    @if (!IsUploading && TotalSelected > 0)
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Class="ml-auto" />
+                    }
+                </div>
+
+                <MudProgressLinear Value="@ProgressPercent"
+                                   Color="@(IsUploading ? Color.Primary : Color.Success)" />
+
+                <div class="row mt-1">
+                    <MudText>@UploadedCount/@TotalSelected</MudText>
+                </div>
+            </div>
+        }
+
+        @if (!IsUploading && UploadedAnything)
+        {
+            <div class="dlg-footer">
+                <MudButton Id="save-think-button-style" Class="px-4" OnClick="@Close">
+                    @* same visual style as your green Upload button *@
+                    @Strings.Ok
+                </MudButton>
+            </div>
+        }
+    </div>
+</CascadingValue>
+
+@code {
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; } = default!;
+
+    private int UploadedCount = 0;
+    private int TotalSelected = 0;
+    private bool IsUploading = false;
+    private bool UploadedAnything = false;
+
+    private readonly HashSet<string> _uploadedKeys = new(StringComparer.Ordinal);
+
+    private string? UploadErrorMessage;
+
+    private bool ShowProgressCard => IsUploading || TotalSelected > 0;
+    private double ProgressPercent => TotalSelected == 0 ? 0 : (UploadedCount * 100.0 / TotalSelected);
+    private string HeaderText => IsUploading ? Strings.UploadingImages : Strings.UploadSuccessful;
+
+    private static string MakeKey(FileUpload f)
+    {
+        using var sha = SHA256.Create();
+        var hash = Convert.ToHexString(sha.ComputeHash(f.fileBytes));
+        return $"{f.FileName}|{f.fileBytes?.Length ?? 0}|{hash}";
+    }
+
+    private async Task HandleFilesChanged(List<FileUpload> files)
+    {
+        var newBatch = (files ?? new())
+            .Where(f => f?.fileBytes is not null && f.fileBytes.Length > 0)
+            .Where(f => !_uploadedKeys.Contains(MakeKey(f)))
+            .ToList();
+
+        UploadedCount = 0;
+        TotalSelected = newBatch.Count;
+        UploadErrorMessage = null;
+
+        if (TotalSelected == 0)
+        {
+            IsUploading = false;
+            StateHasChanged();
+            return;
+        }
+
+        IsUploading = true;
+        StateHasChanged();
+
+        foreach (var f in newBatch)
+        {
+            var ok = await UploadToServerAsync(f);
+            if (ok)
+            {
+                UploadedCount++;
+                UploadedAnything = true;
+                _uploadedKeys.Add(MakeKey(f));
+            }
+            StateHasChanged();
+        }
+
+        IsUploading = false;
+        StateHasChanged();
+    }
+
+    private Task HandleRemoved((List<FileUpload> list, string deletedId) x) => Task.CompletedTask;
+
+    private void Close()
+    {
+        MudDialog.Close(DialogResult.Ok(UploadedAnything));
+    }
+
+    private async Task<bool> UploadToServerAsync(FileUpload uplodableImage)
+    {
+        try
+        {
+            var baseName = Path.GetFileNameWithoutExtension(uplodableImage?.FileName ?? string.Empty)?.Trim() ?? string.Empty;
+
+            using var stream = new MemoryStream(uplodableImage.fileBytes);
+
+            var req = new ImageUploadCreateRequest
+            {
+                TenantId = TerminalData.DataApi.StoreUser.TenantId,
+                Name = baseName,
+                Keywords = string.IsNullOrWhiteSpace(baseName) ? string.Empty : $"{baseName}, ",
+                FileName = uplodableImage.FileName,
+                Description = string.Empty,
+                Body = uplodableImage.fileBytes
+            };
+
+            var res = await TerminalData.DataApi.ImageUploadCreate(
+                stream,
+                uplodableImage.FileMIMEType,
+                req,
+                useServer: true
+            );
+
+            if (res?.IsSuccess == true && res.Data != null)
+                return true;
+
+            UploadErrorMessage = res?.Error?.Errors?.FirstOrDefault()?.Message
+                                 ?? res?.Error?.Message
+                                 ?? "Unknown error.";
+            return false;
+        }
+        catch (Exception ex)
+        {
+            UploadErrorMessage = ex.Message;
+            return false;
+        }
+    }
+}

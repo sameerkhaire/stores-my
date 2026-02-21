@@ -1,0 +1,53 @@
+Necessary Info:
+
+Keystore password: store#123
+Alias Password   : store#123
+Alias            : store
+
+Steps for Keystore configuration:
+
+1. Place the keystore file in the same folder where bin and obj is placed. Add in the same hierarchy of bin and obj in the project.
+
+2. Add below lines of code in the .csproj file.
+
+Inside PropertyGroup Where Application ID is defined, add below tags along with it.
+
+//------------------------ Tags-------------------------
+
+<AndroidSigningKeyStore>store.keystore</AndroidSigningKeyStore>
+<GenerateAppInstallerFile>False</GenerateAppInstallerFile>
+<AppxPackageSigningEnabled>False</AppxPackageSigningEnabled>
+<AppxPackageSigningTimestampDigestAlgorithm>SHA256</AppxPackageSigningTimestampDigestAlgorithm>
+<AppxAutoIncrementPackageRevision>True</AppxAutoIncrementPackageRevision>
+<AppxSymbolPackageEnabled>False</AppxSymbolPackageEnabled>
+<GenerateTestArtifacts>True</GenerateTestArtifacts>
+<HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
+
+//-------------------------------------------------------
+
+Go to the Project tag in the .csproj file and add below tags in it.
+
+//-----------------------------tag-----------------------
+
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net8.0-android|AnyCPU'">
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+		<AndroidKeyStore>True</AndroidKeyStore>
+		<AndroidSigningStorePass>store#123</AndroidSigningStorePass>
+		<AndroidSigningKeyAlias>store</AndroidSigningKeyAlias>
+		<AndroidSigningKeyPass>store#123</AndroidSigningKeyPass>
+		<DebugSymbols>False</DebugSymbols>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<PublishReadyToRun>false</PublishReadyToRun>
+	</PropertyGroup>
+
+
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net8.0-android|AnyCPU'">
+		<AndroidKeyStore>True</AndroidKeyStore>
+		<AndroidSigningStorePass>store#123</AndroidSigningStorePass>
+		<AndroidSigningKeyAlias>store</AndroidSigningKeyAlias>
+		<AndroidSigningKeyPass>store#123</AndroidSigningKeyPass>
+	</PropertyGroup>
+
+//-------------------------------------------------------

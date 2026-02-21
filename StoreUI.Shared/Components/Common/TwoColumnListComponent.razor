@@ -1,0 +1,53 @@
+﻿@typeparam TItem
+
+<!--
+    TwoColumnListComponent
+    Displays a list of items in two columns using MudStack.
+    - Header row is rendered using HeaderTemplate.
+    - Each item is rendered in a row using RowTemplate.
+    - Spacing between rows and columns is configurable.
+    Parameters:
+        Items: IEnumerable<TItem> - The collection of items to display.
+        HeaderTemplate: RenderFragment - Template for the header row.
+        RowTemplate: RenderFragment<TItem> - Template for each item row.
+        Spacing: int - Spacing between rows/columns (default: 3).
+-->
+
+<MudGrid Spacing="@Spacing">
+    <!-- Header row -->
+    @if (HeaderTemplate != null)
+    {
+        @HeaderTemplate
+    }
+
+    <!-- Items list -->
+    @if (Items != null)
+    {
+        @foreach (var item in Items)
+        {
+            @RowTemplate?.Invoke(item)
+        }
+    }
+</MudGrid>
+
+@code {
+    /// <summary>
+    /// The collection of items to display in the list.
+    /// </summary>
+    [Parameter] public IEnumerable<TItem>? Items { get; set; }
+
+    /// <summary>
+    /// Template for rendering the header row.
+    /// </summary>
+    [Parameter] public RenderFragment? HeaderTemplate { get; set; }
+
+    /// <summary>
+    /// Template for rendering each item row.
+    /// </summary>
+    [Parameter] public RenderFragment<TItem>? RowTemplate { get; set; }
+
+    /// <summary>
+    /// Spacing between rows and columns. Default is 3.
+    /// </summary>
+    [Parameter] public int Spacing { get; set; } = 3;
+}

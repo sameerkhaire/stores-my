@@ -1,0 +1,895 @@
+﻿@attribute [Route(Routes.Item.Items)]
+
+@using Common.Utility.Models.Inventory.Item
+@using Nextended.Core.Extensions
+@using StoreInterface.Models.Item
+@using StoreUI.Pages.Pages.CommonComponents
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+@inject NavigationManager navigationManager;
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+    html, body {
+        scrollbar-width: none;
+    }
+
+    .mud-icon-button:disabled {
+        color: #ffffff00 !important;
+    }
+
+    .root-screen-background-mobile {
+        background-color: @AppColors.White;
+        overflow: hidden;
+    }
+
+    .root-screen-background {
+        padding: 16px;
+        background-color: @AppColors.ScreenBackgroundGray;
+        height: calc((100vh) - (var(--mud-appbar-height)) - (var(--mud-appbar-height) / 4) + (30px));
+    }
+
+    .white-background-flat-card {
+        height: 100%;
+        padding: 16px;
+        overflow-y: auto;
+        border-radius: 4px;
+        background-color: @AppColors.White;
+    }
+
+    .div-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+    }
+
+    .center-vertical {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        align-self: center;
+    }
+
+    .center-horizontal {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        justify-items: center;
+        justify-self: center;
+    }
+
+    .end-horizontal {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: right;
+        justify-items: right;
+        justify-self: right;
+    }
+
+    .secondary-color {
+        color: @AppColors.SecondaryGreen;
+    }
+
+    .white-color {
+        color: @AppColors.White;
+    }
+
+    .items-table-header-style {
+        font-weight: 600;
+        font-size: 16px;
+        background-color: @AppColors.NegativeButtonBackGray;
+        color: @AppColors.PrimaryGray;
+    }
+
+    .cell-text-style {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.TextColor;
+    }
+
+    .set-content-equal-length {
+        width: 20%;
+    }
+
+    .mud-icon-root {
+        padding: 0px !important;
+    }
+
+    .column-header,
+    .sortable-column-header {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .column-header {
+        font-size: 16px !important;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .grid-container-small-size {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-container {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+    }
+
+    .grid-item {
+        text-align: center;
+    }
+
+    .font-18-weight-600 {
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .font-14-weight-600 {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .font-14-weight-700 {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .font-16-weight-700 {
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .font-12-weight-700 {
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .font-12-weight-400 {
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    .gray-border-block-style {
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.White;
+        border-width: 2px;
+        margin-top: 8px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+    }
+
+    .bottom-sheet-style {
+        background-color: @AppColors.White;
+        border-top-left-radius: 24px;
+        border-top-right-radius: 24px;
+    }
+
+    .open-variant-sheet-btn-style {
+        height: 38px;
+        width: 38px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-content: center;
+        background-color: @AppColors.NegativeButtonBackGray;
+        border-radius: 6px;
+    }
+
+    .grey-background-style {
+        background-color: @AppColors.BackgroundGrey
+    }
+
+    .bottom-sheet-dragger-style {
+        height: 4px;
+        width: 100px;
+        background-color: @AppColors.GreyColor;
+        border-radius: 16px;
+    }
+
+    .sheet-dragger-position-style {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    .sheet-bottom-btn-section-style {
+        position: fixed;
+        bottom: 0;
+        width: -webkit-fill-available;
+        background-color: @AppColors.White;
+        padding-top: 16px;
+        padding-bottom: 16px;
+        box-shadow: 0 -1px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    .value-text-flow-style {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        width: 100%;
+    }
+
+    .min-cell-width-200 {
+        min-width: 200px;
+        width: 200px;
+    }
+
+    .actions-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .user-row-container {
+        background-color: @AppColors.HigherGray;
+    }
+
+    .user-table-container {
+        background-color: @AppColors.HigherGray;
+    }
+
+    .bottom-center {
+        left: 50%;
+        bottom: 40px;
+        width: fit-content;
+        transform: translate(-50%)
+    }
+
+    .width-25-percent{
+        width: 25%;
+    }
+
+    .width-10-percent{
+        width: 10%;
+    }
+
+    .item-name-field-size{
+        max-width: 50%;
+        min-width: 225px;
+    }
+
+    .price-range-field-size{
+        min-width: 215px;
+    }
+</style>
+
+<MudBreakpointProvider>
+
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert>
+        <MudLayout Class="root-screen-background">
+            <div class="white-background-flat-card">
+                <MudGrid Spacing="0" Class="center-vertical">
+                    <MudItem xs="6">
+                        <MudText Typo="Typo.h5" Style="font-weight: bold">@Strings.ManageItems</MudText>
+                    </MudItem>
+                    <MudItem xs="6" Class="d-flex justify-end">
+                        @if (HasItemCreateOrEditPermission)
+                        {
+                            <MudStack Row Spacing="3">
+
+                                @if (HasItemCreatePermission)
+                                {
+                                    <StoreButton StartIcon="@AppIcons.Outlined.Plus"
+                                                 OnClick="@(() => NavigateToAddEditOrViewItem(null))"
+                                                 AriaLabel="@Buttons.AddWithArg.FormatWith(Strings.Item)">
+                                        @Buttons.AddWithArg.FormatWith(Strings.Item)
+                                    </StoreButton>
+                                }
+                                @if (HasItemCreateOrEditPermission)
+                                {
+                                    <StoreButton OnClick="@OnClickOfImportItem"
+                                                 AriaLabel="@Buttons.ImportItems"
+                                                 Variant="@MudBlazor.Variant.Outlined"
+                                                 StartIcon="@AppIcons.Outlined.ImportIcon">
+                                        @Buttons.ImportItems
+                                    </StoreButton>
+                                }
+                            </MudStack>
+                        }
+                    </MudItem>
+                    <MudItem xs="12">
+                        <div class="div-divider-style mb-4 mt-2" />
+                    </MudItem>
+                    @*Show searchBar only when view permission is given*@
+
+                    @if (HasItemViewPermission)
+                    {
+                        <MudItem sm="5" md="3">
+
+                            <SearchField Immediate
+                                         FullWidth="false"
+                                         Placeholder="@Strings.SearchText"
+                                         Variant="MudBlazor.Variant.Outlined"
+                                         SearchTextChanged="@OnSearchTextChanged"
+                                         IsShowProgressIndicator="@GetIsShowLoader()" />
+                        </MudItem>
+                    }
+                    @*//Check if it has view permission*@
+                    @if (HasItemViewPermission)
+                    {
+                        @if (ItemListing.Count > 0)
+                        {
+                            <MudItem xs="12">
+                                <MudDataGrid Height="73vh"
+                                             Dense="true"
+                                             Class="user-table-container"
+                                             RowClass="user-row-container"
+                                             ReadOnly="true"
+                                             FixedFooter="true"
+                                             FixedHeader="false"
+                                             Items="@ItemListing"
+                                             MultiSelection="true"
+                                             SelectOnRowClick="false"
+                                             SortMode="@SortMode.None"
+                                             @ref="InventoryItemListGrid"
+                                             HeaderClass="items-table-header-style"
+                                             SelectedItemsChanged="@((HashSet<ItemInfoModel> items) => OnSelectedItemsChanged(items))">
+                                    <Columns>
+                                        <HierarchyColumn T="ItemInfoModel"
+                                                         OpenIcon="@AppIcons.Outlined.ChevronUp"
+                                                         ClosedIcon="@AppIcons.Outlined.ChevronDown"
+                                                         ButtonDisabledFunc="@(item => item.ItemAttributes == null || item.ItemAttributes.Count == 0)" />
+                                        @if (HasItemEditOrDeletePermission)
+                                        {
+                                            <SelectColumn Size="Size.Medium" T="ItemInfoModel" />
+                                        }
+                                        <TemplateColumn CellClass="cell-text-style set-content-equal-length item-name-field-size"
+                                                        Title="@Strings.ItemName">
+                                            <CellTemplate>
+                                                <MudStack Row Spacing="2" Class="center-vertical">
+                                                    <div>
+                                                        <MudStack Row Spacing="2">
+                                                            @if (string.IsNullOrEmpty(context.Item.ItemId) || string.IsNullOrEmpty(ImageDataForItemList[context.Item.ItemId]))
+                                                            {
+                                                                <MudProgressCircular Size="Size.Small" Color="Color.Secondary" Indeterminate="true" />
+                                                            }
+                                                            else
+                                                            {
+                                                                var imageData = ImageDataForItemList[context.Item.ItemId];
+                                                                var imageSrc = string.IsNullOrEmpty(context.Item.ImageId)
+                                                                ? AppStrings.MediaUploadIconPath
+                                                                : imageData;
+
+                                                                <MudImage ObjectFit="ObjectFit.Fill"
+                                                                          Src="@imageSrc"
+                                                                          Alt="@context.Item.Name"
+                                                                          Width="32"
+                                                                          Height="32"
+                                                                          Class="center-horizontal center-vertical"
+                                                                          Style="overflow:hidden;border-color: #5E77912E; border-width: 1px; border-radius: 4px; padding: 2px; z-index: 10" />
+
+                                                            }
+                                                        </MudStack>
+                                                    </div>
+                                                    <MudText Class="cell-text-style">@context.Item.Name</MudText>
+                                                </MudStack>
+                                            </CellTemplate>
+                                        </TemplateColumn>
+                                        <PropertyColumn CellClass="cell-text-style set-content-equal-length"
+                                                        Property="x => x.CategoryName"
+                                                        Title="@Strings.Category" />
+                                        <PropertyColumn CellClass="cell-text-style width-10-percent"
+                                                        Property="x => GetQuantity(x.QuantityTotal)"
+                                                        Title="@Strings.QuantityShort" />
+                                        <PropertyColumn CellClass="cell-text-style width-10-percent"
+                                                        Property="x => x.UnitName"
+                                                        Title="@Strings.Unit" />
+                                        <TemplateColumn CellClass="cell-text-style width-25-percent" Title="@Titles.Location_s">
+                                            <CellTemplate>
+                                                <Row Wrap="Wrap.Wrap" Spacing="1">
+                                                    @if (!context.Item.Locations.IsNullOrEmpty())
+                                                    {
+                                                        var firstLocation = context.Item.Locations?.FirstOrDefault();
+                                                        <MudChip T="string" Size="Size.Small" Color="Color.Default">@(firstLocation?.LocationName ?? Strings.Dash)</MudChip>
+                                                        @if (((context.Item.Locations ?? []).Count - 1) > 0)
+                                                        {
+                                                            <MudTooltip Duration="500" Arrow="true" Color="Color.Tertiary" ShowOnClick="true" ShowOnHover="@(OperatingSystem.IsBrowser())" ShowOnFocus="true">
+                                                                <ChildContent>
+                                                                    <MudChip T="string" Size="Size.Small" Color="Color.Default">
+                                                                        @Strings.LocationCount.FormatWith((context.Item.Locations ?? []).Count - 1)
+                                                                    </MudChip>
+                                                                </ChildContent>
+                                                                <TooltipContent>
+                                                                    <Column Spacing="2" Justify="Justify.FlexStart" Style="width: 250px;">
+                                                                        <MudText Class="font-14-weight-700">@Titles.Location_s</MudText>
+                                                                        <div>
+                                                                            @foreach (var location in (context.Item.Locations ?? []))
+                                                                            {
+                                                                                <MudChip T="string" Size="Size.Small" Class="ma-1" Color="Color.Default">@location.LocationName</MudChip>
+                                                                            }
+                                                                        </div>
+                                                                    </Column>
+                                                                </TooltipContent>
+                                                            </MudTooltip>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        @if (context.Item.ItemAttributes != null)
+                                                        {
+                                                            <MudText Class="cell-text-style">@Strings.Dash</MudText>
+                                                        }
+                                                        else
+                                                        {
+                                                            <MudChip T="string" Size="Size.Small" Color="Color.Default">@Strings.AllLocations</MudChip>
+                                                        }
+                                                    }
+                                                </Row>
+                                            </CellTemplate>
+                                        </TemplateColumn>
+                                        <PropertyColumn CellClass="cell-text-style set-content-equal-length"
+                                                        Property="x => Utilities.GetPriceRange(x.BasePrice, null)"
+                                                        Title="@Titles.BasePrice" />
+                                        <PropertyColumn CellClass="cell-text-style set-content-equal-length price-range-field-size"
+                                                        Property="x => Utilities.GetPriceRange(x.PriceMin, x.PriceMax)"
+                                                        Title="@Strings.PriceOrRange" />
+                                        @if (HasItemEditOrDeleteOrViewPermission)
+                                        {
+                                            <TemplateColumn CellClass="cell-text-style set-content-equal-length"
+                                                            HeaderStyle="padding:8px;"
+                                                            CellStyle="width: fit-content;">
+                                                <CellTemplate>
+                                                    <Row Spacing="0" AlignItems="@AlignItems.Center">
+
+                                                        <StoreIconButton AriaLabel="@Buttons.View" Icon="@AppIcons.Outlined.Eye" Color="Color.Primary" OnClick="@(() => NavigateToAddEditOrViewItem(context.Item.ItemId))" />
+
+                                                        @if (HasItemEditPermission)
+                                                        {
+                                                            <StoreIconButton Color="Color.Primary"
+                                                                             AriaLabel="@Buttons.Edit"
+                                                                             Disabled="@(!context.Item.Active)"
+                                                                             Icon="@AppIcons.Outlined.Edit"
+                                                                             OnClick="@(() => NavigateToAddEditOrViewItem(context.Item.ItemId,Routes.Actions.Edit))" />
+                                                        }
+                                                        @if (HasItemDeletePermission)
+                                                        {
+                                                            <StoreIconButton AriaLabel="@GetActionButtonName(Strings.Delete, context.Item.ItemId)"
+                                                                             Icon="@AppIcons.Outlined.Delete"
+                                                                             Style="@GetDeleteIconStyle()"
+                                                                             OnClick="@(() => OnClickOfDeleteAction(context.Item))" />
+                                                        }
+                                                        @if (HasItemEditPermission)
+                                                        {
+                                                            <StoreSwitch T="bool"
+                                                                         Class="ml-3"
+                                                                         AriaLabel="@Strings.Active"
+                                                                         Value="@context.Item.Active"
+                                                                         ThumbIcon="@(context.Item.Active? AppIcons.Outlined.Check : null)"
+                                                                         ValueChanged="@((value) => OnSwitchChange(context.Item, value, isFromSingleItem: true))" />
+                                                        }
+                                                    </Row>
+                                                </CellTemplate>
+                                            </TemplateColumn>
+                                        }
+                                    </Columns>
+                                    <ChildRowContent>
+                                        @if (context.Item.ItemAttributes != null)
+                                        {
+                                            <MudGrid Spacing="0">
+                                                @for (int i = 0; i < context.Item.ItemAttributes.Count; i++)
+                                                {
+                                                    var variant = context.Item.ItemAttributes[i];
+                                                    var anyQuantityExist = context.Item.ItemAttributes.FirstOrDefault(data => data.Quantity != null && data.Quantity >= 0) != null;
+                                                    @if (variant.Attributes != null)
+                                                    {
+                                                        <MudItem xs="8">
+                                                            <div class="grid-container ml-18 mr-4">
+                                                                @foreach (var attribute in variant.Attributes)
+                                                                {
+                                                                    <MudStack Row Class="pa-1 grid-item ml-10">
+                                                                        <MudText Class="cell-text-style">@(attribute.Key)</MudText>
+                                                                        <MudText Class="font-14-weight-700">@(attribute.Value)</MudText>
+                                                                    </MudStack>
+                                                                }
+                                                            </div>
+                                                        </MudItem>
+                                                        <MudItem xs="2" Class="center-horizontal center-vertical">
+                                                            @if (variant.Quantity != null && anyQuantityExist)
+                                                            {
+                                                                <MudStack Row Spacing="2">
+                                                                    <MudText Class="cell-text-style">@Strings.QuantityShort</MudText>
+                                                                    <MudText Class="font-14-weight-700">@(variant.Quantity)</MudText>
+                                                                </MudStack>
+                                                            }
+                                                        </MudItem>
+                                                        <MudItem xs="2" Class="center-horizontal center-vertical">
+                                                            <MudStack Row Spacing="2">
+                                                                <MudText Class="cell-text-style">@(Strings.UnitPrice)</MudText>
+                                                                <MudText Class="font-14-weight-700">@Utilities.GetPriceRange(variant.Price, null)</MudText>
+                                                            </MudStack>
+                                                        </MudItem>
+                                                    }
+                                                }
+                                            </MudGrid>
+                                        }
+                                    </ChildRowContent>
+                                </MudDataGrid>
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudPagination ShowNextButton
+                                               MiddleCount="3"
+                                               BoundaryCount="1"
+                                               ShowPreviousButton
+                                               Count="NumberOfPages"
+                                               Color="Color.Secondary"
+                                               Selected="CurrentPage"
+                                               ShowPageButtons="true"
+                                               SelectedChanged="PageChanged"
+                                               Variant="MudBlazor.Variant.Text"
+                                               Style="display:flex;place-content:center;margin:10px;" />
+                            </MudItem>
+                        }
+                        else
+                        {
+                            <MudItem xs="12">
+                                <MudStack Row="false" Class="center-horizontal center-vertical py-10 o-70" Style="height: 70vh">
+                                    <MudImage Src="@AppStrings.ItemListIconPath" Height="36" Width="36" />
+                                    <MudText Typo="Typo.h5" Style="width: 500px;" Align="Align.Center">@Strings.NoItemScreenPlaceHolder</MudText>
+                                </MudStack>
+                            </MudItem>
+                        }
+                    }
+                    else
+
+                    {   @*//Show No view permission*@
+                        <NoPermissionView />
+                    }
+                    @if (IsLoading)
+                    {
+                        <LoaderComponent />
+                    }
+                </MudGrid>
+            </div>
+            @if (SelectedItemsFromTable.Count > 0)
+            {
+                <BottomActionButtonBar ActivateDisable="@(!CheckForActiveOrInactiveItem(false))"
+                                       DeactivateDisable="@(!CheckForActiveOrInactiveItem(true))"
+                                       OnDelete="@(EventCallback.Factory.Create(this, OnClickOfDeleteSelected))"
+                                       OnActivate="@(EventCallback.Factory.Create(this, OnClickOfActivateSelected))"
+                                       OnDeactivate="@(EventCallback.Factory.Create(this, OnClickOfDeactivateSelected))" />
+            }
+        </MudLayout>
+    </MudHidden>
+
+    @* Layout for the small screen devices *@
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert>
+        <MudLayout Style="background-color: #F9F9F9; height: 100vh; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden;">
+            <div style="position: sticky; top:0;" class="mx-3 mt-3 mb-n1">
+                <MudStack Row="true" Justify="Justify.SpaceBetween" Style="align-items: center; margin-bottom: 6px" Spacing="2">
+                    <MudText Class="font-18-weight-600">@Strings.ManageItems</MudText>
+                    <MudSpacer />
+                    @if (HasItemCreatePermission)
+                    {
+                        <StoreButton OnClick="@(() => NavigateToAddEditOrViewItem(null))"
+                                     AriaLabel="@Buttons.Add"
+                                     StartIcon="@AppIcons.Outlined.Plus"
+                                     Variant="@MudBlazor.Variant.Filled">
+                            @Buttons.AddWithArg.FormatWith(Strings.Item)
+                        </StoreButton>
+                    }
+                </MudStack>
+                <div class="div-divider-style my-3" />
+
+                <SearchField Placeholder="@Strings.SearchText"
+                             Variant="MudBlazor.Variant.Outlined"
+                             SearchTextChanged="@OnSearchTextChanged"
+                             FullWidth="false"
+                             IsShowProgressIndicator="@GetIsShowLoader()"
+                             Immediate="true" />
+            </div>
+
+
+            <div id="scrollableView" style="display: flex; flex-grow: 1; flex-direction: column; overflow-x:hidden; overflow-y: auto;padding-left: 12px;padding-right: 12px;">
+                @if (ItemsMobileListing.Count > 0)
+                {
+                    @foreach (var layoutItem in ItemsMobileListing)
+                    {
+                        <Column Spacing="1" Class="gray-border-block-style px-2 pb-2 ">
+                            <Row Class="mt-2" AlignItems="@AlignItems.Center" Spacing="0" Justify="Justify.Center">
+                                @if (string.IsNullOrEmpty(layoutItem.ItemId) || (ImageDataForItemList.ContainsKey(layoutItem.ItemId) && string.IsNullOrEmpty(ImageDataForItemList[layoutItem.ItemId])))
+                                {
+                                    <MudProgressCircular Size="Size.Small" Color="Color.Secondary" Indeterminate="true" />
+                                }
+                                else
+                                {
+                                    var imageData = ImageDataForItemList.ContainsKey(layoutItem.ItemId) ? ImageDataForItemList[layoutItem.ItemId] : AppStrings.MediaUploadIconPath;
+                                    var imageSrc = string.IsNullOrEmpty(layoutItem.ImageId)
+                                    ? AppStrings.MediaUploadIconPath
+                                    : imageData;
+
+                                    <MudImage ObjectFit="ObjectFit.Fill"
+                                              Src="@imageSrc"
+                                              Alt="@layoutItem.Name"
+                                              Width="38"
+                                              Height="38"
+                                              Class="center-horizontal center-vertical"
+                                              Style="overflow:hidden;border-color: #5E77912E; border-width: 1px; border-radius: 4px; padding: 2px; z-index: 10" />
+                                }
+                                <Column Spacing="0" Justify="Justify.Center" Class="ml-3">
+                                    <MudText Class="font-12-weight-400">@Strings.ItemName</MudText>
+                                    <MudText Class="font-14-weight-600">@layoutItem.Name</MudText>
+                                </Column>
+                                <MudSpacer />
+
+                                <StoreSwitch T="bool"
+                                             Value="@layoutItem.Active"
+                                             AriaLabel="@Strings.Active"
+                                             Disabled="@(HasItemEditPermission==false)"
+                                             ValueChanged="@((value) => OnSwitchChange(layoutItem, value))"
+                                             ThumbIcon="@(layoutItem.Active? AppIcons.Outlined.Check : null)" />
+                            </Row>
+                            <MudGrid Spacing="4" Class="mt-1">
+                                <MudItem xs="6">
+                                    <Column Spacing="1">
+                                        <MudText Class="font-12-weight-400">@Strings.QuantityShort</MudText>
+                                        <MudText Class="font-14-weight-600">@GetQuantity(layoutItem.QuantityTotal)</MudText>
+                                    </Column>
+                                </MudItem>
+                                <MudItem xs="6">
+                                    <Column Spacing="1">
+                                        <MudText Class="font-12-weight-400">@Strings.Unit</MudText>
+                                        <MudText Class="font-14-weight-600 value-text-flow-style">@layoutItem.UnitName</MudText>
+                                    </Column>
+                                </MudItem>
+                                <MudItem xs="6">
+                                    <Column Spacing="1">
+                                        <MudText Class="font-12-weight-400">@Strings.Category</MudText>
+                                        <MudText Class="font-14-weight-600">@layoutItem.CategoryName</MudText>
+                                    </Column>
+                                </MudItem>
+                                @if (layoutItem.ItemAttributes.IsNullOrEmpty())
+                                {
+                                    <MudItem xs="6">
+                                        <Column Wrap="Wrap.Wrap" Spacing="1">
+                                            <MudText Class="font-12-weight-400">@Titles.Location_s</MudText>
+                                            @if (!layoutItem.Locations.IsNullOrEmpty())
+                                            {
+                                                var firstLocation = layoutItem.Locations?.FirstOrDefault();
+                                                <Row Spacing="1">
+                                                    <MudChip T="string" Size="Size.Small" Color="Color.Default">@(firstLocation?.LocationName ?? Strings.Dash)</MudChip>
+                                                    @if (((layoutItem.Locations ?? []).Count - 1) > 0)
+                                                    {
+                                                        <MudTooltip Placement="Placement.Left" Duration="500" Arrow="true" Color="Color.Tertiary" ShowOnClick="true" ShowOnHover="@(OperatingSystem.IsBrowser())" ShowOnFocus="true">
+                                                            <ChildContent>
+                                                                <MudChip T="string" Size="Size.Small" Color="Color.Default">
+                                                                    @Strings.LocationCount.FormatWith((layoutItem.Locations ?? []).Count - 1)
+                                                                </MudChip>
+                                                            </ChildContent>
+                                                            <TooltipContent>
+                                                                <Column Spacing="2" Justify="Justify.FlexStart" Style="width: 200px;">
+                                                                    <MudText Class="font-14-weight-700">@Titles.Location_s</MudText>
+                                                                    <div>
+                                                                        @foreach (var location in (layoutItem.Locations ?? []))
+                                                                        {
+                                                                            <MudChip T="string" Size="Size.Small" Class="ma-1" Color="Color.Default">@location.LocationName</MudChip>
+                                                                        }
+                                                                    </div>
+                                                                </Column>
+                                                            </TooltipContent>
+                                                        </MudTooltip>
+                                                    }
+                                                </Row>
+                                            }
+                                            else
+                                            {
+                                                <MudChip T="string" Size="Size.Small" Color="Color.Default">@Strings.AllLocations</MudChip>
+                                            }
+                                        </Column>
+                                    </MudItem>
+                                }
+                                <MudItem xs="6">
+                                    <MudStack Row="false" Spacing="1">
+                                        <MudText Class="font-12-weight-400">@Titles.BasePrice</MudText>
+                                        <MudText Class="font-14-weight-600">@Utilities.GetPriceRange(layoutItem.BasePrice, null)</MudText>
+                                    </MudStack>
+                                </MudItem>
+                                <MudItem xs="6">
+                                    <MudStack Row="false" Spacing="1">
+                                        <MudText Class="font-12-weight-400">@Strings.PriceOrRange</MudText>
+                                        <MudText Class="font-14-weight-600">@Utilities.GetPriceRange(layoutItem.PriceMin, layoutItem.PriceMax)</MudText>
+                                    </MudStack>
+                                </MudItem>
+                            </MudGrid>
+                            <div class="div-divider-style mb-2 mt-2" />
+                            <MudStack Spacing="2" Row Style="width: 100%">
+                                <MudStack Spacing="2" Row Style="width: 100%" StretchItems="StretchItems.All">
+                                    @if(HasItemEditPermission){
+                                        <StoreButton OnClick="@(() => NavigateToAddEditOrViewItem(layoutItem.ItemId, Routes.Actions.Edit))"
+                                                        AriaLabel="@layoutItem.ItemId"
+                                                        Variant="@MudBlazor.Variant.Outlined"
+                                                        Disabled="@(!layoutItem.Active)"
+                                                        StartIcon="@AppIcons.Outlined.Edit">
+                                            @Buttons.Edit
+                                        </StoreButton>
+                                    }
+                                    else
+                                    {
+                                        <StoreButton OnClick="@(() => NavigateToAddEditOrViewItem(layoutItem.ItemId))"
+                                                     AriaLabel="@layoutItem.ItemId"
+                                                     Variant="@MudBlazor.Variant.Outlined"
+                                                     Disabled="@(!layoutItem.Active)"
+                                                     StartIcon="@AppIcons.Outlined.Eye">
+                                            @Buttons.View
+                                        </StoreButton>
+                                    }
+                                    @if (HasItemDeletePermission)
+                                    {
+                                        <StoreButton OnClick="@(() => OnClickOfDeleteAction(layoutItem))"
+                                                     AriaLabel="@layoutItem.ItemId"
+                                                     Variant="@MudBlazor.Variant.Filled"
+                                                     Disabled="@(!layoutItem.Active)"
+                                                     Color="Color.Tertiary"
+                                                     Style="@GetDeleteIconStyle()"
+                                                     IconColor="Color.Error"
+                                                     StartIcon="@AppIcons.Outlined.Delete">
+                                            @Buttons.Delete
+                                        </StoreButton>
+                                    }
+                                </MudStack>
+                                @if (layoutItem.ItemAttributes != null)
+                                {
+                                    <div class="open-variant-sheet-btn-style" @onclick="(() => OpenVariantsDialog(layoutItem))">
+                                        <MudIcon Icon="@Icons.Material.Rounded.KeyboardArrowDown" />
+                                    </div>
+                                }
+                            </MudStack>
+                        </Column>
+                    }
+                    @if (IsMobileLoading)
+                    {
+                        <div style="display: flex; justify-content: center; padding: 16px;">
+                            <MudProgressCircular Indeterminate="true" Color="Color.Secondary" />
+                        </div>
+                    }
+                }
+                else
+                {
+                    <MudStack Row="false" Class="center-horizontal center-vertical py-10" Style="height: 70vh">
+                        <MudImage Src="@AppStrings.ItemListIconPath" Height="36" Width="36" Style="opacity: 0.3" />
+                        <MudText Style="font-size: 24px; font-weight: 700; text-align:center; color: #DADADA; width: 500px;">@Strings.NoItemScreenPlaceHolder</MudText>
+                    </MudStack>
+                }
+            </div>
+            <MudDrawer @bind-Open="_isVariantDrawerOpen" Height="85%" Anchor="Anchor.Bottom" Elevation="1" Variant="DrawerVariant.Temporary" Class="mud-drawer-bottom bottom-sheet-style">
+                <MudDrawerContainer>
+                    <div>
+                        <MudStack Row="false" Style="overflow-x: hidden;" Class="mb-10" Spacing="0">
+                            <div class="sheet-dragger-position-style">
+                                <div class="bottom-sheet-dragger-style my-4" />
+                            </div>
+                            <MudStack Spacing="0" Row Class="mx-3" Justify="Justify.Center">
+                                @if (string.IsNullOrEmpty(ItemInfoForVariantSheet.ItemId) || string.IsNullOrEmpty(ImageDataForItemList[ItemInfoForVariantSheet.ItemId]))
+                                {
+                                    <MudProgressCircular Size="Size.Small" Color="Color.Secondary" Indeterminate="true" />
+                                }
+                                else
+                                {
+                                    var imageData = ImageDataForItemList[ItemInfoForVariantSheet.ItemId];
+                                    var imageSrc = string.IsNullOrEmpty(ItemInfoForVariantSheet.ImageId)
+                                    ? AppStrings.MediaUploadIconPath
+                                    : imageData;
+
+                                    <MudImage ObjectFit="ObjectFit.Fill"
+                                              Src="@imageSrc"
+                                              Alt="@ItemInfoForVariantSheet.Name"
+                                              Width="38"
+                                              Height="38"
+                                              Class="center-horizontal center-vertical"
+                                              Style="overflow:hidden;border-color: #5E77912E; border-width: 1px; border-radius: 4px; padding: 2px; z-index: 10" />
+                                }
+                                <MudStack Row="false" Spacing="0" Justify="Justify.Center" Class="ml-3">
+                                    <MudText Class="font-12-weight-400">@Strings.ItemName</MudText>
+                                    <MudText Class="font-14-weight-600">@ItemInfoForVariantSheet.Name</MudText>
+                                </MudStack>
+                                <MudSpacer />
+                                @if (HasItemEditPermission)
+                                {
+                                    <StoreSwitch T="bool"
+                                                 Value="@ItemInfoForVariantSheet.Active"
+                                                 ValueChanged="@((value) => OnSwitchChange(ItemInfoForVariantSheet, value))"
+                                                 ThumbIcon="@(ItemInfoForVariantSheet.Active? AppIcons.Outlined.Check : null)" />
+                                }
+                            </MudStack>
+                            <div class="div-divider-style mb-2 mt-2" />
+                            @foreach (var variant in ItemInfoForVariantSheet.ItemAttributes ?? [])
+                            {
+                                var anyQuantityExist = ItemInfoForVariantSheet.ItemAttributes?.FirstOrDefault(data => data.Quantity != null && data.Quantity >= 0) != null;
+                                <MudStack Class="gray-border-block-style pa-3 mx-3" Spacing="2">
+                                    <MudGrid Spacing="3">
+                                        @foreach (var attribute in variant.Attributes)
+                                        {
+                                            <MudItem xs="4">
+                                                <MudStack Row="false" Spacing="1">
+                                                    <MudText Class="font-12-weight-400">@(attribute.Key)</MudText>
+                                                    <MudText Class="font-14-weight-600 value-text-flow-style">@(attribute.Value)</MudText>
+                                                </MudStack>
+                                            </MudItem>
+                                        }
+                                        @if (variant.Quantity != null && anyQuantityExist)
+                                        {
+                                            <MudItem xs="4">
+                                                <MudStack Row="false" Spacing="1">
+                                                    <MudText Class="font-12-weight-400">@Strings.QuantityShort</MudText>
+                                                    <MudText Class="font-14-weight-600">@(variant.Quantity)</MudText>
+                                                </MudStack>
+                                            </MudItem>
+                                        }
+                                        <MudItem xs="4">
+                                            <MudStack Row="false" Spacing="1">
+                                                <MudText Class="font-12-weight-400">@(Strings.UnitPrice)</MudText>
+                                                <MudText Class="font-14-weight-600">@Utilities.GetPriceRange(variant.Price, null)</MudText>
+                                            </MudStack>
+                                        </MudItem>
+                                    </MudGrid>
+                                </MudStack>
+                            }
+                            <div style="height: 70px;" />
+                        </MudStack>
+
+                        @if (_isVariantDrawerOpen)
+                        {
+                            <MudStack Row="true" Spacing="2" Class="sheet-bottom-btn-section-style px-3" StretchItems="StretchItems.All">
+
+                                @if (HasItemEditPermission)
+                                {
+                                    <StoreButton OnClick="@(() => NavigateToAddEditOrViewItem(ItemInfoForVariantSheet.ItemId, Routes.Actions.Edit))"
+                                                 AriaLabel="@Buttons.Edit"
+                                                 Variant="@MudBlazor.Variant.Filled"
+                                                 Disabled="@(!ItemInfoForVariantSheet.Active)"
+                                                 StartIcon="@AppIcons.Outlined.Edit">
+                                        @Buttons.Edit
+                                    </StoreButton>
+                                }
+                                else
+                                {
+                                    <StoreButton OnClick="@(() => NavigateToAddEditOrViewItem(ItemInfoForVariantSheet.ItemId))"
+                                                 AriaLabel="@Buttons.View"
+                                                 Variant="@MudBlazor.Variant.Outlined"
+                                                 Disabled="@(!ItemInfoForVariantSheet.Active)"
+                                                 StartIcon="@AppIcons.Outlined.Eye">
+                                        @Buttons.View
+                                    </StoreButton>
+                                }
+
+                                <StoreButton OnClick="@(() => _isVariantDrawerOpen = !_isVariantDrawerOpen)"
+                                             AriaLabel="@Buttons.Close"
+                                             Variant="@MudBlazor.Variant.Filled"
+                                             Color="Color.Tertiary"
+                                             Style="@GetDeleteIconStyle()"
+                                             IconColor="Color.Error"
+                                             StartIcon="@AppIcons.Outlined.Close">
+                                    @Buttons.Close
+                                </StoreButton>
+
+                            </MudStack>
+                        }
+
+                    </div>
+                </MudDrawerContainer>
+            </MudDrawer>
+            <LoaderComponent IsFullPageLoader="true" MarginTopPercentage="0" IsLoading="@IsLoading" />
+        </MudLayout>
+    </MudHidden>
+</MudBreakpointProvider>
+
+<script>
+    window.scrollTracker = {
+      register: function (elementId, dotNetHelper) {
+        const el = document.getElementById(elementId);
+        if (!el) {
+          console.warn(`Element with ID '${elementId}' not found.`);
+          return;
+        }
+        el.addEventListener("scroll", () => {
+          const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+          if (atBottom) {
+            dotNetHelper.invokeMethodAsync("OnScroll");
+          }
+        });
+      }
+    };
+</script>

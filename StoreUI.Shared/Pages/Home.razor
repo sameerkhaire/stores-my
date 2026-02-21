@@ -1,0 +1,416 @@
+﻿@page "/home"
+@using Nextended.Core.Extensions
+@using StoreApi
+@using StoreInterface.Enums
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoreUI.Pages.Pages.CommonComponents.DashboardLayout
+@using StoreUI.Pages.Pages.CommonComponents
+
+@using StoresUI.Shared.Utils
+@inject IJSRuntime JS
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+
+    html, body {
+        height: 100%;
+        margin: 0;
+    }
+
+    .font-16-weight-700 {
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .font-14-weight-400 {
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .font-14-weight-700 {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .border-style-data {
+        overflow-x: hidden;
+        background-color: #F9F9F9;
+    }
+
+    #colored-green-button-style {
+        font-size: 16px;
+        box-shadow: none;
+        padding-top: 6px;
+        font-weight: 400;
+        padding-left: 20px;
+        border-radius: 4px;
+        padding-right: 20px;
+        padding-bottom: 6px;
+        border-style: solid;
+        text-transform: none;
+        min-height: 40px;
+        height: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: @(TotalItems == 0 ? 0.3 : 1);
+        border-color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreen;
+        color: @(TotalItems == 0 ? AppColors.Primary_18 : AppColors.White);
+    }
+
+    .mud-table-cell {
+        border-bottom: 0px;
+    }
+
+    .white-background {
+        background-color: @AppColors.White;
+    }
+
+    .total-section-style {
+        width: 100%;
+        background-color: @AppColors.NegativeButtonBackGray;
+        border-radius: 8px;
+    }
+
+    .cart-button-style {
+        background-color: @AppColors.NegativeButtonBackGray;
+        border-radius: 8px;
+    }
+
+</style>
+
+<MudLayout Style="background-color: #F9F9F9;scrollbar-width: 0px;">
+    <MudBreakpointProvider OnBreakpointChanged="@((breakPoint) => ObtainScreenEnumBasedOnBreakPoint(breakPoint))">
+        <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+            <MudStack Row="false" Spacing="0">
+                @if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.DashboardView]))
+                {
+                    @if (!IsDrawerOpen)
+                    {
+                        <div style="height: 88vh">
+                            <MudPaper Width="100%"
+                                      Height="100%"
+                                      Elevation="0"
+                                      Style="display: flex; justify-content: center; align-items: center; border-radius: 0; background-color: transparent">
+                                <Column Spacing="3"
+                                        Justify="Justify.Center"
+                                        AlignItems="AlignItems.Center">
+                                    <MudImage Width="82"
+                                              Height="82"
+                                              Src="@AppIcons.ImageAssets.DrawerGreyLargePath" />
+                                    <MudText Typo="Typo.body1">@Strings.OpenDrawerForSaleMessage</MudText>
+                                    @if (!IsDrawerOpen && TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.DrawerOpen]))
+                                    {
+                                        <StoreButton Color="Color.Tertiary"
+                                                     OnClick="OpenDrawerAsync"
+                                                     AriaLabel="@Strings.OpenADrawer">
+                                            @Strings.OpenADrawer
+                                        </StoreButton>
+                                    }
+                                </Column>
+                            </MudPaper>
+                        </div>
+                    }
+                    else if (TerminalSpecificDashboardLayoutConfigs.IsEmpty())
+                    {
+                        <MudItem xs="12">
+                            <MudStack Row="false" Class="center-horizontal center-vertical py-10" Style="height: 70vh">
+                                <MudImage Src="@AppStrings.ItemListIconPath" Height="36" Width="36" Style="opacity: 0.3" />
+                                <MudText Style="font-size: 24px; font-weight: 700; text-align:center; color: #DADADA; width: 500px;">@Strings.NoDashboardLayoutFoundForHome</MudText>
+                            </MudStack>
+                        </MudItem>
+                    }
+                    else
+                    {
+                        <MudTable Elevation="0" Class="border-style-data pa-1" Style="overflow:hidden;" Bordered="false" RowClass="border-style-data" Items="@GetConfigBaseDragModelOnCurrentTab()">
+                            <RowTemplate>
+                                @foreach (var cell in context.Columns)
+                                {
+                                    var identifier = $"{@context.Row}{cell.column}";
+                                    <MudTd Class="border-style-data pa-0" rowspan="@cell.RowSpan" colspan="@cell.ColSpan" Style="@GetTableDataStyle(cell)">
+                                        <div style="@GetDivTableDataStyle(cell)">
+                                            @if (cell.CellLayoutDetails != null)
+                                            {
+                                                @switch (cell.CellLayoutDetails.WidgetId)
+                                                {
+                                                    case (int)ScreenLayoutAddWidgetEnum.Cart:
+                                                        @* HERE Cart WIDGET WILL COME *@
+                                                        <CartComponent @ref="_cartComponent"
+                                                                       Width="@(GetWidthForCell(cell))"
+                                                                       ScreenLayoutData="@cell.CellLayoutDetails"
+                                                                       DashboardLayoutIdWithDeviceType="@DashboardLayoutIdWithDeviceType"
+                                                                       WidgetConfigurationCallback="@(tuple => OnItemWidgetConfiguration(tuple.Item1, tuple.Item2))" />
+                                                        break;
+                                                    case (int)ScreenLayoutAddWidgetEnum.Drawers:
+                                                        <DrawerWidgetComponent NavManager="@NavigationManager" />
+                                                        break;
+                                                    case (int)ScreenLayoutAddWidgetEnum.Header:
+                                                        @* HERE Header WIDGET WILL COME *@
+                                                        <MudText>Header</MudText>
+                                                        break;
+                                                    case (int)ScreenLayoutAddWidgetEnum.ItemList:
+                                                        @* HERE ItemList WIDGET WILL COME *@
+                                                        <ItemListWidgetComponent Width="@GetWidthForCell(cell)"
+                                                                                 Height="@GetHeightForCell(cell)"
+                                                                                 ShowLoader="SetLoading"
+                                                                                 CartComponent="_cartComponent"
+                                                                                 ScreenLayoutData="@cell.CellLayoutDetails"
+                                                                                 OnItemAddedToCart="RefreshCartOnItemAdded"
+                                                                                 DashboardLayoutIdWithDeviceType="@DashboardLayoutIdWithDeviceType"
+                                                                                 WidgetConfigurationCallback="@(tuple => OnItemWidgetConfiguration(tuple.Item1, tuple.Item2))" />
+
+                                                        break;
+                                                    case (int)ScreenLayoutAddWidgetEnum.LastTransactions:
+                                                        @* HERE LastTransactions WIDGET WILL COME *@
+                                                        <LastTransactions ComponentWidth="@GetWidthForCell(cell)"
+                                                                          OnPrintTransactionReceipt="@PrintTransactionReceipt" />
+                                                        break;
+                                                    case (int)ScreenLayoutAddWidgetEnum.Switch:
+                                                        @* HERE Switch WIDGET WILL COME *@
+                                                        <SwitchLayoutWidgetComponent ScreenLayoutData="@cell.CellLayoutDetails"
+                                                                                     DashboardLayoutIdWithDeviceType="@DashboardLayoutIdWithDeviceType"
+                                                                                     WidgetConfigurationCallback="@(tuple => OnItemWidgetConfiguration(tuple.Item1, tuple.Item2))" />
+                                                        break;
+                                                    case (int)ScreenLayoutAddWidgetEnum.MediaUpload:
+                                                        @* HERE MediaUpload WIDGET WILL COME *@
+                                                        <MediaWidgetComponent CellWidth="@GetWidthForCell(cell)"
+                                                                              CellHeight="@GetHeightForCell(cell)"
+                                                                              ScreenLayoutData="@cell.CellLayoutDetails"
+                                                                              DashboardLayoutIdWithDeviceType="@DashboardLayoutIdWithDeviceType"
+                                                                              WidgetConfigurationCallback="@(tuple => OnItemWidgetConfiguration(tuple.Item1, tuple.Item2))" />
+                                                        break;
+                                                    case (int)ScreenLayoutAddWidgetEnum.PageNavigation:
+                                                        @* HERE PageNavigation WIDGET WILL COME *@
+                                                        <PageNavigationWidgetComponent ScreenLayoutData="@cell.CellLayoutDetails"
+                                                                                       WidgetConfigurationCallback="@(tuple => OnItemWidgetConfiguration(tuple.Item1, tuple.Item2))"
+                                                                                       PageNavigationPath="@cell.CellLayoutDetails.PageNavigationObj?.PageName"
+                                                                                       DashboardLayoutIdWithDeviceType="@DashboardLayoutIdWithDeviceType"
+                                                                                       OnSelectionOfConfiguration="@(()=>OnClickOfPageNavigation(cell.CellLayoutDetails.PageNavigationObj))" />
+                                                        break;
+                                                    case (int)ScreenLayoutAddWidgetEnum.Reports:
+                                                        @* HERE Reports WIDGET WILL COME *@
+                                                        <MudText>Reports</MudText>
+                                                        break;
+                                                    case (int)ScreenLayoutAddWidgetEnum.Scanner:
+                                                        @* HERE Reports WIDGET WILL COME *@
+                                                        <ScannerComponent ScreenLayoutData="@cell.CellLayoutDetails"
+                                                                          DashboardLayoutIdWithDeviceType="@DashboardLayoutIdWithDeviceType"
+                                                                          WidgetConfigurationCallback="@(tuple => OnItemWidgetConfiguration(tuple.Item1, tuple.Item2))"
+                                                                          OnClickOfScannerButton="@(() => OnClickOfScanButton())" />
+                                                        break;
+                                                    case (int)ScreenLayoutAddWidgetEnum.Text:
+                                                        <TextWidgetComponent ScreenLayoutData="@cell.CellLayoutDetails"
+                                                                             DashboardLayoutIdWithDeviceType="@DashboardLayoutIdWithDeviceType"
+                                                                             WidgetConfigurationCallback="@(tuple => OnItemWidgetConfiguration(tuple.Item1, tuple.Item2))" />
+                                                        break;
+                                                }
+                                            }
+                                        </div>
+                                    </MudTd>
+                                }
+                            </RowTemplate>
+                        </MudTable>
+                    }
+                }
+                else
+                {
+                    <MudItem xs="12">
+                        <MudStack Row="false" Class="center-horizontal center-vertical py-10" Style="height: 70vh">
+                            <MudText Style="font-size: 24px; font-weight: 700; text-align:center; color: #DADADA; width: 500px;">You do not have permission to view the dashboard</MudText>
+                        </MudStack>
+                    </MudItem>
+                }
+                <LoaderComponent IsLoading="@IsLoading" />
+            </MudStack>
+        </MudHidden>
+
+        <MudHidden Breakpoint="Breakpoint.Xs" Invert>
+            <MudStack Row="false" Spacing="0">
+                @if (IsCartOpenForMobile)
+                {
+                    <div style="display:flex; flex-direction:column; height:@(AppConstants.ScreenHeight)px;">
+                        <CartComponent @ref="_cartComponent"
+                                       Width="0"
+                                       ScreenLayoutData="@CartDetailModel"
+                                       OnClickOfCompressCart="@OnClickToOpenCartInMobile"
+                                       DashboardLayoutIdWithDeviceType="@DashboardLayoutIdWithDeviceType"
+                                       WidgetConfigurationCallback="@(tuple => OnItemWidgetConfiguration(tuple.Item1, tuple.Item2))" />
+                    </div>
+                }
+                else
+                {
+                    <div style="display:flex; flex-direction:column; height:@(AppConstants.ScreenHeight)px;">
+                        @* <div style="display: flex; flex-grow: 1; flex-direction: column;"> *@
+                        <div style="height: @(GetMobileViewSectionHeight())px; overflow: auto;">
+                            @if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.DashboardView]))
+                            {
+                                @if (!IsDrawerOpen)
+                                {
+                                    <div style="height: 88vh">
+                                        <MudPaper Elevation="0"
+                                                  Height="100%"
+                                                  Width="100%"
+                                                  Style="display: flex; justify-content: center; align-items: center; border-radius: 0; background-color: transparent">
+                                            <MudStack Row="false"
+                                                      AlignItems="AlignItems.Center"
+                                                      Justify="Justify.Center"
+                                                      Spacing="3">
+                                                <MudImage Src="@AppIcons.ImageAssets.DrawerGreyLargePath"
+                                                          Height="82"
+                                                          Width="82" />
+                                                <MudText Typo="Typo.body1">@Strings.OpenDrawerForSaleMessage</MudText>
+                                                @if (!IsDrawerOpen && TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.DrawerOpen]))
+                                                {
+                                                    <StoreButton Color="Color.Tertiary"
+                                                                 OnClick="OpenDrawerAsync"
+                                                                 AriaLabel="@Strings.OpenADrawer">
+                                                        @Strings.OpenADrawer
+                                                    </StoreButton>
+                                                }
+                                            </MudStack>
+                                        </MudPaper>
+                                    </div>
+                                }
+                                else if (DashboardLayoutConfigs.IsEmpty())
+                                {
+                                    <MudStack Row="false" Class="center-horizontal center-vertical py-10" Style="height: 70vh">
+                                        <MudImage Src="@AppStrings.ItemListIconPath" Height="36" Width="36" Style="opacity: 0.3" />
+                                        <MudText Style="font-size: 24px; font-weight: 700; text-align:center; color: #DADADA; width: 500px;">@Strings.NoDashboardLayoutFoundForHome</MudText>
+                                    </MudStack>
+                                }
+                                else
+                                {
+                                    @*Keeping cart here to have it initialized first otherwise reference of _cartComponent will cause issue while loading the item listing.*@
+                                    <div style="display:none;">
+                                        <CartComponent @ref="_cartComponent"
+                                                       Width="0"
+                                                       ScreenLayoutData="@CartDetailModel"
+                                                       OnClickOfCompressCart="@OnClickToOpenCartInMobile"
+                                                       DashboardLayoutIdWithDeviceType="@DashboardLayoutIdWithDeviceType"
+                                                       WidgetConfigurationCallback="@(tuple => OnItemWidgetConfiguration(tuple.Item1, tuple.Item2))" />
+                                    </div>
+                                    <ItemListWidgetComponent Height="@GetMobileViewSectionHeight()"
+                                                             Width="@((int)AppConstants.ScreenWidth)"
+                                                             ShowLoader="SetLoading"
+                                                             CartComponent="_cartComponent"
+                                                             ScreenLayoutData="@ItemListingDetailModel"
+                                                             ScannerClicked="OnClickOfScanButton"
+                                                             ShowScannerForMobile="@IsScannerWidgetAvailableForMobile"
+                                                             DashboardLayoutIdWithDeviceType="@DashboardLayoutIdWithDeviceType"
+                                                             WidgetConfigurationCallback="@(tuple => OnItemWidgetConfiguration(tuple.Item1, tuple.Item2))" />
+
+                                }
+                            }
+                            else
+                            {
+                                <MudStack Row="false" Class="center-horizontal center-vertical py-10" Style="height: 70vh">
+                                    <MudText Style="font-size: 24px; font-weight: 700; text-align:center; color: #DADADA; width: 500px;">You do not have permission to view the dashboard</MudText>
+                                </MudStack>
+                            }
+                        </div>
+                        <div style="height:15vh;">
+                            <MudGrid Spacing="3" Class="white-background pa-4">
+                                <MudItem xs="9">
+                                    <MudStack Spacing="0" Row="true" AlignItems="AlignItems.Center" Class="total-section-style pa-2 pt-1">
+                                        <MudText Typo="Typo.body2" Class="font-16-weight-700">@Strings.SubTotal</MudText>
+                                        @* <MudText Typo="Typo.body2" Class="font-14-weight-400">(Items:@TotalItems, Qty:@TotalQuantity)</MudText> *@
+                                        <MudText Typo="Typo.body2" Class="font-14-weight-400">@String.Format(Strings.ItemsAndQtyDetail, TotalItems, TotalQuantity)</MudText>
+                                        <MudSpacer />
+                                        <MudText Typo="Typo.body2" Class="font-16-weight-700">@($"${TotalAmount.ToString("F2")}")</MudText>
+                                    </MudStack>
+                                </MudItem>
+                                <MudItem xs="3">
+                                    <MudStack Row Spacing="1" @onclick="OnClickToOpenCartInMobile" Justify="Justify.Center" AlignItems="AlignItems.Center" Class="cart-button-style pa-2 pt-1">
+                                        <MudText Typo="Typo.body2" Class="font-14-weight-700">@Strings.Cart</MudText>
+                                        <MudIcon Icon="@Icons.Material.Rounded.KeyboardArrowUp" />
+                                    </MudStack>
+                                </MudItem>
+                                @if (_isCarryOutModeSetToBoth)
+                                {
+                                    <MudItem xs="6">
+                                        <StoreButton FullWidth
+                                                     Size="@Size.Large"
+                                                     OnClick="@OnEatIn"
+                                                     AriaLabel="@Buttons.EatIn"
+                                                     EndIcon="@AppIcons.Outlined.ArrowRight"
+                                                     Disabled="@(IsInValidCart || _isMakePaymentLoading)"
+                                                     IsLoading="@(_isMakePaymentLoading && _carryOutMode == CarryOutMode.EatIn)">
+                                            @Buttons.EatIn
+                                        </StoreButton>
+                                    </MudItem>
+
+                                    <MudItem xs="6">
+                                        <StoreButton FullWidth
+                                                     Size="@Size.Large"
+                                                     OnClick="@OnCarryOut"
+                                                     AriaLabel="@Buttons.CarryOut"
+                                                     EndIcon="@AppIcons.Outlined.ArrowRight"
+                                                     Disabled="@(IsInValidCart || _isMakePaymentLoading)"
+                                                     IsLoading="@(_isMakePaymentLoading && _carryOutMode == CarryOutMode.CarryOut)">
+                                            @Buttons.CarryOut
+                                        </StoreButton>
+                                    </MudItem>
+                                }
+                                else
+                                {
+                                    <MudItem xs="12">
+
+                                        <StoreButton FullWidth
+                                                     Size="@Size.Large"
+                                                     AriaLabel="@Buttons.MakePayment"
+                                                     OnClick="@HandleMakePaymentClick"
+                                                     IsLoading="@_isMakePaymentLoading"
+                                                     EndIcon="@AppIcons.Outlined.ArrowRight"
+                                                     Disabled="@(IsInValidCart || _isMakePaymentLoading)">
+                                            @Buttons.MakePayment
+                                        </StoreButton>
+
+                                    </MudItem>
+                                }
+                            </MudGrid>
+                        </div>
+                    </div>
+                }
+            </MudStack>
+            <LoaderComponent MarginTopPercentage="0" IsLoading="@IsLoading" />
+        </MudHidden>
+    </MudBreakpointProvider>
+</MudLayout>
+
+<script>
+    window.getDivDimensions = function (dotNetHelper) {
+        var width = window.innerWidth;
+        var height = window.innerHeight;
+        dotNetHelper.invokeMethodAsync("SetCalculatedDimensions", height, width);
+    }
+</script>
+
+
+@* BELOW CODE IS TO PREVENT USER FROM GOING BACK BUT NOT GIVING EXPECTED BEHAVIOUR *@
+@* <script>
+    function preventBackNavigation() {
+        window.history.pushState(null, "", window.location.href);
+        window.onpopstate = function () {
+            window.history.pushState(null, "", window.location.href);
+        };
+    }
+
+    window.addEventListener("load", function () {
+        preventBackNavigation();
+    });
+</script>
+
+
+@code 
+{ 
+    protected override async Task OnAfterRenderAsync(bool firstRender) 
+    { 
+        if (firstRender) 
+        { 
+            await JS.InvokeVoidAsync("preventBackNavigation"); 
+        } 
+    } 
+} *@

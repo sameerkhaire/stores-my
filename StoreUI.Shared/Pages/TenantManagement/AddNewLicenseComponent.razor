@@ -1,0 +1,154 @@
+﻿@using Common.Utility.Models.Tenant
+@using MudBlazor.Utilities
+@using StoreInterface.Models.Common
+@using StoreInterface.Models.License
+@using StoresUI.Shared.Utils
+@using System.ComponentModel.DataAnnotations
+
+@inherits ComponentBase
+
+<style>
+    /* Styles for the next icon */
+    .next-icon {
+        margin-left: 8px;
+        color: @AppColors.White;
+    }
+
+    /* Styles for disabled state */
+    .disabled {
+        opacity: 0.5;
+        cursor: not-allowed !important;
+        pointer-events: auto !important;
+        color: color(from currentColor srgb r g b / 0.5) !important;
+    }
+
+    .add-container {
+        border-width: 1px;
+        border-radius: 4px;
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.HigherGray;
+    }
+</style>
+
+<MudGrid Spacing="0" Class="add-container pa-4">
+
+    @* Subtitle *@
+    <MudItem xs="12">
+        <MudText Class="subtitle">@Strings.AddNewLicense</MudText>
+    </MudItem>
+
+    @* License Type Dropdown *@
+    <MudItem xs="12" Class="mt-4">
+        <Row AlignItems="AlignItems.End" Spacing="2">
+            <LabeledSelect Class="flex-1"
+                           TItem="LicenseModel"
+                           Label="@Strings.LicenseType"
+                           @bind-Value="@SelectedLicense"
+                           ToStringFunc="@(l => l.Name)"
+                           Placeholder="@Strings.SelectLicenseType"
+                           AdornmentIcon="@(AppIcons.Outlined.KeyboardArrowDown)">
+                @foreach (var license in FilteredAvailableLicenses)
+                {
+                    <MudSelectItem T="LicenseModel"
+                                   Value="@license">@license.Name</MudSelectItem>
+                }
+            </LabeledSelect>
+
+            <LabeledInputTextField Label="@Strings.LicenseCount"
+                                   @bind-Text="@LicenseToAdd.Count"
+                                   Placeholder="@Strings.EnterLicenseCount"
+                                   Disabled="@(!LicenseToAdd.License.HasCount)"
+                                   Class="@GetLicenseCountTextFieldStyle(LicenseToAdd.License.HasCount)" />
+
+            <StoreButton OnClick="@OnAddClick"
+                         AriaLabel="@Buttons.Add"
+                         Disabled="@(OnAdd == null)"
+                         StartIcon="@AppIcons.Outlined.Plus">
+                @Buttons.Add
+            </StoreButton>
+        </Row>
+    </MudItem>
+
+</MudGrid>
+
+@code {
+    private LicenseModel? _selectedLicense;
+    private LicenseModel? SelectedLicense
+    {
+        get => _selectedLicense;
+        set
+        {
+            _selectedLicense = value;
+            if (_selectedLicense != null)
+            {
+                LicenseToAdd = new()
+                {
+                    License = _selectedLicense,
+                };
+            }
+        }
+    }
+
+    /// <summary>
+    /// List of license codes that are already selected and should be excluded from the dropdown.
+    /// </summary>
+    [Parameter] public IEnumerable<LicenseCode> SelectedLicenseCodes { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the collection of all possible license codes that can be managed.
+    /// Used to determine which licenses can be added and to display available license types.
+    /// </summary>
+    [Parameter, Required] public List<LicenseModel> AvailableLicenses { get; set; } = new();
+
+    /// <summary>
+    /// Event callback triggered when a new license is added.
+    /// </summary>
+    [Parameter] public EventCallback<EditableLicenseInfoModel>? OnAdd { get; set; }
+
+    private List<LicenseModel> _filteredAvailableLicenses = new();
+    public List<LicenseModel> FilteredAvailableLicenses
+    {
+        get
+        {
+            _filteredAvailableLicenses = AvailableLicenses.Where(al => !SelectedLicenseCodes.Contains(al.LicenseCode)).ToList();
+            return _filteredAvailableLicenses;
+        }
+    }
+
+    /// <summary>
+    /// Model representing the license information to be added.
+    /// </summary>
+    public EditableLicenseInfoModel LicenseToAdd { get; set; } = new EditableLicenseInfoModel();
+
+    /// <summary>
+    /// Returns the CSS class for the license count text field, including readonly state.
+    /// </summary>
+    /// <param name="editable">Indicates if the field is editable.</param>
+    /// <returns>CSS class string for the license count text field.</returns>
+    private string GetLicenseCountTextFieldStyle(bool editable) =>
+        new CssBuilder("license-count flex-1")
+            .AddClass("no-margin")
+            .AddClass("readonly", !editable)
+            .ToString();
+
+    /// <summary>
+    /// Sets the default license to add when parameters are set and available license codes exist.
+    /// </summary>
+    protected override void OnParametersSet()
+    {
+        if (FilteredAvailableLicenses.Any())
+        {
+            SelectedLicense = FilteredAvailableLicenses.First();
+            LicenseToAdd = new() { License = SelectedLicense };
+        }
+        base.OnParametersSet();
+    }
+
+    /// <summary>
+    /// Invokes the OnAdd callback with a cloned license info model when the add button is clicked.
+    /// </summary>
+    private void OnAddClick()
+    {
+        OnAdd?.InvokeAsync(Utilities.Clone(LicenseToAdd));
+    }
+}

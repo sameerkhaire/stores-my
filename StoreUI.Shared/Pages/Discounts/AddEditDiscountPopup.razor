@@ -1,0 +1,512 @@
+﻿@using Common.Utility.Models.Discounts
+@using MudBlazor;
+@using StoreInterface.Models.Discount
+@using StoreInterface.Models.Item
+@using StoreUI.Pages.Pages.CommonComponents.Dialog
+@using StoreUI.Pages.Pages.Discounts
+@using StoreUI.Pages.Resources
+@using StoresUI.Shared.Resources
+@using System.ComponentModel.DataAnnotations
+<style>
+    .text-label-style {
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .input-text-style {
+        font-size: 14px;
+        color: #000000A3;
+    }
+
+    .mud-dialog-content {
+        padding: 0px !important;
+        margin: 0px 16px 16px 16px !important;
+    }
+
+    .horizontal-divider {
+        height: 2px !important;
+        background-color: @AppColors.BorderColor;
+    }
+
+    .section {
+        border: 1px solid lightgray !important;
+        border-radius:5px;
+        padding:10px;
+        background-color:white;
+        overflow:hidden;
+    }
+
+    .section-dense {
+        border: 1px solid lightgray !important;
+        border-radius: 5px;
+        padding: 5px;
+        background-color: white;
+        overflow: hidden;
+    }
+
+    .mud-dialog .mud-dialog-title {
+        z-index : 1;
+        flex: 0 0 auto;
+        margin: 0;
+        border-top-left-radius: var(--mud-default-borderradius);
+        border-top-right-radius: var(--mud-default-borderradius);
+    }
+    .mud-input > input.mud-input-root-outlined, div.mud-input-slot.mud-input-root-outlined {
+        padding: 10px 5px;
+    }
+
+    .mud-dialog-width-sm {
+        max-width: 700px;
+    }
+
+    .mud-grid-spacing-xs-6 > .mud-grid-item {
+        padding:5px;
+    }
+
+    .mud-grid-spacing-xs-6 {
+        width:100%;
+        margin:0px;
+        padding:0px;
+    }
+
+    .mud-input > textarea.mud-input-root-outlined {
+        margin: 10px 5px;
+    }
+
+    .mud-input.mud-input-outlined.mud-input-adorned-start {
+        padding-left: 16px;
+        padding-inline-start: 5px;
+        padding-inline-end: unset;
+    }
+
+    .mud-icon-size-small {
+        font-size: 1rem;
+    }
+
+    .header-text-style {
+        font-size: 12px;
+        font-weight: bold;
+        background-color:lightgray;
+        padding: 5px;
+    }
+
+    .cell-text-style {
+        font-size: 14px;
+        font-weight: 400;
+        word-wrap: break-word;
+    }
+
+    .mud-table-small-cell {
+        padding: 3px; /* vertical, horizontal */
+    }
+
+    .store-dialog-actions {
+        flex-shrink: 0;
+        padding: 10px;
+    }
+</style>
+<StoreDialog>
+    <HeaderContent>
+        <MudStack Row Class="d-flex" Style="align-items:center;">
+            <MudImage Alt="@Labels.DiscountTag" Src="@AppStrings.DiscountIconPath" Height="16" Width="16" />
+            <MudText Class="font-16-weight-700 mr-2">@((DiscountData == null) ? Strings.AddCartDiscount : Strings.EditCartDiscount)</MudText>
+            <MudSpacer />
+            <StoreIconButton AriaLabel="@Buttons.Close" Icon="@Icons.Material.Rounded.Close" Size="Size.Small" OnClick="@OnCloseIconClicked" />
+        </MudStack>
+    </HeaderContent>
+    <DialogContent >
+        <div>
+            <MudStack Style="padding:0px; margin:10px 0px;">
+                <DiscountTabComponent IsDiscountTabSelected="@IsDiscountTabSelected" OnTabChanged="OnTabChanged" />
+            </MudStack>
+            @if (IsDiscountTabSelected)
+            {
+                <MudStack Class="section">
+                    <MudGrid>
+                        <MudItem xs="6">
+                            <MudStack Spacing="0">
+
+                                <LabeledInputTextField Label="@Strings.DiscountName"
+                                                       LabelClass="text-label-style required"
+                                                       @bind-Text="@DiscountName"
+                                                       MaxLength="50"
+                                                       Placeholder="@Strings.DiscountNamePlaceholder"
+                                                       ErrorText="@(IsErrorForProperName ? NameFieldValidationMessage : string.Empty)"
+                                                       Style="font-size:14px;">
+
+                                </LabeledInputTextField>
+                            </MudStack>
+                        </MudItem>
+                        <MudItem xs="6">
+                            <MudStack Spacing="0">
+                                <MudText Class="text-label-style required" Style="padding-left:5px">@Strings.DiscountValue</MudText>
+                            
+                            <MudGrid Style="margin-top:-5px;">                               
+                                <MudItem xs="6">
+                                    <MudStack Spacing="0">
+                                        <MudNumericField
+                                            @bind-Value="@FixDollarValue"
+                                            HideSpinButtons="true"
+                                            InputMode="InputMode.numeric" 
+                                            Adornment="Adornment.Start" 
+                                            Error="@IsErrorForFixedDollarAmount"
+                                            AdornmentIcon="@Icons.Material.Outlined.AttachMoney" 
+                                            Variant="Variant.Outlined"
+                                            Format="F2"
+                                            aria-label="FixDollarValue"
+                                            autocomplete="off"
+                                            Placeholder="0" 
+                                            IconSize="Size.Small" 
+                                            Style="font-size:14px;" />
+                                    </MudStack>
+                                </MudItem>
+                                <MudItem xs="6">
+                                    <MudStack Spacing="0">
+                                        <MudNumericField 
+                                            aria-label="Percentage"
+                                            autocomplete="off"
+                                            HideSpinButtons="true"
+                                            @bind-Value="@Percentage"
+                                            Error="@IsErrorForPercentageAmount"
+                                            InputMode="InputMode.numeric"
+                                            Adornment="Adornment.Start" 
+                                            AdornmentIcon="@Icons.Material.Outlined.Percent" 
+                                            Variant="Variant.Outlined"
+                                            Format="F2"
+                                            Placeholder="0" 
+                                            IconSize="Size.Small" 
+                                            Style="font-size:14px;" />
+                                    </MudStack>
+                                </MudItem>
+                                @if (IsErrorForFixedDollarAmount || IsErrorForPercentageAmount)
+                                {
+                                    <MudItem xs="12" Style="margin-top:-10px;">
+                                            <MudText Style="font-size:11px;color:#B42318;">@(string.Format(Strings.PleaseEnter, Strings.EitherValueOrPercentage))</MudText>
+                                    </MudItem>
+                                }
+                                <MudItem xs="12" Style="margin-top:-10px;">
+                                    <MudText Style="font-size:10px;font-style:italic;color:#4E6379;">@Strings.DiscountValueHelper</MudText>
+                                </MudItem>
+                            </MudGrid>
+                            </MudStack>
+                        </MudItem>
+                    
+                        <MudItem xs="6">
+                            <MudStack Spacing="0">
+                                <LabeledInputTextField Label="@Strings.Description"
+                                                       LabelClass="text-label-style"
+                                                       @bind-Text="@Description"
+                                                       MaxLength="50"
+                                                       Lines="2"
+                                                       Placeholder="@Strings.AboutDiscount"
+                                                       Style="font-size:14px;">
+
+                                </LabeledInputTextField>
+                            </MudStack>
+                        </MudItem>
+                        <MudItem xs="3">
+                            <MudStack Spacing="0">
+                                <MudText Class="text-label-style">@Strings.MaxDiscountLimit</MudText>
+                                <MudNumericField 
+                                    HideSpinButtons="true"
+                                    Adornment="Adornment.Start"
+                                    aria-label="@Strings.MaxDiscountLimit"
+                                    autocomplete="off"
+                                    MaxLength="50" 
+                                    AdornmentIcon="@Icons.Material.Outlined.AttachMoney" 
+                                    Variant="Variant.Outlined" 
+                                    Placeholder="0" 
+                                    IconSize="Size.Small"
+                                    Format="F2"
+                                    Style="font-size:14px;"
+                                    @bind-Value="MaximumDiscountLimit"/>
+                            </MudStack>
+                        </MudItem>
+                        <MudItem xs="3">
+                            <MudStack Spacing="0">
+                                <MudText Class="text-label-style">@Strings.MinCartValue</MudText>
+                                <MudNumericField 
+                                    HideSpinButtons="true"
+                                    Adornment="Adornment.Start"
+                                    aria-label="@Strings.MinCartValue"
+                                    autocomplete="off"
+                                    MaxLength="50" 
+                                    AdornmentIcon="@Icons.Material.Outlined.AttachMoney" 
+                                    Variant="Variant.Outlined" 
+                                    Placeholder="0" 
+                                    IconSize="Size.Small"
+                                    Format="F2"
+                                    Style="font-size:14px;"
+                                    @bind-Value="MinimumCartValue"/>
+                            </MudStack>
+                        </MudItem>
+                        <MudItem xs="6">
+                            <MudText Class="text-label-style ">@Strings.StartDateAndTime</MudText>
+                        </MudItem>
+                        <MudItem xs="6">
+                            <MudText Class="text-label-style ">@Strings.ExpirationDateAndTime</MudText>
+                        </MudItem>
+                        <MudItem xs="3" Style="margin-top:-10px;">
+                            <MudDatePicker 
+                                TransformOrigin="Origin.CenterLeft"
+                                Variant="Variant.Outlined"
+                                Placeholder="@Strings.SelectDate"
+                                aria-label="StartDate"
+                                autocomplete="off"
+                                Adornment="Adornment.Start" 
+                                MinDate="@MinDate"
+                                Clearable="true"
+                                AdornmentIcon="@Icons.Material.Outlined.CalendarToday" 
+                                @bind-Date="StartDate" 
+                                IconSize="Size.Small"
+                                Style="font-size:14px;" 
+                                Error="@IsErrorForStartDate"
+                                ErrorText="@Strings.StartDateValidation"/>
+                        </MudItem>
+                        <MudItem xs="3" Style="margin-top:-10px;">
+                            <MudTimePicker AmPm="true"
+                                           Clearable="true"
+                                           IconSize="Size.Small"
+                                           aria-label="StartTime"
+                                           autocomplete="off"
+                                           @bind-Time="StartTime"
+                                           Style="font-size:14px;"
+                                           Variant="Variant.Outlined"
+                                           Adornment="Adornment.Start"
+                                           Error="@IsErrorForStartTime"
+                                           Placeholder="@Strings.SelectTime"
+                                           TransformOrigin="Origin.CenterLeft"
+                                           ErrorText="@Strings.StartTimeValidation"
+                                           AdornmentIcon="@Icons.Material.Outlined.AccessTime" />
+                        </MudItem>
+                        <MudItem xs="3" Style="margin-top:-10px;">
+                            <MudDatePicker TransformOrigin="Origin.CenterLeft"
+                                Variant="Variant.Outlined" 
+                                Error="@IsErrorForExpiryDate"
+                                ErrorText="@ExpiryDateValidation"
+                                aria-label="ExpiryDate"
+                                autocomplete="off"
+                                Placeholder="@Strings.SelectDate" 
+                                Adornment="Adornment.Start"
+                                MinDate="@MinDate"
+                                Clearable="true"
+                                AdornmentIcon="@Icons.Material.Outlined.CalendarToday" 
+                                @bind-Date="ExpiryDate" 
+                                IconSize="Size.Small" 
+                                Style="font-size:14px;" />
+                        </MudItem>
+                        <MudItem xs="3" Style="margin-top:-10px;">
+                            <MudTimePicker AmPm="true"
+                                           Clearable="true"
+                                           IconSize="Size.Small"
+                                           aria-label="ExpiryTime"
+                                           autocomplete="off"
+                                           Style="font-size:14px;"
+                                           @bind-Time="ExpiryTime"
+                                           Variant="Variant.Outlined"
+                                           Adornment="Adornment.Start"
+                                           Error="@IsErrorForExpiryTime"
+                                           Placeholder="@Strings.SelectTime"
+                                           TransformOrigin="Origin.CenterLeft"
+                                           ErrorText="@Strings.ExpiryTimeValidation"
+                                           AdornmentIcon="@Icons.Material.Outlined.AccessTime" />
+                        </MudItem>
+                        @if (IsStartDateAndTimeValidationVisible)
+                        {
+                            <MudItem xs="6" Style="margin-top:-10px;">
+                                <MudText Style="font-size:11px;color:red;">@Strings.StartDateAndTimeValidation</MudText>
+                            </MudItem>
+                        }
+                        
+                    </MudGrid>
+                </MudStack>
+            }
+            @if (!IsDiscountTabSelected)
+            {
+                <MudStack Spacing="2">
+                    <MudStack Class="section-dense" Style="background-color:#FBFBFD;" Spacing="0">
+                        <MudText Class="text-label-style" Style="font-size:15px;font-weight:bold; margin-top:2px;">@Strings.CreatePromoCodes</MudText>
+                        <MudGrid>
+                            <MudItem xs="3">
+                                    <MudStack Spacing="0">
+                                    <LabeledInputTextField Label="@Strings.PromoCode"
+                                                           LabelClass="text-label-style required"
+                                                           @bind-Text="@PromoCode"
+                                                           MaxLength="50"
+                                                           Placeholder="e.g. NEW25"
+                                                           ErrorText="@(IsErrorForPromocode ? PromocodeValidationMessage : string.Empty)"
+                                                           Style="font-size:14px;">
+
+                                    </LabeledInputTextField>
+                                    </MudStack>
+                            </MudItem>
+                            <MudItem xs="3">
+                                <MudStack Spacing="0">
+                                    <MudText Class="text-label-style required">@Strings.UsageLimit</MudText>
+                                    <MudNumericField HideSpinButtons="true"
+                                                     T="int?"
+                                                     Step="1"
+                                                     MaxLength="50"
+                                                     aria-label="@Strings.UsageLimit"
+                                                     autocomplete="off"
+                                                     Variant="Variant.Outlined"
+                                                     Placeholder="0"
+                                                     IconSize="Size.Small"
+                                                     Error="@IsErrorForUsageLimit"
+                                                     ErrorText="@UsageLimitValidationMessage"
+                                                     Style="font-size:14px;"
+                                                     @bind-Value="UsageLimit" />
+                                    <MudText Style="font-size:9px;font-style:italic;color:#4E6379;">@Strings.UsageLimitHelper</MudText>
+                                </MudStack>
+                            </MudItem>
+                            <MudItem xs="3">
+                                <MudStack Spacing="0">
+                                    <MudText Class="text-label-style required">@Strings.RedemptionsPerUser</MudText>
+                                    <MudNumericField HideSpinButtons="true"
+                                                     T="int?"
+                                                     Step="1"
+                                                     Variant="Variant.Outlined"
+                                                     aria-label="@Strings.RedemptionsPerUser"
+                                                     autocomplete="off"
+                                                     Placeholder="0"
+                                                     MaxLength="50"
+                                                     IconSize="Size.Small"
+                                                     Style="font-size:14px;"
+                                                     Error="@IsErrorForRedemption"
+                                                     ErrorText="@RedemptionValidationMessage"
+                                                     @bind-Value="RedemptionsPerUser" />
+                                    <MudText Style="font-size:9px;font-style:italic;color:#4E6379;">@Strings.RedemptionHelper</MudText>
+                                </MudStack>
+                            </MudItem>
+                            <MudItem xs="2">
+                                <MudStack Spacing="0">
+                                    <StoreButton
+                                        AriaLabel="@Buttons.AddPromocode"
+                                        FullWidth="false"
+                                        Style="width:100px;margin-top:17px;"
+                                        StartIcon="@Icons.Material.Outlined.Add"
+                                        Class="positive-green-enabled-button"
+                                        OnClick="@OnAddPromoCodeClicked">@Strings.Add
+                                    </StoreButton>
+                                </MudStack>
+                            </MudItem>
+                        </MudGrid>
+                    </MudStack>
+                    <MudText Class="text-label-style" Style="font-size:16px;font-weight:bold; margin-top:5px; margin-bottom:5px">@Strings.Promocodes</MudText>
+                    <MudStack Style="padding-left:10px;overflow:hidden;">
+                        <MudTable Style="@((PromocodesList.Any() ? "height:250px;overflow:scroll;" : "height:100px"))"
+                            ReadOnly="true"
+                            HorizontalScrollbar="false"
+                            Dense="true"
+                            HeaderClass="header"
+                            LoadingProgressColor="Color.Default"
+                            Items="@PromocodesList">
+                            <ColGroup>
+                                        <col style="width: 20%;" />
+                                        <col style="width: 20%;" />
+                                        <col style="width: 20%;" />
+                                        <col style="width: 20%;" />
+                             </ColGroup>
+                            <HeaderContent>
+                                <MudTh Class="header-text-style" Style="font-weight:bold;padding:10px;">@Strings.PromoCode</MudTh>
+                                <MudTh Class="header-text-style" Style="font-weight:bold">@Strings.UsageLimit</MudTh>
+                                <MudTh Class="header-text-style" Style="font-weight:bold">@Strings.RedemptionsPerUser</MudTh>
+                                <MudTh Class="header-text-style" Style="font-weight:bold">@Strings.Actions</MudTh>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <MudTd Style="word-wrap:anywhere;padding:5px 5px 5px 10px;height:20px" DataLabel="@Strings.PromoCode">
+                                    <MudTextField 
+                                        T="string"
+                                        Underline="false"   
+                                        MaxLines="2"
+                                        aria-label="@Strings.PromoCode"
+                                        autocomplete="inputfield"
+                                        MaxLength="50"
+                                        AutoGrow="true"
+                                        ErrorText="@EditPromocodeValidationMessage"
+                                        Margin="Margin.None"
+                                        Error="@(context.IsPromocodeError)"
+                                        Variant="@(!context.IsInEditMode ? Variant.Text : Variant.Outlined)"
+                                        @bind-Value="@context.Promocode.Code"
+                                        ReadOnly="@(!context.IsInEditMode)" />
+                                </MudTd>
+                                <MudTd Style="word-wrap:anywhere;padding:5px 5px 5px 10px;" DataLabel="@Strings.UsageLimit">
+                                    <MudNumericField HideSpinButtons="true"
+                                                     Step="1"
+                                                     Underline="false"
+                                                     aria-label="@Strings.UsageLimit"
+                                                     autocomplete="off"
+                                                     Placeholder="0"
+                                                     Error="@(context.IsUsageLimitError)"
+                                                     ErrorText="@EditUsageLimitValidationMessage"
+                                                     Variant="@(!context.IsInEditMode ? Variant.Text : Variant.Outlined)"
+                                                     @bind-Value="@context.Promocode.UsageLimit"
+                                                     ReadOnly="@(!context.IsInEditMode)"
+                                                     Style="font-size:14px;" />
+                                
+                                    </MudTd>
+                                <MudTd Style="word-wrap:anywhere;padding:5px 5px 5px 10px;" DataLabel="@Strings.RedemptionsPerUser">
+                                    <MudNumericField HideSpinButtons="true"
+                                                     Step="1" 
+                                                     Underline="false"
+                                                     aria-label="@Strings.RedemptionsPerUser"
+                                                     autocomplete="off"
+                                                     Placeholder="0"
+                                                     Margin="Margin.None"
+                                                     Error="@(context.IsRedemptionError)"
+                                                     ErrorText="@EditRedemptionValidationMessage"
+                                                     Variant="@(!context.IsInEditMode ? Variant.Text : Variant.Outlined)"
+                                                     @bind-Value="@context.Promocode.UsagePerUser"
+                                                     ReadOnly="@(!context.IsInEditMode)" />
+                                    </MudTd>
+                                <MudTd Style="word-wrap:anywhere;padding:5px 0px" DataLabel="@Strings.Actions">
+                                    <div style="display:inline-flex;align-items:center;">
+                                        @if(context.IsInEditMode)
+                                        {
+                                            <StoreIconButton AriaLabel="@Buttons.Delete" Icon="@AppIcons.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnClickOfDeleteAction(context.Promocode))" />
+                                            <StoreIconButton AriaLabel="@Buttons.Edit" Icon="@AppIcons.Outlined.Check" Color="Color.Primary" OnClick="@(() => OnClickOfEditAction(context))" />
+                                        }
+                                        else
+                                        {
+                                            <StoreIconButton AriaLabel="@Buttons.Delete"  Icon="@AppIcons.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnClickOfDeleteAction(context.Promocode))" />
+                                            <StoreIconButton AriaLabel="@Buttons.Edit" Icon="@AppIcons.Outlined.Edit" Color="Color.Primary" OnClick="@(() => OnClickOfEditAction(context))" />
+                                            <StoreSwitch T="bool"
+                                                         AriaLabel="@Buttons.ActiveInactiveSwitch"
+                                                         Value="@context.Promocode.Active"
+                                                         ValueChanged="@((value) => OnSwitchChanged(value, context.Promocode))"
+                                                         ThumbIcon="@(context.Promocode.Active? AppIcons.Outlined.Check : null)" />
+                                        }
+                                    </div>
+                                </MudTd>
+                            </RowTemplate>
+                        </MudTable>
+                    </MudStack>
+                </MudStack>
+            }
+        </div>
+        @if (IsLoading)
+        {
+            <LoaderComponent MarginTopPercentage="0" />
+        }
+    </DialogContent>
+    <DialogActions>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <StoreButton AriaLabel="@(IsDiscountTabSelected? Buttons.Next: Strings.Save)"
+                FullWidth="false"
+                       Style="width:100px"
+                       Disabled="@(GetSaveButtonState())"
+                       Class="@(GetSaveButtonClass())"
+                       OnClick="@OnSaveClicked">
+                @(IsDiscountTabSelected ? Buttons.Next : Strings.Save)
+            </StoreButton>
+            <StoreButton AriaLabel="@Buttons.Cancel"
+                FullWidth="false"
+                       Style="width:100px"
+                       Class="negative-gray-enabled-button px-4"
+                       OnClick="@OnCancelClicked">
+                @Buttons.Cancel
+            </StoreButton>
+        </div>
+    </DialogActions>
+</StoreDialog>
+

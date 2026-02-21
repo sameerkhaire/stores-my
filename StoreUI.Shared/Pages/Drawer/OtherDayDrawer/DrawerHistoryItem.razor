@@ -1,0 +1,171 @@
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+<style>
+
+    .item-container-style {
+        border-color: @AppColors.BorderColor;
+        border-width: 1px;
+        border-radius: 8px;
+        padding: 8px;
+    }
+
+    .item-label-style {
+        font-size: 12px;
+        font-weight: 400;
+        color: @AppColors.HintGray;
+        word-break: break-all;
+        white-space: normal;
+    }
+
+    .item-text-style {
+        font-size: 14px;
+        font-weight: 600;
+        color: @AppColors.TextColor;
+        word-break: break-all;
+        white-space: normal;
+    }
+    
+    .item-text-style.location-event {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;   /* Limit to 2 lines */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        word-break: break-word;
+        white-space: normal;     /* Allow wrapping */
+        width: 100%;
+    }
+
+    .outlined-button-style {
+        text-transform: none;
+        background-color: @AppColors.White;
+        color: @AppColors.SecondaryGreen;
+        border-radius: 4px;
+        border-width: 1px;
+        border-color: @AppColors.SecondaryGreen;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 8px;
+        width: 100%;
+    }
+
+</style>
+
+<MudPaper Elevation="0"
+          Outlined="true"
+          Class="item-container-style">
+
+    <MudGrid Spacing="2"
+             Justify="Justify.FlexStart">
+
+        <!-- Drawer Id -->
+        <MudItem xs="12">
+            <MudStack Spacing="1"
+                      AlignItems="AlignItems.Start">
+                <MudText Class="item-label-style">@Strings.DrawerId</MudText>
+                <MudText Class="item-text-style">@DrawerItem?.DrawerId</MudText>
+            </MudStack>
+        </MudItem>
+
+        <!-- User -->
+        <MudItem xs="12">
+            <MudStack Spacing="1"
+                      AlignItems="AlignItems.Start">
+                <MudText Class="item-label-style">@Strings.User</MudText>
+                <MudText Class="item-text-style">@DrawerItem?.UserName</MudText>
+            </MudStack>
+        </MudItem>
+
+        <!-- Location -->
+        @if (HasLocation)
+        {
+            <MudItem xs="@(HasEvent ? 6 : 12)">
+                <MudStack Spacing="1"
+                          AlignItems="AlignItems.Start">
+                    <MudText Class="item-label-style">@Strings.Location</MudText>
+                    <MudText Class="item-text-style location-event">@DrawerItem?.LocationName</MudText>
+                </MudStack>
+            </MudItem>
+        }
+
+        <!-- Event -->
+        @if (HasEvent)
+        {
+            <MudItem xs="6">
+                <MudStack Spacing="1"
+                          AlignItems="AlignItems.Start">
+                    <MudText Class="item-label-style">@Strings.Event</MudText>
+                    <MudText Class="item-text-style location-event">@DrawerItem?.EventName</MudText>
+                </MudStack>
+            </MudItem>
+        }
+
+        <!-- Open Date -->
+        <MudItem xs="@(ShowCloseDate ? 6 : 12)">
+            <MudStack Spacing="1"
+                      AlignItems="AlignItems.Start">
+                <MudText Class="item-label-style">@Strings.OpenDate</MudText>
+                <MudText Class="item-text-style">@OpenDateUser?.ToString("MM/dd/yy h:mm tt")</MudText>
+            </MudStack>
+        </MudItem>
+
+        <!-- Close Date -->
+        @if (ShowCloseDate)
+        {
+            <MudItem xs="6">
+                <MudStack Spacing="1"
+                          AlignItems="AlignItems.Start">
+                    <MudText Class="item-label-style">@Strings.CloseDate</MudText>
+                    <MudText Class="item-text-style">@CloseDateUser?.ToString("MM/dd/yy h:mm tt")</MudText>
+                </MudStack>
+            </MudItem>
+        }
+
+        <!-- Drawer Date -->
+        @if (DrawerDateUser.HasValue)
+        {
+            <MudItem xs="12">
+                <MudStack Spacing="1"
+                          AlignItems="AlignItems.Start">
+                    <MudText Class="item-label-style">@Strings.DrawerDate</MudText>
+                    <MudText Class="item-text-style">@DrawerDateUser?.ToString("MM/dd/yy")</MudText>
+                </MudStack>
+            </MudItem>
+        }
+
+        <!-- Open Amount -->
+        <MudItem xs="@(ShowCloseAmount ? 6 : 12)">
+            <MudStack Spacing="1"
+                      AlignItems="AlignItems.Start">
+                <MudText Class="item-label-style">@Strings.TillAmt</MudText>
+                <MudText Class="item-text-style">@DrawerItem?.OpenAmount.FormatCurrency()</MudText>
+            </MudStack>
+        </MudItem>
+
+        <!-- Close Amount -->
+        @if (ShowCloseAmount)
+        {
+            <MudItem xs="6">
+                <MudStack Spacing="1"
+                          AlignItems="AlignItems.Start">
+                    <MudText Class="item-label-style">@Strings.RecordedClose</MudText>
+                    <MudText Class="item-text-style">@DrawerItem?.CloseAmount?.FormatCurrency()</MudText>
+                </MudStack>
+            </MudItem>
+        }
+
+        <!-- Drawer Action Button -->
+        <MudItem xs="12"
+                 Class="mt-1">
+            <MudButton Variant="Variant.Outlined"
+                       DropShadow="false"
+                       FullWidth="true"
+                       Class="outlined-button-style"
+                       OnClick="@OnAction">
+                @ActionButtonText
+            </MudButton>
+        </MudItem>
+
+    </MudGrid>
+</MudPaper>

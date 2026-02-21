@@ -1,0 +1,15 @@
+﻿@page "/unsupportiveScreen"
+@rendermode InteractiveServer
+@using Common.resources
+@using UiFragments
+@inject NavigationManager navigationManager
+@inject IDialogService DialogService
+
+<MudDialogProvider />
+
+<div>
+    <Center style="margin-top: 200px">
+        <MudText Typo="Typo.h4" Style="color: #007fab; font-weight: bold; margin-bottom: 32px" > Screen Size Alert! </MudText>
+        <MudText Typo="Typo.h6">For the best experience and full access to all features, please switch to tablet or desktop view as this screen size is not supported.</MudText>
+    </Center>
+</div>

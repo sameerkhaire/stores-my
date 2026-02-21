@@ -1,0 +1,74 @@
+﻿@using StoresUI.Shared.Utils
+
+<div @onclick="OnClickOfButtonItem" style="height:100%">
+    @switch (ButtonGridDetailObj.Type)
+    {
+        case (int)ButtonTypeEnum.Item:
+            if (GetTypeToRender() == TypeOfButtonLayoutItemToRender.WithoutImageCenterView)
+            {
+                <ButtonLayoutConfigCenterViewComponent Height="@CustomHeight"
+                                                       FontSize="@CustomFontSize"
+                                                       IsItemLoading = "@IsLoading"
+                                                       IsItemOutOfStock="@IsItemOutOfStock"
+                                                       Price="@ButtonGridDetailObj.ItemPrice"
+                                                       IsItemInactive = "@IsItemInactive"
+                                                       ButtonGridDetailObj="@ButtonGridDetailObj"
+                                                       IsShowOverlayOnSelection="@IsShowOverlayOnSelection"
+                                                       ItemName="@(ButtonGridDetailObj.Item ?? string.Empty)" />
+                                                       
+            }
+            else if (GetTypeToRender() == TypeOfButtonLayoutItemToRender.WithoutImageNonCenterView)
+            {
+                <ButtonLayoutConfigImageLessViewComponent Height="@CustomHeight"
+                                                          FontSize="@CustomFontSize"
+                                                          OnAddClick="OnAddButtonClick"
+                                                          IsItemLoading = "@IsLoading"
+                                                          IsItemInactive="@IsItemInactive"
+                                                          IsItemOutOfStock="@IsItemOutOfStock"
+                                                          OnAdditionalInfoClick="OnAdditionalInfoClicked"
+                                                          Price="@ButtonGridDetailObj.ItemPrice"
+                                                          ButtonGridDetailObj="@ButtonGridDetailObj"
+                                                          IsShowOverlayOnSelection="@IsShowOverlayOnSelection"
+                                                          ItemName="@(ButtonGridDetailObj.Item ?? string.Empty)" />
+            }
+            else if (GetTypeToRender() == TypeOfButtonLayoutItemToRender.WithImageView)
+            {
+                <ButtonLayoutConfigImageViewComponent @key="ButtonGridDetailObj.ImageId"
+                                                      Height="@CustomHeight"
+                                                      FontSize="@CustomFontSize"
+                                                      Price="@ButtonGridDetailObj.ItemPrice"
+                                                      OnAddClick="OnAddButtonClick"
+                                                      IsItemLoading = "@IsLoading"
+                                                      IsItemInactive = "@IsItemInactive"
+                                                      IsItemOutOfStock="@IsItemOutOfStock"
+                                                      OnAdditionalInfoClick="OnAdditionalInfoClicked"
+                                                      ButtonGridDetailObj="@ButtonGridDetailObj"
+                                                      IsShowOverlayOnSelection="@IsShowOverlayOnSelection"
+                                                      ItemName="@(ButtonGridDetailObj.Item ?? string.Empty)" />
+            }
+            else
+            {
+                      @if (IsLoading)
+        {
+            <LoaderComponent MarginTopPercentage="0" />
+        }
+
+                <div style="width: 100%; height: 120px; padding: 8px; border-radius: 4px; background-color: #@ButtonGridDetailObj.ButtonColor.Name; justify-content:center; align-content:center" />
+            }
+            break;
+        case (int)ButtonTypeEnum.Navigation:
+            <ButtonLayoutConfigCenterViewComponent Height="@CustomHeight"
+                                                   FontSize="@CustomFontSize"
+                                                   ButtonGridDetailObj="@ButtonGridDetailObj"
+                                                   IsShowOverlayOnSelection="@IsShowOverlayOnSelection"
+                                                   ItemName="@(ButtonGridDetailObj.NavigationName ?? string.Empty)" />  
+            break;
+        default:
+            <ButtonLayoutConfigCenterViewComponent Height="@CustomHeight"
+                                                   FontSize="@CustomFontSize"
+                                                   ButtonGridDetailObj="@ButtonGridDetailObj"
+                                                   IsShowOverlayOnSelection="@IsShowOverlayOnSelection"
+                                                   ItemName="@(string.Empty)" />
+            break;
+    }
+</div>

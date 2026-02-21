@@ -1,0 +1,176 @@
+﻿@using StoreUI.Pages.Pages.CommonComponents.DashboardLayout
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+<style>
+    .online-offline-label {
+        color: #FFFFFF;
+        padding: 2px 10px;
+        font-family: var(--Typography-Typefaces-Body, "Nunito Sans"), sans-serif;
+        font-size: var(--Typography-Sizes-font-size-75, 12px);
+        font-style: normal;
+        font-weight: 400;
+        line-height: var(--Typography-Line-height-line-height-75, 18px);
+        border-radius: 12px;
+        z-index: 3;
+        background-color: @(IsConnected ? "#4E6F4A" : "#B42318");
+    }
+</style>
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert="true">
+        <MudStack Spacing="0">
+            <div style="height:50px;background-color:#515153; width:100%;place-content:center;gap:20px;display:flex;align-items:center;">
+                @*
+                @if (HeaderConfigurationData != null && HeaderConfigurationData.IsSyncButtonVisible)
+                {
+                    <MudButton OnClick="OnSyncButtonClicked">
+                        <MudImage Src="@AppStrings.SyncIcon" Title="Sync" />
+                    </MudButton>
+                }
+                *@
+                @if (HeaderConfigurationData != null && HeaderConfigurationData.IsDateTimeVisible)
+                {
+                    <MudStack Row="true" Spacing="1" Style="justify-content: center;align-items: center;">
+                        <MudIcon Size="Size.Small" Icon="@Icons.Material.Filled.AccessTime" Style="color:white;" />
+                        <MudText Style="font-size:14px;color:white;">@GetCurrentTime()</MudText>
+                    </MudStack>
+                }
+                @if (HeaderConfigurationData != null && HeaderConfigurationData.IsOnlineOfflineStatusVisible)
+                {
+                    <MudItem>
+                        <div class="online-offline-label">@(IsConnected ? "Online" : "Offline")</div>
+                    </MudItem>
+                }
+                @if (HeaderConfigurationData != null && HeaderConfigurationData.IsSalePeriodVisible)
+                {
+                    <MudMenu AnchorOrigin="@AnchorOrigin" TransformOrigin="@TransformOrigin"
+                             Style="flex-grow:0 !important;">
+                        <ActivatorContent>
+                            <MudStack Row="true" Style="background-color: white;height: 25px;border-radius: 15px;padding: 15px 10px;justify-content: center;align-items: center;">
+                                @* <MudText Style="font-weight:bold;font-size:12px;color:black;">Sale: </MudText> *@
+                                <StoreIconButton Size="Size.Small"
+                                                 Color="@Color.Dark"
+                                                 AriaLabel="@Buttons.View"
+                                                 Icon="@AppIcons.Outlined.Eye" />
+                                <MudText Style="font-size:12px;color:black;">@EventName</MudText>
+                            </MudStack>
+                        </ActivatorContent>
+                        <ChildContent>
+                            <HeaderEventDetailComponent EventName="@EventName" EventDurationString="@EventDurationString" Dailyhours="@DailyHoursString" />
+                        </ChildContent>
+                    </MudMenu>
+                }
+
+                @if (HeaderConfigurationData is { IsPhysicalDrawerIconVisible: true } && !OperatingSystem.IsBrowser())
+                {
+                    <StoreButton AriaLabel="@Buttons.View"
+                                 StartIcon="@AppIcons.Outlined.Inbox"
+                                 Color="@Color.Surface"
+                                 Class="rounded-pill"
+                                 Disabled="@(!IsCashDrawerConnected)"
+                                 OnClick="OpenDrawerHardware"
+                                 Style="background-color: white;"
+                                 Size="Size.Small">
+                        <MudText Style="font-size:12px;">@Strings.PopDrawer</MudText>
+                    </StoreButton>
+                }
+
+                @if (HeaderConfigurationData is { IsSwitchLayoutButtonVisible: true })
+                {
+                    <SwitchLayoutWidgetComponent IsHeaderButton="true" />
+                }
+
+                @if (HeaderConfigurationData is { IsPrinterSettingsVisible: true } && !OperatingSystem.IsBrowser())
+                {
+                    <StoreIconButton AriaLabel="@Buttons.Printer"
+                                     Style="color: white;"
+                                     OnClick="@OnPrinterIconClick"
+                                     Icon="@AppIcons.Outlined.Printer" />
+                }
+
+                @if (HeaderConfigurationData?.IsScannerIconVisible == true)
+                {
+                    <StoreIconButton AriaLabel="@Buttons.Scanner"
+                                     Style="color:white;"
+                                     Icon="@Icons.Material.Rounded.QrCodeScanner"
+                                     OnClick="@OnClickOfScanBarcodeFromHeader" />
+                }
+
+            </div>
+        </MudStack>
+
+    </MudHidden>
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+        <MudStack Spacing="0">
+            <div style="height:50px;background-color:#515153;gap:20px;overflow-x:scroll;display:flex;align-items:center;">
+                @*
+                @if (HeaderConfigurationData != null && HeaderConfigurationData.IsSyncButtonVisible)
+                {
+                    <MudButton OnClick="OnSyncButtonClicked" title="Sync Button">
+                        <MudImage Src="@AppStrings.SyncIcon" Style=" height:20px; width:20px;"  Title="Sync" />
+                    </MudButton>
+                   
+                }
+                *@
+                @if (HeaderConfigurationData != null && HeaderConfigurationData.IsDateTimeVisible)
+                {
+                    <MudStack Row="true" Spacing="1" Style="justify-content: center;align-items: center;">
+                        <MudIcon Size="Size.Small" Icon="@Icons.Material.Filled.AccessTime" Style="color:white;" />
+                        <MudText Style="font-size:14px;color:white;width:max-content;">@GetCurrentTime()</MudText>
+                    </MudStack>
+                }
+                @if (HeaderConfigurationData != null && HeaderConfigurationData.IsOnlineOfflineStatusVisible)
+                {
+                    <MudItem>
+                        <div class="online-offline-label">@(IsConnected ? "Online" : "Offline")</div>
+                    </MudItem>
+                }
+                @if (HeaderConfigurationData != null && HeaderConfigurationData.IsSalePeriodVisible)
+                {
+                    <MudMenu AnchorOrigin="@AnchorOrigin" TransformOrigin="@TransformOrigin"
+                             Style="flex-grow:0 !important;">
+                        <ActivatorContent>
+                            <MudStack Row="true" Style="background-color: white;height: 25px;border-radius: 15px;padding: 15px 10px;justify-content: center;align-items: center;">
+                                @* <MudText Style="font-weight:bold;font-size:12px;color:black;">Sale: </MudText> *@
+                                <StoreIconButton AriaLabel="@Buttons.View"
+                                                 Icon="@AppIcons.Outlined.Eye"
+                                                 Color="@Color.Dark"
+                                                 Size="Size.Small" />
+                                <MudText Style="font-size:12px;color:black;">@EventName</MudText>
+                            </MudStack>
+                        </ActivatorContent>
+                        <ChildContent>
+                            <HeaderEventDetailComponent EventName="@EventName" EventDurationString="@EventDurationString" Dailyhours="@DailyHoursString" />
+                        </ChildContent>
+                    </MudMenu>
+                }
+
+                @if (HeaderConfigurationData is { IsPhysicalDrawerIconVisible: true } && !OperatingSystem.IsBrowser())
+                {
+                    <StoreButton AriaLabel="@Buttons.View"
+                                 StartIcon="@AppIcons.Outlined.Inbox"
+                                 Color="@Color.Surface"
+                                 Class="rounded-pill"
+                                 Disabled="@(!IsCashDrawerConnected)"
+                                 OnClick="OpenDrawerHardware"
+                                 Style="background-color: white;"
+                                 Size="Size.Small">
+                        <MudText Style="font-size:12px;">@Strings.PopDrawer</MudText>
+                    </StoreButton>
+                }
+
+                @if (HeaderConfigurationData?.IsSwitchLayoutButtonVisible == true)
+                {
+                    <SwitchLayoutWidgetComponent IsHeaderButton="true" />
+                }
+ 
+                @if (HeaderConfigurationData?.IsScannerIconVisible == true)
+                {
+                    <StoreIconButton AriaLabel="@Buttons.Scanner"
+                                     Style="color:white;"
+                                     Icon="@Icons.Material.Rounded.QrCodeScanner"
+                                     OnClick="@OnClickOfScanBarcodeFromHeader" />
+                }
+
+            </div>
+        </MudStack>
+    </MudHidden>
+</MudBreakpointProvider>

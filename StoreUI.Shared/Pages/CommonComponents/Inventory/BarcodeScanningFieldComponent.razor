@@ -1,0 +1,161 @@
+﻿@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using System.ComponentModel.DataAnnotations
+
+<style>
+    .barcode-operation-text-button-style {
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.SecondaryGreen;
+        width: auto;
+        height: 38px;
+        gap: 0px;
+        --mud-palette-action-default-hover: @AppColors.White !important;
+    }
+    .vertical-divider-style{
+        background-color: @AppColors.BorderColor;
+        width: 2px;
+        height: 24px;
+    }
+
+    .center-vertical {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        align-self: center;
+    }
+
+    .font-12-weight-700 {
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .font-14-weight-400 {
+        font-size: 12px;
+        font-weight: 700;
+    }
+</style>
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.MdAndUp" Invert="true">
+        <MudStack Row Class="center-vertical" Style="flex-wrap: nowrap;" Spacing="1">
+            @if(!Disable){
+                <StoreButton StartIcon="@AppIcons.Outlined.Scan" AriaLabel="@Strings.Scan"  Variant="Variant.Text" Class="barcode-operation-text-button-style" Color="Color.Primary" OnClick="@OnClickOfScan">
+                    @Strings.Scan
+                </StoreButton>
+                <div class="vertical-divider-style" />
+                <StoreButton AriaLabel="@Strings.Generate"  Variant="Variant.Text" Class="barcode-operation-text-button-style mr-2"  OnClick="@OnClickOfGenerate">
+                    @Strings.Generate
+                </StoreButton>
+            }
+
+            <MudNumericField Lines="1"
+                             Placeholder="@Strings.EnterBarcode"
+                             Margin="Margin.Dense"
+                             MaxLength="12"
+                             Immediate="true"
+                             Disabled="@Disable"
+                             Class="@Class"
+                             Style="@GetTextStyleForTextField()"
+                             Error="@IsErrorForProperBarcode"
+                             Pattern="@AppStrings.AllowedDigitsPattern"
+                             ErrorText="@IsErrorForProperBarcodeMsg"
+                             HideSpinButtons="true"
+                             ReadOnly="@IsBarcodeInputReadOnly"
+                             Adornment="Adornment.End"
+                             AdornmentIcon="@GetClearIconForField()"
+                             OnAdornmentClick="@OnClickOfClear"
+                             @bind-Value="BarcodeData"
+                             Variant="Variant.Outlined" />
+        </MudStack>
+    </MudHidden>
+    @*Tablet View*@
+    <MudHidden Breakpoint="Breakpoint.Sm" Invert="true">
+        <MudGrid Spacing="1">
+            @if(!Disable){
+                <MudItem xs="12">
+                    <MudStack Row Class="center-vertical" Style="flex-wrap: nowrap;">
+                        <MudButton Variant="Variant.Text" Class="barcode-operation-text-button-style" Color="Color.Secondary" OnClick="@OnClickOfScan">
+                            <MudImage Src="@AppStrings.ScannerIconGreen" Height="16" Width="16" Class="mr-1" />
+                            @Strings.Scan
+                        </MudButton>
+                        <div class="vertical-divider-style" />
+                        <MudButton Variant="Variant.Text" Class="barcode-operation-text-button-style mr-2" Color="Color.Secondary" OnClick="@OnClickOfGenerate">
+                            @Strings.Generate
+                        </MudButton>
+                    </MudStack>
+                </MudItem>
+                }
+                <MudItem xs="12">
+                        <MudNumericField Lines="1"
+                                Placeholder="@Strings.EnterBarcode"
+                                Margin="Margin.Dense"
+                                MaxLength="12"
+                                Immediate="true"
+                                Disabled="@Disable"
+                                Class="@Class"
+                                Style="@GetTextStyleForTextField()"
+                                Pattern="@AppStrings.AllowedDigitsPattern"
+                                Error="@IsErrorForProperBarcode"
+                                ErrorText="@IsErrorForProperBarcodeMsg"
+                                HideSpinButtons="true"
+                                ReadOnly="@IsBarcodeInputReadOnly"
+                                Adornment="Adornment.End"
+                                AdornmentIcon="@GetClearIconForField()"
+                                OnAdornmentClick="@OnClickOfClear"
+                                @bind-Value="BarcodeData"
+                                Variant="Variant.Outlined" />
+                
+                </MudItem>
+        </MudGrid>
+    </MudHidden>
+    @*Mobile/Portrait View*@
+    <MudHidden Breakpoint="Breakpoint.Xs" Invert="true">
+        <MudGrid Spacing="3" Class="mt-0">
+            <MudItem xs="5" Class="center-vertical">
+                <MudText Class="font-12-weight-700">@Strings.Barcode</MudText>
+            </MudItem>
+            @if(!Disable){
+                <MudItem xs="7" Class="center-vertical" Style="justify-content:flex-end;">
+                    <MudStack Row Class="center-vertical" Spacing="1" Justify="Justify.FlexEnd">
+                        <MudSpacer />
+                        <MudButton Variant="Variant.Text" Class="barcode-operation-text-button-style" Color="Color.Primary" OnClick="@OnClickOfScan">
+                            <MudImage Src="@AppStrings.ScannerIconGreen" Height="16" Width="16" Class="mr-1" />
+                            @Strings.Scan
+                        </MudButton>
+                        <div class="vertical-divider-style" />
+                        <MudButton Variant="Variant.Text" Class="barcode-operation-text-button-style mr-2" Color="Color.Primary" OnClick="@OnClickOfGenerate">
+                            @Strings.Generate
+                        </MudButton>
+                    </MudStack>
+                </MudItem>
+            }
+            <MudItem xs="1" Class="center-vertical">
+                <MudText Class="font-12-weight-700 mt-1">@Strings.Or</MudText>
+            </MudItem>
+            
+                <MudItem xs="11" Class="center-vertical">
+                    <MudNumericField Lines="1"
+                                 Placeholder="@Strings.EnterBarcode"
+                                 Margin="Margin.Dense"
+                                 MaxLength="12"
+                                 Class="@GetFont14WeightClass()"
+                                 Immediate="true"
+                                 Disabled="@Disable"
+                                 Style="@GetTextStyleForTextField()"
+                                 Pattern="@AppStrings.AllowedDigitsPattern"
+                                 Error="@IsErrorForProperBarcode"
+                                 ErrorText="@IsErrorForProperBarcodeMsg"
+                                 HideSpinButtons="true"
+                                 ReadOnly="@IsBarcodeInputReadOnly"
+                                 Adornment="Adornment.End"
+                                 AdornmentIcon="@GetClearIconForField()"
+                                 OnAdornmentClick="@OnClickOfClear"
+                                 @bind-Value="BarcodeData"
+                                 Variant="Variant.Outlined" />
+            </MudItem>
+        </MudGrid>
+    </MudHidden>
+</MudBreakpointProvider>

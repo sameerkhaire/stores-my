@@ -1,0 +1,93 @@
+﻿@using StoreUI.Pages.Pages.CommonComponents
+<style>
+
+    .switch-layout-div-style {
+        height: 1px;
+        background-color: @AppColors.BorderColor;
+    }
+
+    .switch-layout-list-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.VeryDarkShade;
+    }
+
+    .switch-layout-text {
+        font-weight: 700;
+        font-size: 18px;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .switch-layout-no-screen-layout-text {
+        display: grid;
+        place-items: center;
+        margin-top: 50%;
+        color: @AppColors.LighterBlack;
+    }
+
+    .switch-layout-drawer-style {
+        z-index: calc(var(--mud-zindex-dialog) + 2) !important;
+    }
+</style>
+
+<MudDrawer Overlay
+           Elevation="1"
+           OverlayAutoClose
+           Anchor="Anchor.End"
+           @bind-Open="@(IsOpen)"
+           ClipMode="DrawerClipMode.Always"
+           Variant="DrawerVariant.Temporary"
+           Class="switch-layout-drawer-style">
+
+    <MudDrawerContainer>
+        <Column Spacing="0"
+                Class="pb-4"
+                Style="padding-top:4px;">
+
+            <MudGrid Spacing="1" Style="align-items:center">
+
+                <MudItem sm="10" Class="pl-4">
+                    <MudText Class="switch-layout-text"><b>@Strings.SwitchLayout</b></MudText>
+                </MudItem>
+
+                <MudItem sm="2" Style="align-items: start;">
+                    <StoreIconButton Size="Size.Small"
+                                     AriaLabel="@Buttons.Close"
+                                     OnClick="@OnClose" Class="mr-1"
+                                     Style="height:32px; width: 32px;"
+                                     Icon="@Icons.Material.Filled.Close" />
+                </MudItem>
+
+                <MudItem sm="12">
+                    <div class="switch-layout-div-style"></div>
+                </MudItem>
+
+                <MudItem sm="12">
+                    @if (Layouts.Count > 0)
+                    {
+                        <MudList T="string"
+                                 Class="switch-layout-list-style"
+                                 SelectedValue="@SelectedLayoutName"
+                                 SelectionMode="SelectionMode.SingleSelection">
+                            @foreach (var item in Layouts.OrderBy(x => x.LayoutData?.Index))
+                            {
+                                <MudListItem Value="@item.Name" OnClick="@(() => OnSelectLayout(item))">
+                                    @item.Name
+                                </MudListItem>
+                            }
+                        </MudList>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.body1"
+                                 class="switch-layout-no-screen-layout-text">
+                            @Strings.NoDashboardLayoutFoundToSwitch
+                        </MudText>
+                    }
+                </MudItem>
+            </MudGrid>
+        </Column>
+
+        <LoaderComponent IsLoading="@IsLoading" />
+    </MudDrawerContainer>
+</MudDrawer>

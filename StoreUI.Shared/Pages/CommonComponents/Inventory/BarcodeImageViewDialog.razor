@@ -1,0 +1,97 @@
+﻿@using System.Text.RegularExpressions
+@using Common.Utility.Models
+@using StoreUI.Pages.Components.Barcode
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using MudBlazor;
+@using StoresUI.Shared.Utils
+@using ZXingBlazor.Components
+
+<style>
+    .dialog-style {
+        width: 400px;
+        border-radius: 4px;
+        background-color: @AppColors.FullyTransparentWhite;
+        margin-top: 55px;
+        box-shadow: none;
+    }
+
+    .stack-style {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .container {
+        height: 500px;
+        background: Transparent;
+        padding: 10px;
+        border-radius: 10px;
+        text-align: center;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .image-grid {
+        height: 250px;
+        width: 325px;
+        background: #00000080;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        border-radius: 5px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .image-view {
+        width: 350px;
+        height: 275px;
+        background-color: #00000080;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        border-radius: 5px;
+        position: relative;
+    }
+
+    .close-btn {
+        margin-top: 24px;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+</style>
+
+<MudDialog Class="dialog-style">
+    <DialogContent>
+        <MudStack Row="false" Spacing="0" Class="stack-style">
+            <div class="container">
+                <div class="image-grid">
+                    <MudImage Src="@Utilities.GetImageFromBase64(ImageBase64)" Style="height: 100%; width: 100%;"/>
+                </div>
+                <div class="close-btn">
+                    <MudImage Elevation="0" Src="@AppStrings.CloseIconPath" @onclick="OnClickOfCancelButton"
+                              Style="height:48px;width:48px;" />
+                </div>
+            </div>
+        </MudStack>
+    </DialogContent>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private MudDialogInstance MudDialog { get; set; }
+
+    [Parameter]
+    public string ImageBase64 { get; set; }
+
+    private void OnClickOfCancelButton()
+    {
+        MudDialog.Cancel();
+    }
+}

@@ -1,0 +1,420 @@
+﻿@using System.ComponentModel.DataAnnotations
+@using Nextended.Core.Extensions
+@using StoreInterface.Models.Tenant
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using System.Text.RegularExpressions
+
+<style>
+    .text-label-style {
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .input-text-style {
+        font-size: 16px;
+        color: @AppColors.TextColor;
+    }
+
+        .input-text-style input::placeholder {
+            opacity: 1 !important;
+            color: @AppColors.SurfaceTextStaticBlackSubtle !important;
+        }
+
+    .mud-dialog-title {
+        padding: 16px 16px 8px 16px !important;
+    }
+
+    .mud-dialog-content {
+        padding: 0px !important;
+        margin: 0px 16px 16px 16px !important;
+    }
+
+    .nutral-button {
+        height: 36px;
+        box-shadow: none;
+        font-weight: bold;
+        border-radius: 4px;
+        border-style: solid;
+        text-transform: capitalize;
+        color: @AppColors.PrimaryGray;
+        border-color: @AppColors.NegativeButtonBackGray;
+        background-color: @AppColors.NegativeButtonBackGray;
+        --mud-palette-action-default-hover: @AppColors.NegativeButtonBackGray;
+    }
+
+    .secondary-button {
+        height: 36px;
+        box-shadow: none;
+        font-weight: bold;
+        border-radius: 4px;
+        border-style: solid;
+        color: @AppColors.White;
+        text-transform: capitalize;
+        border-color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreen;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreen;
+    }
+
+    .horizontal-divider {
+        height: 2px !important;
+        background-color: @AppColors.BorderColor;
+    }
+</style>
+
+<MudDialog Style="width: 400px">
+
+    <TitleContent>
+        <MudText Typo="Typo.h6" Style="font-size: 18px; font-weight: bold;">@Title</MudText>
+    </TitleContent>
+
+    <DialogContent>
+        <MudDivider Class="horizontal-divider" />
+
+            <!--Name-->
+            <LabeledInputTextField
+                    Label="@Strings.Name"
+                    LabelClass="text-label-style" 
+                    Lines="1"
+                    MaxLines="1"
+                    Class="mt-4"
+                    MaxLength="50"
+                    IsRequired="true"
+                    @bind-Text="NameText"
+                    ErrorText="@NameErrorText"
+                    Placeholder="@NamePlaceholder">
+            </LabeledInputTextField>
+       
+
+        <div style="@(IsAbbreviationVisible ? "display:block;" : "display:none;")">
+            <LabeledInputTextField Label="@Strings.Abbreviation"
+                                   MaxLines="1"
+                                   LabelClass="text-label-style"
+                                   Class="mt-4"
+                                   IsRequired="true"
+                                   MaxLength="8"
+                                   @bind-Text="@AbbreviationText"
+                                   ErrorText="@AbbreviationErrorText"
+                                   Placeholder="@AbbreviationPlaceholder" />
+        @*     <MudText Class="text-label-style required mt-4">Abbreviation</MudText>
+            <MudTextField Lines="1"
+                          MaxLines="1"
+                          MaxLength="8"
+                          Margin="Margin.Dense"
+                          Class="input-text-style"
+                          Variant="Variant.Outlined"
+                          @bind-Value="@AbbreviationText"
+                          ErrorText="@AbbreviationErrorText"
+                          Placeholder="@AbbreviationPlaceholder"
+                          Error="@(!string.IsNullOrEmpty(AbbreviationErrorText))" /> *@
+        </div>
+
+        <LabeledInputTextField 
+            Lines="3"
+            Label="@Strings.Description"
+            Class="mt-4"
+            LabelClass="text-label-style"
+            MaxLines="5"
+            MaxLength="250"
+            @bind-Text="DescriptionText"
+            ErrorText="@DescriptionErrorText"
+            Placeholder="@DescriptionPlaceholder"/>
+
+        @if (IsFromCategories)
+        {
+            <LabeledAutoComplete Class="mt-4"
+                                 Placeholder="@Strings.SelectMerchant"
+                                 Label="@Strings.Merchant"
+                                 LabelClass="text-label-style"
+                                 AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown"
+                                 Immediate="true" MaxItems="100"
+                                 @bind-Value="SelectedMerchantName"
+                                 SearchFunc="@SearchMerchant"
+                                 ResetValueOnEmptyText="true">
+            </LabeledAutoComplete>
+        }
+       
+
+        <MudGrid Row="true" Class="mt-9" Spacing="4">
+
+            <MudItem xs="6">
+
+                <!-- Save button -->
+                <StoreButton FullWidth="true"
+                             Color="Color.Primary"
+                             AriaLabel="@Strings.Save"
+                             OnClick="@OnSaveClicked">
+                    @Strings.Save
+                </StoreButton>
+
+            </MudItem>
+
+            <MudItem xs="6">
+
+                <!-- Cancel button -->
+                <StoreButton FullWidth="true"
+                             AriaLabel="@Strings.Cancel"
+                             Color="Color.Tertiary"
+                             OnClick="@OnCancelClicked">
+                    @Strings.Cancel
+                </StoreButton>
+
+            </MudItem>
+
+        </MudGrid>
+
+    </DialogContent>
+
+</MudDialog>
+
+@code {
+    /// <summary>
+    /// The title of the dialog or component. This is a required parameter.
+    /// </summary>
+    [Parameter, Required]
+    public string Title { get; set; } = "";
+
+    /// <summary>
+    /// Placeholder text for the name input field. This is a required parameter.
+    /// </summary>
+    [Parameter, Required]
+    public string NamePlaceholder { get; set; } = "";
+
+    /// <summary>
+    /// Placeholder text for the description input field. This is a required parameter.
+    /// </summary>
+    [Parameter, Required]
+    public string DescriptionPlaceholder { get; set; } = "";
+    /// <summary>
+    /// Placeholder text for the abbreviation input field. This is a required parameter.
+    /// </summary>
+    [Parameter, Required]
+    public string AbbreviationPlaceholder { get; set; } = "";
+    /// <summary>
+    /// The actual text entered in the name input field. This is an optional parameter.
+    /// </summary>
+    [Parameter]
+    public string NameText { get; set; } = "";
+
+    /// <summary>
+    /// The actual text entered in the description input field. Defaults to an empty string.
+    /// </summary>
+    [Parameter]
+    public string DescriptionText { get; set; } = "";
+
+    /// <summary>
+    /// The actual text entered in the abbreviation input field. Defaults to an empty string
+    /// </summary>
+
+    [Parameter]
+    public string AbbreviationText { get; set; } = "";
+
+    /// <summary>
+    /// To identify if the dialog is opened from Categories page
+    /// </summary>
+
+    [Parameter]
+    public bool IsFromCategories { get; set; } = false;
+
+    /// <summary>
+    /// List of merchants to populate the autocomplete field.
+    /// </summary>
+
+    [Parameter]
+    public List<TenantMerchantModel> MerchantList { get; set; } = new List<TenantMerchantModel>();
+
+    /// <summary>
+    /// Merchant key to pre-select a merchant in the autocomplete field.
+    /// </summary>
+    [Parameter]
+    public string MerchantKey { get; set; } = "";
+
+    /// <summary>
+    /// Selected merchant key from the autocomplete field.
+    /// </summary>
+    public string SelectedMerchantKey { get; set; } = "";
+
+    /// <summary>
+    /// Error message for the name input field. Used to display validation errors.
+    /// </summary>
+    private string NameErrorText { get; set; } = "";
+
+    /// <summary>
+    /// Error message for the description input field. Used to display validation errors.
+    /// </summary>
+    private string DescriptionErrorText { get; set; } = "";
+
+    /// <summary>
+    /// Reference to the MudDialog instance, provided via cascading parameters.
+    /// Used to control the dialog's behavior.
+    /// </summary>
+    [CascadingParameter]
+    private MudDialogInstance? MudDialog { get; set; }
+
+    /// <summary>
+    /// Error message for the abbreviation input field. Used to display validation errors.
+    /// </summary>
+    private string AbbreviationErrorText { get; set; } = "";
+
+    /// <summary>
+    /// Boolean to control visibility for abbreviation field
+    /// </summary>
+    private bool IsAbbreviationVisible { get; set; }
+
+    /// <summary>
+    /// This param is bound with the Merchant field's data.
+    ///
+    /// This will provide the entered user's text in the param.
+    /// Param is essential as It will check for the selected "+Add"
+    /// option from the listing and will show the dialog of Add entity.
+    /// </summary>
+    private string selectedMerchantName = string.Empty;
+    public string SelectedMerchantName
+    {
+        get
+        {
+            return selectedMerchantName;
+        }
+        set
+        {
+            selectedMerchantName = value;
+            SelectedMerchantKey = MerchantList.FirstOrDefault(Item => Item.MerchantName == value)?.MerchantKey ?? string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// This method retrieves the merchant name based on the provided merchant key.
+    /// </summary>
+    private string GetMerchantName(string merchantKey)
+    {
+        if (!merchantKey.IsNullOrEmpty())
+        {
+            var merchant = MerchantList.FirstOrDefault(merchant => merchant.MerchantKey.Equals(merchantKey));
+            return merchant != null ? merchant.MerchantName : (MerchantList?.FirstOrDefault()?.MerchantName ?? string.Empty);
+        }
+        else
+        {
+            return MerchantList?.FirstOrDefault()?.MerchantName ?? string.Empty;
+        }
+    }
+
+    protected override Task OnInitializedAsync()
+    {
+        if (IsFromCategories)
+        {
+            selectedMerchantName = GetMerchantName(MerchantKey);
+            SelectedMerchantKey = MerchantKey;
+        }
+        return base.OnInitializedAsync();
+    }
+
+    /// <summary>
+    ///
+    /// This method provides the suggestions for the auto complete textfield.
+    ///
+    /// This method is used in the UI under Merchant section. If the text is
+    /// either empty or contains text which is already existing in the list then,
+    /// the entire list will be shown.
+    ///
+    /// </summary>
+    private async Task<IEnumerable<string>> SearchMerchant(string value, CancellationToken token)
+    {
+        var merchantNameList = MerchantList.Select(item => item.MerchantName ?? string.Empty).ToList();
+        if (string.IsNullOrEmpty(value))
+        {
+            return merchantNameList;
+        }
+        if (merchantNameList.Contains(value))
+        {
+            merchantNameList.Remove(value);
+            merchantNameList.Insert(0, value);
+            return merchantNameList;
+        }
+        var filteredMerchant = MerchantList.Select(item => item.MerchantName ?? string.Empty).ToList().Where(x => x.Contains(value, StringComparison.InvariantCultureIgnoreCase)).ToList();
+        return filteredMerchant;
+    }
+
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        if (Title == Strings.AddUnit || Title == Strings.EditUnit)
+        {
+            IsAbbreviationVisible = true;
+            _ = InvokeAsync(StateHasChanged);
+        }
+        else
+        {
+            IsAbbreviationVisible = false;
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
+    /// <summary>
+    /// Handles the save button click event. Validates input fields and closes the dialog if valid.
+    /// </summary>
+    /// <param name="args">Mouse event arguments from the button click event.</param>
+    private async Task OnSaveClicked(MouseEventArgs args)
+    {
+        // Reset the respective error text fields before checking the validations
+        NameErrorText = DescriptionErrorText = AbbreviationErrorText = string.Empty;
+
+        NameText = NameText.Trim();
+        DescriptionText = DescriptionText.Trim();
+        AbbreviationText = AbbreviationText.Trim();
+        // Name Input Text Field Validation Message
+        if (string.IsNullOrEmpty(NameText))
+        {
+            NameErrorText = string.Format(Strings.PleaseEnter, Strings.Name);
+        }
+
+        if (IsAbbreviationVisible && string.IsNullOrEmpty(AbbreviationText))
+        {
+            AbbreviationErrorText = string.Format(Strings.PleaseEnter, Strings.Abbreviation);
+        }
+        //Commented Regex Validation as Discussed in Feedback, Not required
+        /*
+        else if (!Regex.IsMatch(NameText, AppStrings.AllowedSpecialCharacterPattern))
+        {
+            NameErrorText = AppStrings.MSG_VALID_NAME;
+            }
+
+        // Description Input Text Field Validation Message
+        if (!Regex.IsMatch(DescriptionText, AppStrings.AllowedSpecialCharacterPattern))
+        {
+            DescriptionErrorText = AppStrings.MSG_VALID_DESCRIPTION;
+            }
+        */
+
+        // If there are validation errors, refresh the UI and return early
+        if (!string.IsNullOrEmpty(NameErrorText) || !string.IsNullOrEmpty(DescriptionErrorText) || !string.IsNullOrEmpty(AbbreviationErrorText))
+        {
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        if (IsAbbreviationVisible)
+        {
+            // Close the dialog with the entered values for unit
+            MudDialog?.Close(DialogResult.Ok(Tuple.Create<string, string, string>(NameText, AbbreviationText, DescriptionText)));
+        }
+        else if (IsFromCategories)
+        {
+            MudDialog?.Close(DialogResult.Ok(Tuple.Create<string, string, string>(NameText, DescriptionText, SelectedMerchantKey)));
+        }
+        else
+        {
+            // Close the dialog with the entered values
+            MudDialog?.Close(DialogResult.Ok(Tuple.Create<string, string>(NameText, DescriptionText)));
+        }
+    }
+
+    /// <summary>
+    /// Handles the cancel button click event. Cancels the dialog without saving changes.
+    /// </summary>
+    /// <param name="args">Mouse event arguments from the button click event.</param>
+    private void OnCancelClicked(MouseEventArgs args)
+    {
+        MudDialog?.Cancel();
+    }
+}

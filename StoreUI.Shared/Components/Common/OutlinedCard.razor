@@ -1,0 +1,41 @@
+﻿@*
+Purpose:
+- A small Blazor component that wraps MudBlazor's `MudPaper`.
+- Renders an outlined paper surface with zero elevation.
+
+Behavior / Implementation notes:
+- The component renders `<MudPaper Elevation="0" Outlined />`.
+- It exposes a `ChildContent` parameter to render arbitrary content inside the card.
+- It reuses the `Class` property inherited from `MudComponentBase` so callers can pass custom CSS classes.
+
+Usage example:
+- Basic usage:
+  <OutlinedCard>
+      <p>Your content here</p>
+  </OutlinedCard>
+
+- Passing a CSS class:
+  <OutlinedCard Class="pa-4 my-custom-class">
+      <p>Styled content</p>
+  </OutlinedCard>
+*@
+
+@using MudBlazor.Utilities
+@inherits MudComponentBase
+
+<MudPaper Elevation="0" Outlined Class="@Class" Style="@Style">
+    @ChildContent
+</MudPaper>
+
+@code {
+    /// <summary>
+    /// Gets or sets the content to be rendered inside the outlined card.
+    /// This parameter accepts a RenderFragment that can contain any Razor markup
+    /// or child components to be displayed within the MudPaper surface.
+    /// </summary>
+    /// <remarks>
+    /// When not provided, the card will render as an empty outlined surface.
+    /// </remarks>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,15 @@
+﻿.transaction-item-table-pager-content-mobile {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: 4px;
+    background-color: #78868F17;
+    padding: 12px;
+}
+
+@media (min-width: 960px) {
+    .transaction-item-table-pager-content-mobile {
+        display: none !important;
+    }
+}

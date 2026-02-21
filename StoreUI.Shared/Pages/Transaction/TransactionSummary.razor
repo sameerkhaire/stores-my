@@ -1,0 +1,423 @@
+﻿@using Common.Utility.Extensions
+@using StoresUI.Shared.Utils
+<style>
+    .bold-label-style {
+        font-weight: 700 !important;
+        font-size: 16px;
+        color: @AppColors.TextColor;
+    }
+
+    .summary-container {
+        display: grid;
+        grid-template-columns: 1fr 1px 1fr;
+        column-gap: 24px;
+    }
+
+    .summary-container-equal-content {
+        min-width: 0;
+    }
+
+    .summary-divider {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+    }
+
+        .summary-divider.vertical {
+            background-color: @AppColors.BorderColor;
+            height: 100%;
+            align-self: stretch;
+            width: 1px;
+        }
+
+    .summary-total {
+        font-size: 18px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .summary-label {
+        font-size: 14px;
+        font-weight: 400;
+        color: @AppColors.GreyColor;
+    }
+
+    .summary-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: @AppColors.TextColor;
+    }
+
+        .summary-value.discount {
+            font-size: 14px;
+            font-weight: 600;
+            color: @AppColors.FeedbackTextPositveIntense;
+        }
+
+    .summary-discount {
+        font-size: 14px;
+        font-weight: 400;
+        text-transform: capitalize;
+        color: @AppColors.FeedbackTextPositveIntense;
+    }
+
+    .summary-col {
+        box-sizing: border-box;
+        padding-right: 16px;
+        margin: 0;
+    }
+
+        .summary-col.left {
+            border-right: 1px solid @AppColors.BorderColor;
+        }
+
+        .summary-col.top {
+            border-bottom: 1px solid @AppColors.BorderColor;
+            padding-right: 0;
+            padding-bottom: 16px;
+            margin: 0;
+        }
+
+        .summary-col.right {
+            padding-left: 16px;
+        }
+
+        .summary-col.bottom {
+            padding-top: 16px;
+        }
+
+    /*Transaction Status*/
+    .transaction-detail-status-chip-style {
+        font-size: 12px;
+        font-weight: 400;
+        color: @AppColors.White;
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+        .transaction-detail-status-chip-style.success {
+            background-color: @AppColors.FeedbackTextPositveIntense;
+        }
+
+        .transaction-detail-status-chip-style.pending {
+            background-color: @AppColors.MustardYellow;
+        }
+
+        .transaction-detail-status-chip-style.error {
+            background-color: @AppColors.Red01;
+        }
+
+        .transaction-detail-status-chip-style.void {
+            background-color: @AppColors.Red01;
+        }
+
+        .transaction-detail-status-chip-style.declined {
+            background-color: @AppColors.Red01;
+        }
+
+</style>
+
+<MudBreakpointProvider OnBreakpointChanged="@OnBreakPointChanged">
+
+    <!-- Transaction summary Section -->
+    <SectionCardComponent Title="@Strings.TransactionSummary"
+                          StartIcon="@AppIcons.Outlined.Bill"
+                          Class="no-print">
+
+        <MudGrid Spacing="0">
+
+            <!-- Section One -->
+            <MudItem xs="12"
+                     md="6"
+                     Class="@GetSectionOneClass()">
+                <MudStack Row="false"
+                          Spacing="2"
+                          AlignItems="AlignItems.Stretch">
+
+                    <!-- Item Total -->
+                    <LabelValueComponent Class="justify-space-between gap-x-1"
+                                         Row="true">
+                        <LabelTemplate>
+                            <MudText Class="summary-label">@Labels.ItemTotal</MudText>
+                        </LabelTemplate>
+                        <ValueTemplate>
+                            <MudText Class="summary-value">@(GetItemTotal().FormatCurrency())</MudText>
+                        </ValueTemplate>
+                    </LabelValueComponent>
+
+                    <!-- Cart Discount -->
+                    @if (Transaction.DiscountAmount > 0m)
+                    {
+                        <LabelValueComponent Class="justify-space-between gap-x-1"
+                                             Row="true">
+                            <LabelTemplate>
+                                <MudStack Row="true"
+                                          Spacing="2"
+                                          Wrap="Wrap.Wrap"
+                                          AlignItems="AlignItems.Center">
+                                    <MudText Class="summary-label">@Strings.CartDiscount</MudText>
+
+                                    <MudStack Row="true"
+                                              Spacing="1">
+                                        <MudIcon Icon="@AppIcons.Outlined.Tag"
+                                                 Size="@Size.Small"
+                                                 Style="fill: #4E6F4A" />
+
+                                        <MudText Class="summary-discount">@(Transaction.DiscountCode)</MudText>
+                                    </MudStack>
+
+                                </MudStack>
+                            </LabelTemplate>
+                            <ValueTemplate>
+                                <MudText Class="summary-value discount">@(DiscountAmount.FormatCurrency())</MudText>
+                            </ValueTemplate>
+                        </LabelValueComponent>
+                    }
+
+                    <!-- Sales Tax -->
+                    <LabelValueComponent Class="justify-space-between gap-x-1"
+                                         Row="true">
+                        <LabelTemplate>
+                            <MudText Class="summary-label">@Strings.SalesTax</MudText>
+                        </LabelTemplate>
+                        <ValueTemplate>
+                            <MudText Class="summary-value">@(Transaction.TaxAmount.FormatCurrency())</MudText>
+                        </ValueTemplate>
+                    </LabelValueComponent>
+
+                    <!-- Conv. Fees -->
+                    <LabelValueComponent Class="justify-space-between gap-x-1"
+                                         Row="true">
+                        <LabelTemplate>
+                            <MudText Class="summary-label">@Strings.ConvenienceFee</MudText>
+                        </LabelTemplate>
+                        <ValueTemplate>
+                            <MudText Class="summary-value">@(Transaction.ConvenienceFee.FormatCurrency())</MudText>
+                        </ValueTemplate>
+                    </LabelValueComponent>
+
+                    <!-- Total -->
+                    <LabelValueComponent Class="justify-space-between"
+                                         Row="true">
+                        <LabelTemplate>
+                            <MudText Class="summary-total">@Strings.Total</MudText>
+                        </LabelTemplate>
+                        <ValueTemplate>
+                            <MudText Class="summary-total">@(Transaction.Amount.FormatCurrency())</MudText>
+                        </ValueTemplate>
+                    </LabelValueComponent>
+
+                </MudStack>
+            </MudItem>
+
+            <!-- Section Two -->
+            <MudItem xs="12"
+                     md="6"
+                     Class="@GetSectionTwoClass()">
+                <MudGrid Spacing="3">
+
+                    <!-- Transaction Status -->
+                    <MudItem xs="6">
+                        <LabelValueComponent Label="Status"
+                                             Class="align-start">
+                            <ValueTemplate>
+                                <MudChip T="string"
+                                         Class="@GetStatusClass()"
+                                         Icon="@(GetStatusIcon())"
+                                         Size="Size.Small">
+                                    @(Transaction.Status.ToString().ToPascalSplit())
+                                </MudChip>
+                            </ValueTemplate>
+                        </LabelValueComponent>
+                    </MudItem>
+
+                    <!-- Transaction Type -->
+                    @if (Transaction.TransactionType != TransactionType.Unknown)
+                    {
+                        <MudItem xs="6">
+                            <LabelValueComponent Label="Transaction Type"
+                                                 Value="@(Transaction.TransactionType.ToString().ToPascalSplit())" />
+                        </MudItem>
+                    }
+
+                    <!-- Divider -->
+                    @if (ShowStatusMessage || !string.IsNullOrEmpty(Transaction.Note))
+                    {
+                        <MudItem xs="12">
+                            <div class="summary-divider"></div>
+                        </MudItem>
+                    }
+
+                    <!-- Status Message -->
+                    @if (ShowStatusMessage)
+                    {
+                        <MudItem xs="@StatusMessageBreakPoint">
+                            <LabelValueComponent Label="@Strings.StatusMessage"
+                                                 Value="@(Transaction.StatusMessage)" />
+                        </MudItem>
+                    }
+
+                    <!-- Cart Note -->
+                    @if (ShowCartNoteMessage)
+                    {
+                        <MudItem xs="@CartNoteBreakPoint">
+                            <LabelValueComponent Label="@Strings.CartNote"
+                                                 Value="@(Transaction.Note)" />
+                        </MudItem>
+                    }
+
+                </MudGrid>
+            </MudItem>
+        </MudGrid>
+    </SectionCardComponent>
+</MudBreakpointProvider>
+
+<!-- Print Layout -->
+<div class="print-container only-print">
+    <SectionCardComponent Title="@Strings.TransactionSummary"
+                          StartIcon="@AppIcons.Outlined.Bill">
+
+        <MudGrid Spacing="0">
+
+            <!-- Section One -->
+            <MudItem xs="12"
+                     Class="summary-col top">
+                <MudStack Row="false"
+                          Spacing="2"
+                          AlignItems="AlignItems.Stretch">
+
+                    <!-- Item Total -->
+                    <LabelValueComponent Class="justify-space-between gap-x-1"
+                                         Row="true">
+                        <LabelTemplate>
+                            <MudText Class="summary-label">@Labels.ItemTotal</MudText>
+                        </LabelTemplate>
+                        <ValueTemplate>
+                            <MudText Class="summary-value">@(GetItemTotal().FormatCurrency())</MudText>
+                        </ValueTemplate>
+                    </LabelValueComponent>
+
+                    <!-- Cart Discount -->
+                    @if (Transaction.DiscountAmount > 0m)
+                    {
+                        <LabelValueComponent Class="justify-space-between gap-x-1"
+                                             Row="true">
+                            <LabelTemplate>
+                                <MudStack Row="true"
+                                          Spacing="2"
+                                          Wrap="Wrap.Wrap"
+                                          AlignItems="AlignItems.Center">
+                                    <MudText Class="summary-label">@Strings.CartDiscount</MudText>
+
+                                    <MudStack Row="true"
+                                              Spacing="1">
+                                        <MudIcon Icon="@AppIcons.Outlined.Tag"
+                                                 Size="@Size.Small"
+                                                 Style="fill: #4E6F4A" />
+
+                                        <MudText Class="summary-discount">@(Transaction.DiscountCode)</MudText>
+                                    </MudStack>
+
+                                </MudStack>
+                            </LabelTemplate>
+                            <ValueTemplate>
+                                <MudText Class="summary-value discount">@(DiscountAmount.FormatCurrency())</MudText>
+                            </ValueTemplate>
+                        </LabelValueComponent>
+                    }
+
+                    <!-- Sales Tax -->
+                    <LabelValueComponent Class="justify-space-between gap-x-1"
+                                         Row="true">
+                        <LabelTemplate>
+                            <MudText Class="summary-label">@Strings.SalesTax</MudText>
+                        </LabelTemplate>
+                        <ValueTemplate>
+                            <MudText Class="summary-value">@(Transaction.TaxAmount.FormatCurrency())</MudText>
+                        </ValueTemplate>
+                    </LabelValueComponent>
+
+                    <!-- Conv. Fees -->
+                    <LabelValueComponent Class="justify-space-between gap-x-1"
+                                         Row="true">
+                        <LabelTemplate>
+                            <MudText Class="summary-label">@Strings.ConvenienceFee</MudText>
+                        </LabelTemplate>
+                        <ValueTemplate>
+                            <MudText Class="summary-value">@(Transaction.ConvenienceFee.FormatCurrency())</MudText>
+                        </ValueTemplate>
+                    </LabelValueComponent>
+
+                    <!-- Total -->
+                    <LabelValueComponent Class="justify-space-between"
+                                         Row="true">
+                        <LabelTemplate>
+                            <MudText Class="summary-total">@Strings.Total</MudText>
+                        </LabelTemplate>
+                        <ValueTemplate>
+                            <MudText Class="summary-total">@(Transaction.Amount.FormatCurrency())</MudText>
+                        </ValueTemplate>
+                    </LabelValueComponent>
+
+                </MudStack>
+            </MudItem>
+
+            <!-- Section Two -->
+            <MudItem xs="12"
+                     Class="summary-col bottom">
+                <MudGrid Spacing="3">
+
+                    <!-- Transaction Status -->
+                    <MudItem xs="6">
+                        <LabelValueComponent Label="Status"
+                                             Class="align-start">
+                            <ValueTemplate>
+                                <MudChip T="string"
+                                         Class="@GetStatusClass()"
+                                         Icon="@(GetStatusIcon())"
+                                         Size="Size.Small">
+                                    @(Transaction.Status.ToString().ToPascalSplit())
+                                </MudChip>
+                            </ValueTemplate>
+                        </LabelValueComponent>
+                    </MudItem>
+
+                    <!-- Transaction Type -->
+                    @if (Transaction.TransactionType != TransactionType.Unknown)
+                    {
+                        <MudItem xs="6">
+                            <LabelValueComponent Label="Transaction Type"
+                                                 Value="@(Transaction.TransactionType.ToString().ToPascalSplit())" />
+                        </MudItem>
+                    }
+
+                    <!-- Divider -->
+                    @if (ShowStatusMessage || !string.IsNullOrEmpty(Transaction.Note))
+                    {
+                        <MudItem xs="12">
+                            <div class="summary-divider"></div>
+                        </MudItem>
+                    }
+
+                    <!-- Status Message -->
+                    @if (ShowStatusMessage)
+                    {
+                        <MudItem xs="@StatusMessageBreakPoint">
+                            <LabelValueComponent Label="@Strings.StatusMessage"
+                                                 Value="@(Transaction.StatusMessage)" />
+                        </MudItem>
+                    }
+
+                    <!-- Cart Note -->
+                    @if (ShowCartNoteMessage)
+                    {
+                        <MudItem xs="@CartNoteBreakPoint">
+                            <LabelValueComponent Label="@Strings.CartNote"
+                                                 Value="@(Transaction.Note)" />
+                        </MudItem>
+                    }
+
+                </MudGrid>
+            </MudItem>
+        </MudGrid>
+    </SectionCardComponent>
+</div>

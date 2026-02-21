@@ -1,0 +1,25 @@
+@using Microsoft.AspNetCore.Components
+@using StoreInterface.Models.Color
+@using StoreUI.Pages.Pages.CommonComponents.ButtonLayout;
+
+
+<MudText Class="font-14-weight-600">@Label</MudText>
+<MudSelect T="ColorModel"
+           @bind-Value="Color"
+           Variant="Variant.Outlined"
+           Margin="Margin.Dense"
+           AdornmentIcon="@Icons.Material.Filled.KeyboardArrowDown">
+    @if(Colors!=null){
+        @foreach (var item in Colors)
+        {
+            <MudSelectItem Value="@item">
+                <MudStack Row="true" Justify="Justify.Center" AlignItems="AlignItems.Center">
+                    <MudText>@item.Name</MudText>
+                    <MudSpacer />
+                    <div class="color-hint-for-dropdown-style" style="@($"background-color:{item.Value};")" Elevation="1" Square="true" />
+                </MudStack>
+            </MudSelectItem>
+      
+        }
+    }
+</MudSelect>

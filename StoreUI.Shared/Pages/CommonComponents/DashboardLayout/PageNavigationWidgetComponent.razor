@@ -1,0 +1,17 @@
+﻿@using MudBlazor;
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@using StoresUI.Shared.Utils
+@inherits BaseWidgetComponent;
+
+<MudButton id="add-widget-btn-style" Style="@GetButtonWidthHeight()" 
+           OnClick="OnClickOfConfiguration">
+    
+    @if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.DashboardEdit]))
+    {
+        <MudIconButton Size="Size.Small" Style="@GetSettingIconColor()" Icon="@AppIcons.Outlined.Settings" OnClick="@ToggleWidgetConfiguration" />
+    }
+    <span style="display:block;">@PageNavigationPath</span>
+    <MudIcon Icon="@Icons.Material.Outlined.ArrowOutward" Style="@GetIconStyle()" />
+
+</MudButton>

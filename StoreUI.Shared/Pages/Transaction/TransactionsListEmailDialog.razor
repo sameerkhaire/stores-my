@@ -1,0 +1,53 @@
+﻿@using MudBlazor
+@using Nextended.Core.Extensions
+@using StoreUI.Pages.Pages.CommonComponents
+<style>
+    .mud-dialog .mud-dialog-content {
+        padding: 0px !important;
+        margin: 0px !important;
+    }
+</style>
+<MudDialog Style="width: 450px;">
+    <DialogContent>
+        <MudGrid Spacing="0">
+            <MudItem xs="12" Class="pa-4">
+                <MudStack Row Class="d-flex" Style="align-items:center;">
+                    <MudText Class="font-16-weight-700">@Strings.EmailListDialogTitle</MudText>
+                    <MudSpacer />
+                    <MudIconButton Icon="@Icons.Material.Rounded.Close" Size="Size.Small" OnClick="@OnClickOfCloseOrCancel" />
+                </MudStack>
+            </MudItem>
+            <MudItem xs="12">
+                <div class="div-divider-style" />
+            </MudItem>
+            <MudItem xs="12" Class="pa-4">
+                <MudStack Row="false" Spacing="0">
+                    <MudText Class="font-14-weight-700">@Strings.EmailListFieldLabel</MudText>
+                    <LabeledChipInput Values="@EmailIdList"
+                                      Placeholder="@Strings.EnterEmail"
+                                      ValidationPredicate="@OnInsertOfTheChipText"
+                                      ValuesChanged="@((list) => OnEmailIdListChange(list))" />
+                    <MudText Class="font-11-weight-400-italic pt-1 pb-4">@Strings.EmailListInfoText</MudText>
+                </MudStack>
+            </MudItem>
+            <MudItem xs="12" Class="pt-2">
+                <div class="div-divider-style" />
+            </MudItem>
+            <MudItem xs="6" />
+            <MudItem xs="6" Class="pa-4">
+                <MudStack Row Spacing="2">
+                    <StoreButton AriaLabel="@Buttons.Send"
+                                 OnClick="@OnClickOfSendEmail"
+                                 Disabled="@(EmailIdList.IsNullOrEmpty())">
+                        @Buttons.Send
+                    </StoreButton>
+                    <StoreButton AriaLabel="@Buttons.Cancel" Color="Color.Tertiary" OnClick="@OnClickOfCancel">@Buttons.Cancel</StoreButton>
+                </MudStack>
+            </MudItem>
+        </MudGrid>
+        @if (IsLoading)
+        {
+            <LoaderComponent IsFullPageLoader="false" />
+        }
+    </DialogContent>
+</MudDialog>

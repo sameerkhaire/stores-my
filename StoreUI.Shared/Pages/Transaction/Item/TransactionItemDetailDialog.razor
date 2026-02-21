@@ -1,0 +1,255 @@
+﻿@using Nextended.Core.Extensions
+@using StoresUI.Shared.Utils
+@using StoreUI.Pages.Pages.CommonComponents.Dialog
+
+<style>
+    .dialog-label {
+        font-weight: 700;
+        font-size: 16px;
+        color: @AppColors.TextColor;
+    }
+
+    .item-overview-container {
+        padding: 16px;
+        border-color: @AppColors.BorderColor;
+        background-color: @AppColors.BackgroundGreyDark;
+        border-width: 1px;
+        border-radius: 4px;
+    }
+
+    .overview-label {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.HintGray;
+    }
+
+    .overview-value {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+    .total-label {
+        font-weight: 700;
+        font-size: 18px;
+        color: @AppColors.TextColor;
+    }
+
+    .discount-value {
+        font-weight: 600;
+        font-size: 14px;
+        color: @AppColors.FeedbackTextPositveIntense;
+    }
+
+    .overview-value.bold {
+        font-weight: 700;
+    }
+
+    .overview-chip-style {
+        background-color: @AppColors.BackgroundGrey;
+        font-weight: 600;
+        font-size: 12px;
+        color: @AppColors.TextColor;
+    }
+
+    .overview-modifier-title {
+        font-weight: 700;
+        font-size: 16px;
+        color: @AppColors.TextColor;
+    }
+
+    .modifier-not-selected-text {
+        font-weight: 700;
+        font-size: 16px;
+        text-align: center;
+        color: @AppColors.GreyColor;
+    }
+
+    .summary-col {
+        box-sizing: border-box;
+        padding-right: 16px;
+        margin: 0;
+    }
+
+        .summary-col.left {
+            border-right: 1px solid @AppColors.BorderColor;
+        }
+
+        .summary-col.top {
+            border-bottom: 1px solid @AppColors.BorderColor;
+            padding-right: 0;
+            padding-bottom: 16px;
+            margin: 0;
+        }
+
+        .summary-col.right {
+            padding-left: 16px;
+        }
+
+        .summary-col.bottom {
+            padding-top: 16px;
+        }
+
+</style>
+
+<MudBreakpointProvider OnBreakpointChanged="@OnBreakPointChanged">
+    <StoreDialog>
+
+        <!-- Header -->
+        <HeaderContent>
+            <MudStack Row="true"
+                      AlignItems="AlignItems.Center"
+                      Spacing="2">
+
+                <!-- Icon -->
+                <MudIcon Icon="@AppIcons.Outlined.Package" />
+
+                <!-- Item name -->
+                <MudText Class="dialog-label">@TransactionItem.Name</MudText>
+
+                <MudSpacer />
+
+                <!-- Close Button -->
+                <MudIconButton Icon="@AppIcons.Outlined.Close"
+                               OnClick="@OnClose" />
+
+            </MudStack>
+        </HeaderContent>
+
+        <!-- Dialog Content -->
+        <DialogContent>
+            <MudStack AlignItems="AlignItems.Stretch"
+                      Spacing="7">
+
+                <!-- Item Overview -->
+                <MudGrid Spacing="0"
+                         Class="item-overview-container">
+
+                    <!-- Section One -->
+                    <MudItem xs="12"
+                             md="6"
+                             Class="@GetSectionOneClass()">
+                        <MudStack Row="false"
+                                  Spacing="2"
+                                  AlignItems="AlignItems.Stretch">
+
+                            <!-- Order QTY -->
+                            <LabelValueComponent Class="justify-space-between gap-x-1 align-items-center"
+                                                 Row="true">
+                                <LabelTemplate>
+                                    <MudText Class="overview-label">@Strings.OrderQty</MudText>
+                                </LabelTemplate>
+                                <ValueTemplate>
+                                    <MudChip T="int"
+                                             Class="overview-chip-style align-self-end"
+                                             Size="Size.Small"
+                                             Variant="Variant.Filled">@(TransactionItem.Quantity)</MudChip>
+                                </ValueTemplate>
+                            </LabelValueComponent>
+
+                            <!-- Per Item Price -->
+                            <LabelValueComponent Class="justify-space-between gap-x-1"
+                                                 Row="true">
+                                <LabelTemplate>
+                                    <MudText Class="overview-label">@Strings.PerItemPrice</MudText>
+                                </LabelTemplate>
+                                <ValueTemplate>
+                                    <MudText Class="overview-value">@(TransactionItem.Price.FormatCurrency())</MudText>
+                                </ValueTemplate>
+                            </LabelValueComponent>
+
+                            <!-- Discount -->
+                            <!-- For Now, Does not have provision of discount at item level -->
+                            @* <LabelValueComponent Class="justify-space-between gap-x-1"
+                                                 Row="true">
+                                <LabelTemplate>
+                                    <MudText Class="overview-label">@Strings.Discount</MudText>
+                                </LabelTemplate>
+                                <ValueTemplate>
+                                    <MudText Class="discount-value">-</MudText>
+                                </ValueTemplate>
+                            </LabelValueComponent> *@
+
+                            <!-- Total -->
+                            <LabelValueComponent Class="justify-space-between gap-x-1"
+                                                 Row="true">
+                                <LabelTemplate>
+                                    <MudText Class="total-label">@Strings.Total</MudText>
+                                </LabelTemplate>
+                                <ValueTemplate>
+                                    <MudText Class="total-label">@GetTotalPrice()</MudText>
+                                </ValueTemplate>
+                            </LabelValueComponent>
+                        </MudStack>
+                    </MudItem>
+
+                    <!-- Section Two -->
+                    <MudItem xs="12"
+                             md="6"
+                             Class="@GetSectionTwoClass()">
+
+                        <MudStack Row="false"
+                                  Spacing="2"
+                                  AlignItems="AlignItems.Stretch">
+
+                            <!-- SKU -->
+                            <LabelValueComponent>
+                                <LabelTemplate>
+                                    <MudText Class="overview-label">@Strings.SKU</MudText>
+                                </LabelTemplate>
+                                <ValueTemplate>
+                                    <MudText Class="overview-value">@(TransactionItem.Sku)</MudText>
+                                </ValueTemplate>
+                            </LabelValueComponent>
+
+                            <!-- Item Note -->
+                            @if (!string.IsNullOrEmpty(TransactionItem.Note))
+                            {
+                                <LabelValueComponent>
+                                    <LabelTemplate>
+                                        <MudText Class="overview-label">@Strings.ItemNote</MudText>
+                                    </LabelTemplate>
+                                    <ValueTemplate>
+                                        <MudText Class="overview-value">@(TransactionItem.Note)</MudText>
+                                    </ValueTemplate>
+                                </LabelValueComponent>
+                            }
+                        </MudStack>
+                    </MudItem>
+                </MudGrid>
+
+                <!-- Item Modifiers -->
+                @if (TransactionItem.Options.IsNullOrEmpty())
+                {
+                    <MudStack StretchItems="StretchItems.End"
+                              Spacing="2"
+                              Justify="Justify.Center"
+                              AlignItems="AlignItems.Center">
+
+                        <MudIcon Icon="@AppIcons.Outlined.Slash"
+                                 Size="Size.Medium"
+                                 Style="fill: #4E6379" />
+
+                        <MudText Class="modifier-not-selected-text">@Strings.NoModifierSelectedMessage</MudText>
+
+                    </MudStack>
+                }
+                else
+                {
+                    <MudStack AlignItems="AlignItems.Stretch"
+                              Spacing="4">
+
+                        <!-- Select Modifier Title -->
+                        <MudText Class="overview-modifier-title">@Strings.SelectedModifiers</MudText>
+
+                        <!-- Modifier Groups -->
+                        <TransactionItemModifierSection TransactionItemOptions="@TransactionItem.Options" />
+
+                    </MudStack>
+                }
+
+            </MudStack>
+        </DialogContent>
+
+    </StoreDialog>
+</MudBreakpointProvider>

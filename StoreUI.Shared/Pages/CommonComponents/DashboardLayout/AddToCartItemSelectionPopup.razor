@@ -1,0 +1,341 @@
+﻿@using Common.Utility.Models.ScreenLayoutModels
+@using StoreUI.Pages.Components.Common
+@using StoreUI.Pages.Pages.CommonComponents.DashboardLayout.ItemModifiers
+@using StoresUI.Shared
+@using MudBlazor
+
+<style>
+    .no-hover:hover {
+        background-color: @AppColors.SecondaryGreen;
+        color: @AppColors.White;
+        box-shadow: none !important;
+    }
+
+    .mud-dialog .mud-dialog-content {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .mud-dialog .mud-dialog-title {
+        padding: 0;
+    }
+
+    .positive-button-style {
+        text-transform: none;
+        padding: 1px 28px;
+        font-weight: 500;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 40px;
+        background-color: @AppColors.SecondaryGreen;
+        border-color: @AppColors.SecondaryGreen;
+        color: @AppColors.White;
+        white-space: nowrap;
+    }
+
+    .btn-disabled-style {
+        text-transform: none;
+        padding: 1px 28px;
+        font-weight: 500;
+        border-radius: 6px;
+        box-shadow: none;
+        border-style: solid;
+        height: 40px;
+        border-color: @AppColors.SecondaryGreen;
+        background-color: rgba(60,190,174,0.09);
+        color: rgba(60,190,174,0.18);
+        white-space: nowrap;
+    }
+
+    .popup-shell {
+        display: grid;
+        grid-template-rows: auto minmax(0,1fr) auto;
+        max-height: 85vh;
+    }
+
+    .scroll-body {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 8px;
+        scrollbar-gutter: stable;
+    }
+
+    .footer-grid {
+        display: grid;
+        grid-template-columns: max-content max-content max-content 1fr;
+        grid-template-rows: auto auto;
+        column-gap: 10px;
+        row-gap: 0;
+        align-items: center;
+    }
+
+    .footer-label {
+        font-weight: 700;
+        font-size: 14px;
+        color: #1a1f23;
+        margin: 0 0 2px 0;
+        line-height: 1.1;
+    }
+
+    .unit-label {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: start;
+    }
+
+    .unit-input {
+        grid-column: 1;
+        grid-row: 2;
+        align-self: center;
+    }
+
+    .footer-stepper {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: center;
+    }
+
+    .total-label {
+        grid-column: 3;
+        grid-row: 1;
+        align-self: start;
+    }
+
+    .total-col {
+        grid-column: 3;
+        grid-row: 2;
+        align-self: center;
+        position: relative;
+    }
+
+    .footer-add-btn {
+        grid-column: 4;
+        grid-row: 2;
+        align-self: center;
+        justify-self: end;
+    }
+
+    .stack-col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0px;
+    }
+
+    .unit-input .mud-input-root,
+    .unit-input input {
+        height: 34px;
+    }
+
+    .price-total {
+        font-weight: 700;
+        font-size: 18px;
+        margin: 0;
+        line-height: 1;
+    }
+
+    @@media (max-width: 560px) {
+        .footer-grid {
+            grid-template-columns: max-content max-content 1fr;
+            grid-template-rows: auto auto auto;
+        }
+
+        .footer-add-btn {
+            grid-column: 1 / -1;
+            grid-row: 3;
+            justify-self: center;
+            margin-top: 6px;
+        }
+    }
+</style>
+
+<MudDialog Style="width: 550px; max-height:90vh; padding-bottom:10px">
+    <DialogContent>
+        <div class="popup-shell">
+            <!-- HEADER -->
+            <div>
+                <MudStack Row="true">
+                    <MudText Style="font-size:18px; font-weight:bold; place-content:center; width:100%">
+                        @Title
+                    </MudText>
+                    <MudIconButton OnClick="Cancel"
+                                   Color="Color.Secondary"
+                                   Icon="@Icons.Material.Outlined.Close"
+                                   Style="font-size:18px; font-weight:bold;" />
+                </MudStack>
+                <MudText Style="font-size:13px; color:#647077;" Class="mb-2">@Description</MudText>
+                <MudDivider Class="my-2" />
+            </div>
+
+            <!-- SCROLL BODY -->
+            <div class="scroll-body">
+                @* IMAGES *@
+                @if (ProductImages.Count > 0)
+                {
+                    <div style="height:150px; display:flex; overflow-x:auto; overflow-y:hidden; gap:16px;">
+                        @foreach (var image in ProductImages)
+                        {
+                            <div style="background-color:lightgray; border-radius:5px; width:150px; height:150px;">
+                                <MudImage Src="@image" ObjectFit="ObjectFit.Fill" Height="150" Width="150" Class="rounded" Alt="Product Image" />
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div style="height:150px; display:grid; place-content:center;">
+                        <MudText Style="font-size:13px; color:#647077;" Class="mb-2">No Images found</MudText>
+                    </div>
+                }
+
+                @if (ShowInfoOnly)
+                {
+                    <MudText Style="font-size:14px;">Additional Info</MudText>
+                    <MudText Style="font-size:13px; color:#647077;" Class="mb-2">
+                        @(!string.IsNullOrEmpty(Item.AdditionalInfo) ? Item.AdditionalInfo : "No Additional Information found")
+                    </MudText>
+                }
+                else
+                {
+                    @if (Item.ItemAttributes != null)
+                    {
+                        <!-- VARIANT SELECTOR -->
+                        <div style="margin-bottom:12px">
+                            <DynamicAttributeSelector @ref="_attrRef"
+                                                      ItemAttributes="Item.ItemAttributes"
+                                                      ApiAttributeKeyOrder="Item.Attributes?.Keys"
+                                                      InitialSelectedAttributes="SelectedAttributes"
+                                                      OnItemSelected="HandleSelectedItem" />
+                        </div>
+                    }
+
+                    <!-- MODIFIERS -->
+                    <ModifiersPanel @ref="_modifiersRef"
+                                    Item="_modItem"
+                                    IsEditMode="IsEditMode"
+                                    VariantUnitPrice="VariantUnitPriceDecimal"
+                                    InitialOptions="InitialOptions"
+                                    OnUnitPriceChanged="OnUnitPriceChanged" />
+
+                    @if (Item.AllowNote)
+                    {
+                        <MudStack Spacing="0">
+                            <MudText Class="text-label-style mt-4" Style="font-weight:bold">
+                                @StoresUI.Shared.Resources.Strings.Note
+                                <span style="font-style:italic;font-weight:normal;font-size:12px;color:#4E6379">
+                                    @($" {(StoresUI.Shared.Resources.Strings.Optional).ToLower()}")
+                                </span>
+                            </MudText>
+
+                            <MudTextField Lines="3"
+                                          MaxLines="4"
+                                          Style="background-color:#F6F8FB"
+                                          MaxLength="128"
+                                          Margin="Margin.Dense"
+                                          @bind-Value="Note"
+                                          Class="input-text-style"
+                                          Variant="Variant.Outlined"
+                                          Placeholder="@StoresUI.Shared.Resources.Strings.NotePlaceholder" />
+                        </MudStack>
+                    }
+                }
+
+                @if (IsBusy)
+                {
+                    <LoaderComponent MarginTopPercentage="0" />
+                }
+            </div>
+
+            <!-- FOOTER -->
+            <MudDivider Class="my-1" />
+
+            <div class="footer-grid">
+                @if (Item?.VariablePrice == true)
+                {
+                    <MudText Class="footer-label unit-label">@Strings.UnitPrice</MudText>
+                }
+
+                <div class="unit-input">
+                    @if (Item?.VariablePrice == true)
+                    {
+                        <!-- Use MudTextField to strictly control input and block letters instantly -->
+                        <MudTextField T="string"
+                                      @bind-Value="UnitText"
+                                      Variant="Variant.Outlined"
+                                      HideSpinButtons="true"
+                                      Style="width: 120px; height: 34px;"
+                                      Disabled="@(MaxQuantity == 0)"
+                                      Margin="Margin.Dense"
+                                      InputMode="InputMode.numeric"
+                                      Adornment="Adornment.Start"
+                                      AdornmentText="$"
+                                      Immediate="true"
+                                      OnFocus="HandleUnitFocus"
+                                      OnBlur="HandleUnitBlur" />
+                    }
+                    else
+                    {
+                        <div class="stack-col">
+                            <MudText Class="footer-label">@Strings.UnitPrice</MudText>
+                            <MudText Style="font-weight:700; font-size:16px;">
+                                @($"${CurrentAutoUnit().ToString("F2")}")
+                            </MudText>
+                        </div>
+                    }
+                </div>
+
+                <div class="footer-stepper">
+                    <StepperControl Min="1"
+                                    Max="@MaxQuantity"
+                                    Value="@Quantity"
+                                    ValueChanged="OnStepperValueChanged"
+                                    ValidationChanged="@((item)=>OnStepperValidationChanged(item.HasAnyError))" />
+                </div>
+                @if (Item?.VariablePrice == true)
+                {
+                    <MudText Class="footer-label total-label">@Strings.TotalPrice</MudText>
+                    <div class="total-col stack-col">
+                        <MudText Class="price-total">
+                            @($"${SelectedItemPrice.ToString("F2")}")
+                        </MudText>
+                    </div>
+                }
+                else
+                {
+                    <div class="total-col stack-col">
+                        <MudText Class="footer-label">@Strings.TotalPrice</MudText>
+                        <MudText Class="price-total">
+                            @($"${SelectedItemPrice.ToString("F2")}")
+                        </MudText>
+                    </div>
+
+                }
+
+                <MudButton Disabled="@(MaxQuantity == 0)"
+                           Ripple="false"
+                           Class="@(MaxQuantity == 0
+                                               ? "btn-disabled-style no-hover footer-add-btn"
+                                               : "positive-button-style no-hover footer-add-btn")"
+                           OnClick="AddToCart">
+                    @Strings.AddToCart
+                </MudButton>
+            </div>
+            @if (MaxQuantity == 0)
+            {
+                <div style="display:flex; justify-content:flex-end;">
+                    <MudAlert Severity="Severity.Error"
+                              Variant="Variant.Text"
+                              Dense="true"
+                              Elevation="0"
+                              NoIcon="true"
+                              Style="background-color:transparent; color:#B42318; font-size:12px; font-weight:700; display:flex; align-items:center;">
+                        <MudIcon Icon="@Icons.Material.Filled.WarningAmber" Style="color:#B42318; margin-right:2px; font-size:12px;" />
+                        @Strings.SelectedCombinationOutOfStock
+                    </MudAlert>
+                </div>
+            }
+        </div>
+    </DialogContent>
+</MudDialog>

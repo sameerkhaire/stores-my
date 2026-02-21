@@ -1,0 +1,108 @@
+﻿@using MudBlazor
+@using MudBlazor.Utilities
+
+@inherits MudBaseButton
+
+<MudIconButton Size="@Size"
+               Icon="@Icon"
+               href="@Href"
+               Color="@Color"
+               Style="@Style"
+               rel="@GetRel()"
+               target="@Target"
+               Class="@Classname"
+               OnClick="@OnClick"
+               HtmlTag="@HtmlTag"
+               aria-label="@AriaLabel"
+               @attributes="UserAttributes"
+               disabled="@GetDisabledState()" />
+
+@code {
+    [Parameter, EditorRequired]
+    public string AriaLabel { get; set; } = string.Empty;
+
+    protected string Classname => new CssBuilder("mud-button-root mud-icon-button")
+          .AddClass("mud-button", when: AsButton)
+          .AddClass($"mud-{Color.ToDescriptionString()}-text hover:mud-{Color.ToDescriptionString()}-hover", !AsButton && Color != Color.Default)
+          .AddClass($"mud-button-{Variant.ToDescriptionString()}", AsButton)
+          .AddClass($"mud-button-{Variant.ToDescriptionString()}-{Color.ToDescriptionString()}", AsButton)
+          .AddClass($"mud-button-{Variant.ToDescriptionString()}-size-{Size.ToDescriptionString()}", AsButton)
+          .AddClass($"mud-ripple", Ripple)
+          .AddClass($"mud-ripple-icon", Ripple && !AsButton)
+          .AddClass($"mud-icon-button-size-{Size.ToDescriptionString()}", when: () => Size != Size.Medium)
+          .AddClass($"mud-icon-button-edge-{Edge.ToDescriptionString()}", when: () => Edge != Edge.False)
+          .AddClass($"mud-button-disable-elevation", !DropShadow)
+          .AddClass(Class)
+          .Build();
+
+    protected bool AsButton => Variant != Variant.Text;
+
+    /// <summary>
+    /// The icon to display.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to <c>null</c>.
+    /// </remarks>
+    [Parameter]
+    [Category(CategoryTypes.Button.Behavior)]
+    public string? Icon { get; set; }
+
+    /// <summary>
+    /// The color of the button.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to <see cref="Color.Default"/>.
+    /// </remarks>
+    [Parameter]
+    [Category(CategoryTypes.Button.Appearance)]
+    public Color Color { get; set; } = Color.Default;
+
+    /// <summary>
+    /// The size of the button.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to <see cref="Size.Medium"/>.
+    /// </remarks>
+    [Parameter]
+    [Category(CategoryTypes.Button.Appearance)]
+    public Size Size { get; set; } = Size.Medium;
+
+    /// <summary>
+    /// The amount of negative margin applied.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to <see cref="Edge.False"/>.  Other values are <see cref="Edge.Start"/> and <see cref="Edge.End"/>
+    /// </remarks>
+    [Parameter]
+    [Category(CategoryTypes.Button.Appearance)]
+    public Edge Edge { get; set; }
+
+    /// <summary>
+    /// The display variation to use.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to <see cref="Variant.Text"/>.
+    /// </remarks>
+    [Parameter]
+    [Category(CategoryTypes.Button.Appearance)]
+    public Variant Variant { get; set; } = Variant.Text;
+
+    /// <summary>
+    /// The custom content within this button.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to <c>null</c>.  Only displays if <see cref="Icon"/> is not set.
+    /// </remarks>
+    [Parameter]
+    [Category(CategoryTypes.Button.Behavior)]
+    public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (string.IsNullOrWhiteSpace(AriaLabel))
+            throw new InvalidOperationException($"{nameof(StoreIconButton)} requires a non-empty {nameof(AriaLabel)} for accessibility.");
+
+        if (string.IsNullOrWhiteSpace(Icon))
+            throw new InvalidOperationException($"{nameof(StoreIconButton)} requires a non-empty {nameof(Icon)}.");
+    }
+}

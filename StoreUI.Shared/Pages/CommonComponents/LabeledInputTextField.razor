@@ -1,0 +1,179 @@
+﻿@using System.ComponentModel.DataAnnotations
+@using MudBlazor.Utilities
+@using System.Linq.Expressions
+@inherits MudComponentBase
+
+<style>
+	.label {
+		font-size: 12px;
+		font-weight: bold;
+		color: @AppColors.DarkShadeBlueGray;
+	}
+
+	.text-field {
+		font-size: 16px;
+		font-weight: normal;
+		color: @AppColors.TextColor;
+	}
+
+		.text-field input,
+		.text-field textarea {
+			margin: 0px !important;
+			padding: 9px 12px !important;
+		}
+
+			.text-field input::placeholder,
+			.text-field textarea::placeholder {
+				font-size: 16px;
+				font-weight: normal;
+				opacity: 1 !important;
+				color: @AppColors.Black_64_visible !important;
+			}
+
+	.required:after {
+		content: "*";
+		color: red;
+		margin-left: 2px;
+	}
+
+	.mud-input-control.no-margin {
+		margin: 0 !important;
+	}
+</style>
+
+<MudStack Spacing="1" Class="@Class" Style="@Style">
+
+	<!-- Label for the input field, with required indicator if needed -->
+	<MudText Typo=typo Class="@LabelStyleClass">@Label</MudText>
+
+	<!-- Main text field input, supports adornments, placeholder, and multi-line -->
+		<MudTextField T="string"
+					aria-label="@Label"
+					autocomplete="given-name"
+					  Text="@Text"
+					  Lines="@Lines"
+					  Disabled="@Disabled"
+					  Margin="Margin.Dense"
+					  ErrorText="@ErrorText"
+					  MaxLength="@MaxLength"
+					  Mask="@Mask"
+					  MaxLines="@MaxLines"
+					  InputMode="@CustomInputMode"
+					  Adornment="@Adornment"
+					  Immediate="@Immediate"
+					  TextChanged="@TextChanged"
+					  Placeholder="@Placeholder"
+					  Variant="Variant.Outlined"
+					  Class="@TextFieldStyleClass"
+					  AdornmentIcon="@AdornmentIcon"
+					  AdornmentText="@AdornmentText"
+					  Error="@(!string.IsNullOrEmpty(ErrorText))" />
+
+</MudStack>
+
+@code {
+	
+	[Parameter] public Typo typo { get; set; } = Typo.body2;
+
+	/// <summary>
+	/// Number of lines for the text field (1 for single-line, >1 for multi-line)
+	/// </summary>
+	[Parameter] public int Lines { get; set; } = 1;
+
+	/// <summary>
+	/// If true, value changes are sent immediately as the user types
+	/// </summary>
+	[Parameter] public bool Immediate { get; set; }
+
+	/// <summary>
+	/// If true, disables the input field
+	/// </summary>
+	[Parameter] public bool Disabled { get; set; }
+
+	/// <summary>
+	/// If true, shows a required indicator on the label
+	/// </summary>
+	[Parameter] public bool IsRequired { get; set; }
+
+	/// <summary>
+	/// Placeholder text for the input field
+	/// </summary>
+	[Parameter] public string? Placeholder { get; set; }
+
+	/// <summary>
+	/// Optional text to show as an adornment (e.g., units)
+	/// </summary>
+	[Parameter] public string? AdornmentText { get; set; }
+
+	/// <summary>
+	/// Optional icon to show as an adornment
+	/// </summary>
+	[Parameter] public string? AdornmentIcon { get; set; }
+
+	/// <summary>
+	/// Maximum allowed length for the input
+	/// </summary>
+	[Parameter] public int MaxLength { get; set; } = 524288;
+	/// <summary>
+	/// Maximum allowed lines for the input
+	/// </summary>
+	[Parameter] public int MaxLines { get; set; } = 1;
+	/// <summary>
+	/// Error message to display below the input field.
+	/// </summary>
+	[Parameter] public string ErrorText { get; set; } = string.Empty;
+
+	/// <summary>
+	/// The value of the text field
+	/// </summary>
+	[Parameter] public string Text { get; set; } = string.Empty;
+
+	/// <summary>
+	/// Event callback for when the value changes
+	/// </summary>
+	[Parameter] public EventCallback<string?> TextChanged { get; set; }
+
+	/// <summary>
+	/// Adornment type (None, Start, End)
+	/// </summary>
+	[Parameter] public Adornment Adornment { get; set; } = Adornment.None;
+
+	/// <summary>
+    /// Input mask for formatting the text field
+	/// </summary>
+	[Parameter] public IMask? Mask { get; set; } = null;
+
+	/// <summary>
+	/// Input mode for formatting the text field
+	/// </summary>
+	[Parameter] public InputMode CustomInputMode { get; set; } = InputMode.text;
+
+	/// <summary>
+	/// The label to display above the input (required)
+	/// </summary>
+	[Parameter, Required] public string Label { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Optional CSS class for the label element. If not provided, defaults to an empty string.
+    /// </summary>
+    [Parameter] public string LabelClass { get; set; } = string.Empty;
+
+	/// <summary>
+	/// CSS class for the label, adds 'required' if IsRequired is true
+	/// </summary>
+	private string LabelStyleClass =>
+		new CssBuilder()
+			.AddClass("label", string.IsNullOrEmpty(LabelClass))
+			.AddClass(LabelClass, !string.IsNullOrEmpty(LabelClass))
+			.AddClass("required", IsRequired)
+			.ToString();
+
+	/// <summary>
+	/// CSS class for the text field, adds placeholder styling if needed
+	/// </summary>
+	private string TextFieldStyleClass =>
+		new CssBuilder()
+			.AddClass("no-margin")
+			.AddClass("text-field")
+			.ToString();
+}

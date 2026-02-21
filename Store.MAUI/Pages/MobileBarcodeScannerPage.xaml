@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<pages:PopupPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                 xmlns:scanner="clr-namespace:BarcodeScanning;assembly=BarcodeScanning.Native.Maui"
+                 xmlns:pages="clr-namespace:Mopups.Pages;assembly=Mopups"
+                 CloseWhenBackgroundIsClicked="True"
+                 x:Class="Store.MAUI.Pages.MobileBarcodeScannerPage">
+
+    <Grid x:Name="RootGrid"
+          VerticalOptions="Center"
+          HorizontalOptions="Center"
+          RowDefinitions="*,62"
+          RowSpacing="0">
+
+        <!--Camera switch button-->
+        <ImageButton Source="camera_switch"
+                     HeightRequest="42"
+                     WidthRequest="42"
+                     HorizontalOptions="End"
+                     BackgroundColor="White"
+                     VerticalOptions="Start"
+                     CornerRadius="4"
+                     ZIndex="2"
+                     Padding="10"
+                     Clicked="camera_switch_clicked"
+                     Margin="0, 18, 18, 0" />
+
+        <scanner:CameraView x:Name="Scanner"
+                            OnDetectionFinished="OnBarcodeScanned"
+                            CaptureQuality="High"
+                            CameraFacing="Back"
+                            TapToFocusEnabled="True"
+                            BackgroundColor="#717171"
+                            VibrationOnDetected="True"
+                            BarcodeSymbologies="All"
+                            CaptureNextFrame="False" />
+
+        <!--Upload file section-->
+        <StackLayout Grid.Row="0"
+                     Orientation="Horizontal"
+                     Padding="15,0"
+                     Spacing="8"
+                     Margin="0, 14"
+                     HorizontalOptions="Center"
+                     x:Name="BroweFile"
+                     VerticalOptions="End"
+                     BackgroundColor="#121212"
+                     Opacity="0.9"
+                     HeightRequest="70">
+
+            <Image Source="uploadfile.png"
+                   HeightRequest="30"
+                   HorizontalOptions="Start"
+                   WidthRequest="30" />
+
+            <Label Text="Capture or upload image &#10; (Jpeg or png Max 1 MB)"
+                   FontSize="12"
+                   TextColor="#FFFFFF"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+
+            <Button Text="Browse File"
+                    FontSize="12"
+                    TextColor="#FFFFFF"
+                    HorizontalOptions="End"
+                    VerticalOptions="Center"
+                    HeightRequest="36"
+                    WidthRequest="95"
+                    BackgroundColor="Silver"
+                    Clicked="UploadImage_clicked" />
+        </StackLayout>
+
+        <!-- Bottom bar -->
+        <Grid Grid.Row="1"
+              BackgroundColor="#717171"
+              HorizontalOptions="FillAndExpand"
+              VerticalOptions="FillAndExpand">
+
+            <ImageButton Source="close.png"
+                         Clicked="OnClose"
+                         BackgroundColor="#b1b3b1"
+                         WidthRequest="48"
+                         HeightRequest="48"
+                         HorizontalOptions="Center"
+                         VerticalOptions="Center" />
+        </Grid>
+    </Grid>
+
+</pages:PopupPage>

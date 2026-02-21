@@ -1,0 +1,42 @@
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+
+<style>
+
+    .filled-button-style {
+        text-transform: none;
+        background-color: @AppColors.SecondaryGreen;
+        color: @AppColors.White;
+        border-radius: 4px;
+        border-width: 1px;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .title-style {
+        font-size: 20px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .subtitle-style {
+        font-size: 14px;
+        font-weight: 400;
+        margin: 8px 0;
+        color: @AppColors.TextColor;
+    }
+    
+</style>
+
+<MudDialog>
+    <DialogContent>
+        <MudText Class="title-style">@Title</MudText>
+        <MudText Class="subtitle-style">@Message</MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">@Strings.Cancel</MudButton>
+        <MudButton Variant="Variant.Filled"
+                   Class="filled-button-style"
+                   OnClick="Confirm">@Strings.Ok</MudButton>
+    </DialogActions>
+</MudDialog>

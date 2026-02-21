@@ -1,0 +1,98 @@
+﻿@* 
+    BottomActionButtonBar.razor
+    A sticky bottom action bar component that displays Activate, Deactivate, and Delete buttons.
+    Each button is conditionally rendered based on whether its corresponding EventCallback is provided.
+*@
+
+<style>
+    .bottom-center {
+        left: 50%;
+        bottom: 40px;
+        width: fit-content;
+        transform: translate(-50%)
+    }
+</style>
+
+<OutlinedCard Class="pa-2 mud-elevation-8 sticky bottom-center">
+    <Row Spacing="2">
+        @if (OnActivate?.HasDelegate == true)
+        {
+            <StoreButton Disabled="@ActivateDisable"
+                         OnClick="@OnActivateClicked"
+                         AriaLabel="@Buttons.Activate">
+                @Buttons.Activate
+            </StoreButton>
+        }
+
+        @if (OnDeactivate?.HasDelegate == true)
+        {
+            <StoreButton Variant="@Variant.Outlined"
+                         Disabled="@DeactivateDisable"
+                         OnClick="@OnDeactivateClicked"
+                         AriaLabel="@Buttons.Deactivate">
+                @Buttons.Deactivate
+            </StoreButton>
+        }
+
+        @if (OnDelete?.HasDelegate == true)
+        {
+            <StoreButton Color="Color.Error"
+                         OnClick="@OnDeleteClicked"
+                         Variant="@Variant.Outlined"
+                         AriaLabel="@Buttons.Delete">
+                @Buttons.Delete
+            </StoreButton>
+        }
+    </Row>
+</OutlinedCard>
+
+@code {
+    /// <summary>
+    /// Disables the Activate button when set to true.
+    /// </summary>
+    [Parameter] public bool ActivateDisable { get; set; }
+
+    /// <summary>
+    /// Disables the Deactivate button when set to true.
+    /// </summary>
+    [Parameter] public bool DeactivateDisable { get; set; }
+
+    /// <summary>
+    /// Callback invoked when the Delete button is clicked. If null, the button is not rendered.
+    /// </summary>
+    [Parameter] public EventCallback? OnDelete { get; set; }
+
+    /// <summary>
+    /// Callback invoked when the Activate button is clicked. If null, the button is not rendered.
+    /// </summary>
+    [Parameter] public EventCallback? OnActivate { get; set; }
+
+    /// <summary>
+    /// Callback invoked when the Deactivate button is clicked. If null, the button is not rendered.
+    /// </summary>
+    [Parameter] public EventCallback? OnDeactivate { get; set; }
+
+    /// <summary>
+    /// Handles the Activate button click event.
+    /// </summary>
+    private void OnActivateClicked()
+    {
+        OnActivate?.InvokeAsync();
+    }
+
+    /// <summary>
+    /// Handles the Deactivate button click event.
+    /// </summary>
+    private void OnDeactivateClicked()
+    {
+        OnDeactivate?.InvokeAsync();
+    }
+
+    /// <summary>
+    /// Handles the Delete button click event.
+    /// </summary>
+    private void OnDeleteClicked()
+    {
+        OnDelete?.InvokeAsync();
+    }
+}

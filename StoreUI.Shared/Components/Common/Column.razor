@@ -1,0 +1,111 @@
+﻿@* 
+    Column component: Plan (detailed)
+    ----------------
+    Lightweight wrapper around MudBlazor's `MudStack` configured for vertical layout.
+    
+    Purpose
+    - Provides a concise component to arrange child content in a vertical column.
+    - Exposes commonly used `MudStack` properties with semantic names and defaults appropriate
+      for column-based layouts.
+
+    Behavior Notes
+    - `Spacing` is measured in increments of 4px. For example, Spacing="1" => 4px, Spacing="3" => 12px.
+    - `Reverse` toggles the visual order of children (CSS flex-direction reversed).
+    - `StretchItems` affects how children are stretched along the main axis:
+        - `Start` and `End` act the same if there is only one child (the child will be stretched).
+        - `Middle` stretches all children except the first and last; has no effect for two or fewer children.
+    - `Wrap` controls flex wrapping behavior; typically not needed for single-column layouts but exposed for consistency.
+
+    Usage examples
+    - Basic column with default spacing:
+        <Column>
+            <MudText>First</MudText>
+            <MudText>Second</MudText>
+        </Column>
+
+    - Centered items with custom spacing:
+        <Column Spacing="2" Justify="Justify.Center" AlignItems="AlignItems.Center">
+            <MudButton>Accept</MudButton>
+            <MudButton>Cancel</MudButton>
+        </Column>
+
+    - Reversed order and middle stretching:
+        <Column Reverse="true" StretchItems="StretchItems.Middle">
+            <MudText>Top</MudText>
+            <MudText>Middle (stretched)</MudText>
+            <MudText>Bottom</MudText>
+        </Column>
+
+    See also
+    - `MudStack` (MudBlazor) for the full set of behaviors and styling options.
+*@
+
+@inherits MudComponentBase
+
+<MudStack Wrap="@Wrap"
+          Style="@Style"
+          Class="@Class"
+          Reverse="@Reverse"
+          Spacing="@Spacing"
+          Justify="@Justify"
+          AlignItems="@AlignItems"
+          StretchItems="@StretchItems"
+          ChildContent="@ChildContent" />
+
+@code {
+    /// <summary>
+    /// Gets or sets a value indicating whether the order of child items should be reversed.
+    /// When true, reverses the visual order using CSS flex-direction: column-reverse.
+    /// </summary>
+    [Parameter]
+    public bool Reverse { get; set; }
+
+    /// <summary>
+    /// Gets or sets the gap between child items, measured in increments of 4px.
+    /// For example, a value of 1 equals 4px, a value of 3 equals 12px.
+    /// Default value is 3 (12px). Maximum supported value is 20 (80px).
+    /// </summary>
+    [Parameter]
+    public int Spacing { get; set; } = 3;
+
+    /// <summary>
+    /// Gets or sets how child items are distributed along the main (vertical) axis.
+    /// Controls flex-justify behavior for the stack layout.
+    /// When null, uses the default MudStack behavior.
+    /// </summary>
+    [Parameter]
+    public Justify? Justify { get; set; }
+
+    /// <summary>
+    /// Gets or sets how child items are aligned along the cross (horizontal) axis.
+    /// Controls flex-align behavior for the stack layout.
+    /// When null, uses the default MudStack behavior.
+    /// </summary>
+    [Parameter]
+    public AlignItems? AlignItems { get; set; }
+
+    /// <summary>
+    /// Gets or sets how child items are stretched along the main (vertical) axis.
+    /// Supports Start, Middle, and End configurations with specific behaviors:
+    /// - Start and End have identical effects when only one child is present (child will be stretched).
+    /// - Middle stretches all children except the first and last; has no effect with two or fewer children.
+    /// When null, uses the default MudStack behavior.
+    /// </summary>
+    [Parameter]
+    public StretchItems? StretchItems { get; set; }
+
+    /// <summary>
+    /// Gets or sets the flexbox wrapping behavior for child items.
+    /// Controls whether items wrap to multiple lines when space is insufficient.
+    /// Typically not necessary for single-column layouts but exposed for advanced layout scenarios.
+    /// When null, uses the default MudStack behavior.
+    /// </summary>
+    [Parameter]
+    public Wrap? Wrap { get; set; }
+
+    /// <summary>
+    /// Gets or sets the child content to be rendered within the column layout.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

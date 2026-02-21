@@ -1,0 +1,11 @@
+﻿.main-layout-container {
+    background-color: #F9F9F9
+}
+
+@media print {
+
+    .main-layout-container {
+        background-color: transparent !important;
+    }
+
+}

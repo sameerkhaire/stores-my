@@ -1,0 +1,32 @@
+﻿@using StoreApi
+@using StoreInterface.Enums
+@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@inherits BaseWidgetComponent
+
+<style>
+    .settings-icon {
+        top: 6px;
+        right: 6px;
+        width: 36px;
+        height: 36px;
+        z-index: 10; /* Ensure it appears above the image */
+        position: absolute;
+        border-radius: 4px; /* Make the button rounded rectangle */
+        color: var(--white-color);
+        background-color: rgba(255, 255, 255, 0.24) !important; /* Add a semi-transparent background */
+    }
+</style>
+
+<MudCard Style="width: inherit; height: inherit; position: relative;">
+    @if (!string.IsNullOrEmpty(ImageBase64))
+    {
+        <MudImage Src="@ImageBase64" Alt="Uploaded Image" Style="width: 100%; height: 100%;" />
+    }
+
+    <!-- Add Settings Icon If User Have the Permission -->
+    @if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.DashboardEdit]))
+    {
+        <MudIconButton Icon="@AppIcons.Outlined.Settings" OnClick="@ToggleWidgetConfiguration" Class="settings-icon" Style="fill: white;" />
+    }
+</MudCard>

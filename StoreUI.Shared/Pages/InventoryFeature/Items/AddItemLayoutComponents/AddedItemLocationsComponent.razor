@@ -1,0 +1,252 @@
+﻿@*
+    This component represents the UI for displaying and managing item locations in the inventory feature.
+    It uses MudBlazor components to create a responsive and interactive data grid for item locations.
+
+    Features:
+    - Displays a list of item locations with details such as location name, price, quantity, reorder point, and actions.
+    - Allows editing of item details like price, quantity, and reorder point when in edit mode.
+    - Provides options to track inventory for specific locations.
+    - Includes actions for saving, canceling, editing, and deleting item locations.
+    - Responsive design with different layouts for small and large screens.
+
+    Key Components:
+    - MudDataGrid: Displays the list of item locations in a tabular format.
+    - MudTextField and MudNumericField: Used for editing price, quantity, and reorder point.
+    - StoreCheckBox: Custom checkbox for tracking inventory.
+    - StoreButton and StoreIconButton: Custom buttons for actions like save, cancel, edit, and delete.
+
+    Styling:
+    - Custom styles are applied for table headers and column widths to ensure a consistent and user-friendly layout.
+
+    Dependencies:
+    - MudBlazor library for UI components.
+    - Common.Utility.Models.Inventory.Item for the ItemLocation model.
+
+    Notes:
+    - The component is designed to be read-only unless the user explicitly enters edit mode.
+    - Validation is applied to fields like price and quantity to ensure data integrity.
+    - The component supports localization through the use of resource strings (e.g., @Strings).
+*@
+
+@using MudBlazor
+@using Common.Utility.Models.Inventory.Item
+<style>
+    .items-table-header-style {
+        background-color: @AppColors.NegativeButtonBackGray;
+        color: @AppColors.PrimaryGray;
+    }
+
+    .width-15-percent {
+        width: 15%;
+        min-width: 150px;
+    }
+
+    .width-10-percent {
+        width: 10%;
+    }
+
+    .width-30-percent {
+        width: 30%;
+        min-width: 200px;
+    }
+</style>
+<MudBreakpointProvider>
+    <MudHidden Breakpoint="Breakpoint.SmAndUp" Invert>
+        @if (_itemLocations.Count == 0)
+        {
+            <Column Class="center-horizontal center-vertical py-20 o-70">
+                <MudIcon Class="empty-modifiers" Icon="@AppIcons.Outlined.Location" Size="Size.Large" />
+                <MudText Class="no-data-in-list-placeholder-text-style">@Strings.NoLocationForSingleItemPlaceholder</MudText>
+            </Column>
+        }
+        else
+        {
+            <MudText Class="font-16-weight-700 py-4">@Titles.AddedLocations</MudText>
+            <MudDataGrid Dense="true"
+                         ReadOnly="true"
+                         T="ItemLocation"
+                         Items="@ItemLocationsList"
+                         HeaderClass="items-table-header-style"
+                         SortMode="@SortMode.None">
+                <Columns>
+                    <TemplateColumn HeaderClass="font-14-weight-700 py-3" CellClass="width-30-percent" Title="@Strings.LocationName">
+                        <CellTemplate>
+                            <MudText Class="font-14-weight-400">@context.Item.Name</MudText>
+                        </CellTemplate>
+                    </TemplateColumn>
+
+                    <TemplateColumn HeaderClass="font-14-weight-700 py-3" CellClass="width-15-percent">
+                        <HeaderTemplate>
+                            <MudText Class="@GetPriceAndQuantityHeaderTextStyle(context.Items.Any(l => l.IsEditModeActive))">@Strings.Price</MudText>
+                        </HeaderTemplate>
+                        <CellTemplate>
+                            @if (context.Item.IsEditModeActive)
+                            {
+                                <MudTextField T="decimal?"
+                                              Lines="1"
+                                              MaxLines="1"
+                                              title=""
+                                              Placeholder="@Strings.PricePlaceHolder"
+                                              Margin="Margin.Dense"
+                                              Error="@(!string.IsNullOrEmpty(context.Item.ErrorMsgForPrice))"
+                                              ErrorText="@context.Item.ErrorMsgForPrice"
+                                              MaxLength="8"
+                                              OnBlur="@((args)=>OnLoseFocusFromPriceField(args, context.Item))"
+                                              Disabled="@IsReadOnly"
+                                              Adornment="Adornment.Start"
+                                              IconSize="Size.Small"
+                                              AdornmentIcon="@AppIcons.Outlined.Dollar"
+                                              Class="font-14-weight-400"
+                                              InputType="InputType.Number"
+                                              @bind-Value="context.Item.Price"
+                                              Format="F2"
+                                              Variant="MudBlazor.Variant.Outlined" />
+                            }
+                            else
+                            {
+                                <MudText Class="font-14-weight-400">@GetPriceOfItemForLocation(context.Item.Price)</MudText>
+                            }
+                        </CellTemplate>
+                    </TemplateColumn>
+
+                    <TemplateColumn HeaderClass="font-14-weight-700 py-3" CellClass="width-10-percent" Title="@Strings.TrackInventory">
+                        <CellTemplate>
+                            <StoreCheckBox Disabled="@(IsReadOnly || !context.Item.IsEditModeActive)"
+                                           AriaLabel="@Strings.TrackInventory"
+                                           Selection="@context.Item.TrackInventory"
+                                           SelectionChanged="@((value)=>OnChangeOfTrackInventoryChange(value, context.Item))"
+                                           UncheckedColor="Color.Default"
+                                           TriState="false"
+                                           Class="ml-8"
+                                           Dense="true"
+                                           Size="Size.Medium"
+                                           Color="Color.Primary"
+                                           TextClass="font-14-weight-400" />
+                        </CellTemplate>
+                    </TemplateColumn>
+
+                    <TemplateColumn HeaderClass="font-14-weight-700 py-3" CellClass="width-15-percent">
+                        <HeaderTemplate>
+                            <MudText Class="@GetPriceAndQuantityHeaderTextStyle(context.Items.Any(l => l.IsEditModeActive))">@Strings.TotalQuantity</MudText>
+                        </HeaderTemplate>
+                        <CellTemplate>
+                            @if (context.Item.IsEditModeActive && context.Item.TrackInventory)
+                            {
+                                <MudNumericField T="int?"
+                                                 Lines="1"
+                                                 Margin="Margin.Dense"
+                                                 Placeholder="@Strings.QuantityPlaceHolder"
+                                                 MaxLength="5"
+                                                 Class="font-14-weight-400"
+                                                 HideSpinButtons="true"
+                                                 Error="@(!string.IsNullOrEmpty(context.Item.ErrorMsgForTotalQuantity))"
+                                                 ErrorText="@context.Item.ErrorMsgForTotalQuantity"
+                                                 FullWidth="true"
+                                                 Pattern="@AppStrings.AllowedDigitsPattern"
+                                                 @bind-Value="@context.Item.Quantity"
+                                                 Variant="MudBlazor.Variant.Outlined" />
+                            }
+                            else
+                            {
+                                <MudText Class="font-14-weight-400">@GetQuantityAndReorderPointData(context.Item, isForQuantity: true)</MudText>
+                            }
+                        </CellTemplate>
+                    </TemplateColumn>
+
+                    <TemplateColumn HeaderClass="font-14-weight-700 py-3" CellClass="width-15-percent" Title="@Strings.ReorderPoint">
+                        <CellTemplate>
+                            @if (context.Item.IsEditModeActive && context.Item.TrackInventory)
+                            {
+                                <MudNumericField T="int?"
+                                                 Lines="1"
+                                                 Margin="Margin.Dense"
+                                                 MaxLength="5"
+                                                 Placeholder="@Strings.QuantityPlaceHolder"
+                                                 Class="font-14-weight-400"
+                                                 HideSpinButtons="true"
+                                                 FullWidth="true"
+                                                 Pattern="@AppStrings.AllowedDigitsPattern"
+                                                 @bind-Value="@context.Item.ReorderPoint"
+                                                 Variant="MudBlazor.Variant.Outlined" />
+                            }
+                            else
+                            {
+                                <MudText Class="font-14-weight-400">@GetQuantityAndReorderPointData(context.Item, isForQuantity: false)</MudText>
+                            }
+                        </CellTemplate>
+                    </TemplateColumn>
+
+                    <TemplateColumn HeaderClass="font-14-weight-700 py-3" CellClass="width-15-percent" Title="@Strings.Actions">
+                        <CellTemplate>
+                            <MudHidden Breakpoint="Breakpoint.LgAndUp" Invert>
+                                <Row Spacing="2">
+                                    @if (context.Item.IsEditModeActive)
+                                    {
+                                        <StoreButton AriaLabel="@Strings.EditItem"
+                                                     StartIcon="@AppIcons.Outlined.Check"
+                                                     Color="Color.Primary"
+                                                     Variant="MudBlazor.Variant.Text"
+                                                     OnClick="@(()=>OnClickOfSave(context.Item))">
+                                            @Strings.Save
+                                        </StoreButton>
+                                        <StoreButton AriaLabel="@Strings.Cancel"
+                                                     StartIcon="@AppIcons.Outlined.Close"
+                                                     Color="Color.Secondary"
+                                                     Variant="MudBlazor.Variant.Text"
+                                                     OnClick="@(()=>OnClickOfCancelEditingLocation(context.Item))">
+                                            @Strings.Cancel
+                                        </StoreButton>
+                                    }
+                                    else
+                                    {
+                                        <StoreButton OnClick="@(() => context.Item.IsEditModeActive = !context.Item.IsEditModeActive)"
+                                                     AriaLabel="@Strings.EditItem"
+                                                     Variant="MudBlazor.Variant.Text"
+                                                     StartIcon="@AppIcons.Outlined.Edit">
+                                            @Strings.Edit
+                                        </StoreButton>
+                                    }
+                                    <StoreButton OnClick="@(() => OnClickOfDelete(context.Item))"
+                                                 AriaLabel="@Strings.DeleteItem"
+                                                 Variant="MudBlazor.Variant.Text"
+                                                 Color="Color.Error"
+                                                 StartIcon="@AppIcons.Outlined.Delete">
+                                        @Strings.Delete
+                                    </StoreButton>
+                                </Row>
+                            </MudHidden>
+                            <MudHidden Breakpoint="Breakpoint.MdAndDown" Invert>
+                                <Row Spacing="2">
+                                    @if (context.Item.IsEditModeActive)
+                                    {
+                                        <StoreIconButton AriaLabel="@Strings.EditItem"
+                                                         Icon="@AppIcons.Outlined.Check"
+                                                         Color="Color.Primary"
+                                                         OnClick="@(()=>OnClickOfSave(context.Item))" />
+                                        <StoreIconButton AriaLabel="@Strings.Cancel"
+                                                         Icon="@AppIcons.Outlined.Close"
+                                                         Color="Color.Secondary"
+                                                         OnClick="@(()=>OnClickOfCancelEditingLocation(context.Item))" />
+                                    }
+                                    else
+                                    {
+                                        <StoreIconButton OnClick="@(() => context.Item.IsEditModeActive = !context.Item.IsEditModeActive)"
+                                                         AriaLabel="@Strings.EditItem"
+                                                         Color="Color.Primary"
+                                                         Icon="@AppIcons.Outlined.Edit" />
+                                    }
+                                    <StoreIconButton OnClick="@(() => OnClickOfDelete(context.Item))"
+                                                     AriaLabel="@Strings.DeleteItem"
+                                                     Color="Color.Error"
+                                                     Icon="@AppIcons.Outlined.Delete" />
+                                </Row>
+                            </MudHidden>
+
+                        </CellTemplate>
+                    </TemplateColumn>
+
+                </Columns>
+            </MudDataGrid>
+        }
+    </MudHidden>
+</MudBreakpointProvider>

@@ -1,0 +1,13 @@
+﻿:root {
+    --TypographyTypefacesBody: 'Nunito Sans';
+    --TypographySizesfont-size-100-base: 14px;
+    --TypographyLine-heightline-height-100: 20px;
+}
+
+.semi_bold_text {
+    font-family: var(--TypographyTypefacesBody);
+    font-size: var(--TypographySizesfont-size-100-base);
+    font-weight: 600;
+    line-height: var(--TypographyLine-heightline-height-100);
+    text-align: center;
+}

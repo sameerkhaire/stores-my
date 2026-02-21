@@ -1,0 +1,25 @@
+﻿@* 
+    Parameter: Selection
+    Summary:
+    - Represents the checked state of the checkbox.
+    - Bound to the checkbox value for two-way data binding.
+    - Should be of type bool.
+    - Used to track user selection in the UI.
+*@
+<Row Spacing="@Spacing" AlignItems="@AlignItem">
+
+    <MudCheckBox T="bool"
+                 Size="@Size"
+                 Dense="Dense"
+                 Color="@Color"
+                 Class="@Class"
+                 Value="@Selection"
+                 Disabled="@Disabled"
+                 TriState="@TriState"
+                 aria-label="@AriaLabel"
+                 Style="width: fit-content"
+                 ValueChanged="@SelectionChanged"
+                 UncheckedColor="@UncheckedColor">
+        <MudText Class="@TextClass"> @Text </MudText>
+    </MudCheckBox>
+</Row>

@@ -1,0 +1,554 @@
+﻿<!--
+    MerchantInfoComponent
+    ---------------------
+    A Blazor component for displaying and managing a list of tenant merchants.
+        
+    Features:
+    - Displays a summary and listing of merchants in a table.
+    - Allows adding, editing, and deleting merchants.
+    - Supports setting a default merchant.
+    - Uses MudBlazor components for UI consistency.
+    - Accepts an optional action bar for custom actions below the merchant table.
+
+    Parameters:
+    - TenantMerchants: List of EditableTenantMerchantModel to display and manage.
+    - ActionBar: Optional RenderFragment for additional actions.
+
+    Usage:
+    <MerchantInfoComponent TenantMerchants="..." ActionBar="..." />
+-->
+
+@using Common.Utility.Models.Tenant
+@using MudBlazor.Utilities
+@using StoreInterface.Models.Tenant
+@using System.ComponentModel.DataAnnotations
+@using StoreUI.Pages.Extensions
+@using StoresUI.Shared.Utils
+@using StoresUI.Shared.Validator.Tenant
+
+<style>
+    .item-container-style {
+        padding: 16px;
+        border-width: 1px;
+        border-radius: 4px;
+        border-color: @AppColors.BorderColor;
+    }
+
+    .div-divider-style {
+        height: 2px;
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .title {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .subtitle {
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .vertical-divider {
+        width: 1px;
+        align-self: stretch; /* makes the divider take full vertical height */
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .table-head {
+        font-size: 14px;
+        padding: 8px 12px !important;
+        font-weight: bold !important;
+        align-content: start !important;
+        color: @AppColors.TextColor !important;
+        background-color: @AppColors.LighterGray !important;
+    }
+
+    .action-button.mud-icon-button {
+        padding: 6px !important;
+    }
+
+    .min-width-data{
+        min-width: 200px;
+    }
+
+    .merchant-info-text-field {
+        font-size: 14px;
+        font-weight: normal;
+        color: @AppColors.TextColor;
+    }
+
+        .merchant-info-text-field input,
+        .merchant-info-text-field textarea {
+            margin: 0px !important;
+            padding: 8px 12px !important;
+        }
+
+        .merchant-info-text-field.readonly .mud-input-outlined-border {
+            border-color: transparent !important;
+        }
+</style>
+
+<MudStack Spacing="0">
+    <div class="div-divider-style mt-2" />
+    <MudGrid Spacing="0">
+        <MudItem sm="0" xl="1" />
+        <MudItem sm="12" xl="10">
+            <MudStack Spacing="6" Class="pt-9 pb-4">
+                <MudPaper Elevation="0"
+                          Outlined="true"
+                          Class="item-container-style">
+
+                    <MudStack Spacing="4">
+                        <!-- Title -->
+                        <MudStack Row Spacing="2" AlignItems="AlignItems.Center">
+                            <MudIcon Icon="@AppIcons.Outlined.MerchantInfo" Color="Color.Secondary" Size="Size.Small" />
+                            <MudText Class="title">@Strings.MerchantInformation</MudText>
+                        </MudStack>
+
+                        <!-- Horizontal Divider -->
+                        <div class="div-divider-style" />
+
+                        <!-- Add New Merchant Component -->
+                        <AddNewMerchantComponent OnAdd="@(EventCallback.Factory.Create<EditableTenantMerchantModel>(this, OnAdd))" />
+
+                        @if (TenantMerchants.Any())
+                        {
+                            <!-- Merchant Summary -->
+                            <MudText Class="subtitle">@Strings.MerchantSummary</MudText>
+
+                            <!-- Merchant Listing Table -->
+                            <MudTable Items="@TenantMerchants">
+                                <HeaderContent>
+                                    <MudTh Class="table-head min-width-data">@Strings.MerchantName</MudTh>
+                                    <MudTh Class="table-head min-width-data">@Strings.MerchantKey</MudTh>
+                                    <MudTh Class="table-head min-width-data">@Strings.AccountId</MudTh>
+                                    <MudTh Class="table-head min-width-data">@Strings.AcceptorId</MudTh>
+                                    <MudTh Class="table-head min-width-data">@Strings.AccountToken</MudTh>
+                                    <MudTh Class="table-head min-width-data">@Strings.SetDefault</MudTh>
+                                    <MudTh Class="table-head min-width-data">@Strings.Actions</MudTh>
+                                </HeaderContent>
+                                <RowTemplate Context="editableTenantMerchant">
+                                    <MudTd Class="pa-2 min-width-data align-content-start" DataLabel="@Strings.MerchantName">
+                                        <MudTextField T="string"
+                                                      Margin="Margin.None"
+                                                      Variant="Variant.Outlined"
+                                                      ReadOnly="@(!editableTenantMerchant.IsInEditMode)"
+                                                      ErrorText="@editableTenantMerchant.MerchantNameErrorText"
+                                                      @bind-Value="editableTenantMerchant.TenantMerchant.MerchantName"
+                                                      Class="@GetMerchantInfoTextFieldStyle(editableTenantMerchant.IsInEditMode)"
+                                                      Error="@(!string.IsNullOrEmpty(editableTenantMerchant.MerchantNameErrorText))" />
+                                    </MudTd>
+                                    <MudTd Class="pa-2 min-width-data align-content-start" DataLabel="@Strings.MerchantKey">
+                                        <MudTextField T="string"
+                                                      Margin="Margin.None"
+                                                      Variant="Variant.Outlined"
+                                                      ReadOnly="@(!editableTenantMerchant.IsInEditMode)"
+                                                      ErrorText="@editableTenantMerchant.MerchantKeyErrorText"
+                                                      @bind-Value="editableTenantMerchant.TenantMerchant.MerchantKey"
+                                                      Class="@GetMerchantInfoTextFieldStyle(editableTenantMerchant.IsInEditMode)"
+                                                      Error="@(!string.IsNullOrEmpty(editableTenantMerchant.MerchantKeyErrorText))" />
+                                    </MudTd>
+                                    <MudTd Class="pa-2 min-width-data align-content-start" DataLabel="@Strings.AccountId">
+                                        <MudTextField T="string"
+                                                      MaxLength="12"
+                                                      Margin="Margin.None"
+                                                      Variant="Variant.Outlined"
+                                                      ReadOnly="@(!editableTenantMerchant.IsInEditMode)"
+                                                      ErrorText="@editableTenantMerchant.AccountIdErrorText"
+                                                      ValueChanged="@(data => OnChangeOfAccountId(editableTenantMerchant, data))"
+                                                      Class="@GetMerchantInfoTextFieldStyle(editableTenantMerchant.IsInEditMode)"
+                                                      Error="@(!string.IsNullOrEmpty(editableTenantMerchant.AccountIdErrorText))"
+                                                      Placeholder="@(editableTenantMerchant.IsInEditMode? Strings.EnterAccountId : null)"
+                                                      Value="@(editableTenantMerchant.IsInEditMode ? editableTenantMerchant.TenantMerchant.TriPosConfig?.AccountId : editableTenantMerchant.TenantMerchant.TriPosConfig?.AccountId?.OrDefault())" />
+                                    </MudTd>
+                                    <MudTd Class="pa-2 min-width-data align-content-start" DataLabel="@Strings.AcceptorId">
+                                        <MudTextField T="string"
+                                                      MaxLength="14"
+                                                      Margin="Margin.None"
+                                                      Variant="Variant.Outlined"
+                                                      ReadOnly="@(!editableTenantMerchant.IsInEditMode)"
+                                                      ErrorText="@editableTenantMerchant.AcceptorIdErrorText"
+                                                      Class="@GetMerchantInfoTextFieldStyle(editableTenantMerchant.IsInEditMode)"
+                                                      Error="@(!string.IsNullOrEmpty(editableTenantMerchant.AcceptorIdErrorText))"
+                                                      ValueChanged="@(data => OnChangeOfAcceptorId(editableTenantMerchant, data))"
+                                                      Placeholder="@(editableTenantMerchant.IsInEditMode ? Strings.EnterAcceptorId : null)"
+                                                      Value="@(editableTenantMerchant.IsInEditMode ? editableTenantMerchant.TenantMerchant.TriPosConfig?.AcceptorId : editableTenantMerchant.TenantMerchant.TriPosConfig?.AcceptorId?.OrDefault())" />
+                                    </MudTd>
+                                    <MudTd Class="pa-2 min-width-data align-content-start" DataLabel="@Strings.AccountToken">
+                                        <MudTextField T="string"
+                                                      MaxLength="100"
+                                                      Margin="Margin.None"
+                                                      Variant="Variant.Outlined"
+                                                      ReadOnly="@(!editableTenantMerchant.IsInEditMode)"
+                                                      ErrorText="@editableTenantMerchant.AccountTokenErrorText"
+                                                      Class="@GetMerchantInfoTextFieldStyle(editableTenantMerchant.IsInEditMode)"
+                                                      Error="@(!string.IsNullOrEmpty(editableTenantMerchant.AccountTokenErrorText))"
+                                                      ValueChanged="@(data => OnChangeOfAccountToken(editableTenantMerchant, data))"
+                                                      Placeholder="@(editableTenantMerchant.IsInEditMode? Strings.EnterAccountToken : null)"
+                                                      Value="@(editableTenantMerchant.IsInEditMode ? editableTenantMerchant.TenantMerchant.TriPosConfig?.AccountToken : editableTenantMerchant.TenantMerchant.TriPosConfig?.AccountToken?.OrDefault())" />
+                                    </MudTd>
+                                    <MudTd Class="px-3 py-2 min-width-data" DataLabel="@Strings.SetDefault">
+                                        <StoreSwitch T="bool"
+                                                     ReadOnly="@(!editableTenantMerchant.IsInEditMode)"
+                                                     Value="editableTenantMerchant.TenantMerchant.Default"
+                                                     ValueChanged="@(value => OnDefaultCheckChange(value, editableTenantMerchant))"
+                                                     ThumbIcon="@(editableTenantMerchant.TenantMerchant.Default ? AppIcons.Outlined.Check : null)" />
+                                    </MudTd>
+                                    <MudTd Class="px-2 py-0 min-width-data" DataLabel="@Strings.Actions">
+                                        <Row Spacing="0" AlignItems="@AlignItems.Center">
+                                            @if (editableTenantMerchant.IsInEditMode)
+                                            {
+                                                <StoreIconButton Color="@Color.Primary"
+                                                                 AriaLabel="@Buttons.Save"
+                                                                 Icon="@AppIcons.Outlined.Check"
+                                                                 OnClick="@(() => OnSave(editableTenantMerchant))" />
+                                            }
+                                            else
+                                            {
+                                                <StoreIconButton Color="@Color.Primary"
+                                                                 AriaLabel="@Buttons.Edit"
+                                                                 Icon="@AppIcons.Outlined.Edit"
+                                                                 OnClick="@(() => OnEdit(editableTenantMerchant))" />
+                                            }
+                                            @if (!editableTenantMerchant.TenantMerchant.Default)
+                                            {
+                                                <StoreIconButton Color="Color.Error"
+                                                                 AriaLabel="@Buttons.Delete"
+                                                                 Icon="@AppIcons.Outlined.Delete"
+                                                                 OnClick="@(() => OnDelete(editableTenantMerchant))" />
+                                            }
+                                        </Row>
+                                    </MudTd>
+                                </RowTemplate>
+                            </MudTable>
+                        }
+                    </MudStack>
+                </MudPaper>
+                @if (ActionBar != null)
+                {
+                    @ActionBar
+                }
+            </MudStack>
+        </MudItem>
+        <MudItem sm="0" xl="1" />
+    </MudGrid>
+</MudStack>
+
+@code {
+    /// <summary>
+    /// Tenant Merchant Validator instance for validating merchant models.
+    /// </summary>
+    private static readonly EditableTenantMerchantModelValidator _tenantMerchantValidator = new();
+
+    /// <summary>
+    /// Optional action bar fragment to render below the merchant table.
+    /// </summary>
+    [Parameter] public RenderFragment? ActionBar { get; set; }
+
+    /// <summary>
+    /// Optional edit flow flag to denote whether user is in edit mode or not.
+    /// </summary>
+    [Parameter] public bool InEditFlow { get; set; } = false;
+
+    /// <summary>
+    /// List of merchants to display and manage.
+    /// </summary>
+    [Parameter, Required] public List<EditableTenantMerchantModel> TenantMerchants { get; set; } = new();
+
+    /// <summary>
+    /// Callback function that handles updates to tenant merchant data.
+    /// 
+    /// This callback is invoked when a merchant is created, updated, or deleted.
+    /// It allows the parent component to persist changes to the backend or handle
+    /// custom business logic.
+    /// </summary>
+    /// <remarks>
+    /// The callback receives:
+    /// - <see cref="TenantMerchantModel"/>: The merchant data being modified
+    /// - <see cref="ActionType"/>: The operation type (Create, Update, or Delete)
+    /// 
+    /// The callback should return:
+    /// - <c>true</c> if the operation was successful; the component will update its state accordingly
+    /// - <c>false</c> if the operation failed; the component will retain the current state
+    /// </remarks>
+    [Parameter, Required] public Func<TenantMerchantModel, ActionType, Task<(bool, TenantMerchantModel?)>>? OnUpdateTenantMerchant { get; set; }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        // Ensure TriPosConfig is initialized for all merchants to avoid null reference issues in the UI.
+        foreach (var tenantMerchant in TenantMerchants)
+        {
+            tenantMerchant.TenantMerchant.TriPosConfig ??= new();
+        }
+    }
+
+    /// <summary>
+    /// Returns the CSS class for merchant info text fields, including readonly state.
+    /// </summary>
+    /// <param name="editable">If true, field is editable; otherwise, readonly.</param>
+    /// <returns>The CSS class string for the merchant info text field.</returns>
+    private string GetMerchantInfoTextFieldStyle(bool editable) =>
+        new CssBuilder("merchant-info-text-field")
+            .AddClass("no-margin")
+            .AddClass("readonly", !editable)
+            .ToString();
+
+    /// <summary>
+    /// Enables edit mode for the selected merchant.
+    /// </summary>
+    /// <param name="tenantMerchantModel">The merchant model to edit.</param>
+    private void OnEdit(EditableTenantMerchantModel tenantMerchantModel)
+    {
+        tenantMerchantModel.ToggleEditMode();
+    }
+
+    /// <summary>
+    /// Saves changes and disables edit mode for the selected merchant.
+    /// </summary>
+    /// <param name="tenantMerchantModel">The merchant model to save.</param>
+    private void OnSave(EditableTenantMerchantModel tenantMerchantModel)
+    {
+        var validationResult = _tenantMerchantValidator.Validate(tenantMerchantModel);
+        if (validationResult.IsValid)
+        {
+            tenantMerchantModel.ClearErrors();
+            _ = UpdateTenantMerchant(tenantMerchantModel, ActionType.Update);
+        }
+        else
+        {
+            var merchantKeyPropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.MerchantKey)}";
+            var merchantNamePropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.MerchantName)}";
+            var accountIdPropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig.AccountId)}";
+            var acceptorIdPropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig.AcceptorId)}";
+            var accountTokenPropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig.AccountToken)}";
+
+            tenantMerchantModel.MerchantKeyErrorText = validationResult.GetErrorForProperty(merchantKeyPropertyName);
+            tenantMerchantModel.MerchantNameErrorText = validationResult.GetErrorForProperty(merchantNamePropertyName);
+            tenantMerchantModel.AccountIdErrorText = validationResult.GetErrorForProperty(accountIdPropertyName);
+            tenantMerchantModel.AcceptorIdErrorText = validationResult.GetErrorForProperty(acceptorIdPropertyName);
+            tenantMerchantModel.AccountTokenErrorText = validationResult.GetErrorForProperty(accountTokenPropertyName);
+        }
+    }
+
+    /// <summary>
+    /// Removes the selected merchant from the list.
+    /// </summary>
+    /// <param name="tenantMerchantModel">The merchant model to remove.</param>
+    private void OnDelete(EditableTenantMerchantModel tenantMerchantModel)
+    {
+        _ = UpdateTenantMerchant(tenantMerchantModel, ActionType.Delete);
+    }
+
+    /// <summary>
+    /// Adds a new merchant to the list.
+    /// Sets the new merchant as default if it is the first in the list.
+    /// </summary>
+    /// <param name="tenantMerchantModel">The new merchant model to add.</param>
+    private void OnAdd(EditableTenantMerchantModel tenantMerchantModel)
+    {
+        _ = UpdateTenantMerchant(tenantMerchantModel, ActionType.Create);
+    }
+
+    /// <summary>
+    /// Handles the change event when setting a merchant as default.
+    /// Ensures only one merchant is marked as default at a time.
+    /// </summary>
+    /// <param name="value">The new value for the default flag.</param>
+    /// <param name="tenantMerchantModel">The merchant model being updated.</param>
+    private void OnDefaultCheckChange(bool value, EditableTenantMerchantModel tenantMerchantModel)
+    {
+        foreach (var tenantMerchant in TenantMerchants)
+        {
+            tenantMerchant.TenantMerchant.Default = false;
+        }
+
+        tenantMerchantModel.TenantMerchant.Default = true;
+    }
+
+    /// <summary>
+    /// Checks if the provided TriPos configuration is null.
+    /// 
+    /// If it is null, returns a new instance of TenantMerchantTriPosConfig.
+    /// 
+    /// This method is called from OnChangeOfAccountId, OnChangeOfAcceptorId, 
+    /// and OnChangeOfAccountToken to ensure that the TriPosConfig property
+    /// is always initialized before updating its fields.
+    /// </summary>
+    /// 
+    /// <param name="triPos">
+    /// The TriPos configuration object to check for null.
+    /// </param>
+    /// 
+    /// <returns>
+    /// Returns the original triPos object if it is not null; otherwise, 
+    /// returns a new TenantMerchantTriPosConfig instance.
+    /// </returns>
+    private TenantMerchantTriPosConfig CheckForTriPosConfigNull(TenantMerchantTriPosConfig? triPos) =>
+        triPos == null ? new TenantMerchantTriPosConfig() : triPos;
+
+    /// <summary>
+    /// Handles the change event for the AccountToken field of a merchant.
+    ///
+    /// Ensures the TriPosConfig property is initialized before updating
+    /// the AccountToken.
+    ///
+    /// This method is called from the MudTextField's ValueChanged event
+    /// for AccountToken in the merchant table.
+    /// </summary>
+    ///
+    /// <param name="tenantMerchantModel">
+    /// The merchant model whose AccountToken is being updated.
+    /// </param>
+    ///
+    /// <param name="token">
+    /// The new AccountToken value to set.
+    /// </param>
+    private void OnChangeOfAccountToken(EditableTenantMerchantModel tenantMerchantModel, string token) =>
+        CheckForTriPosConfigNull(tenantMerchantModel.TenantMerchant.TriPosConfig).AccountToken = token;
+
+    /// <summary>
+    /// Handles the change event for the AccountId field of a merchant.
+    /// 
+    /// Ensures the TriPosConfig property is initialized before updating the 
+    /// AccountId.
+    /// 
+    /// This method is called from the MudTextField's ValueChanged event for 
+    /// AccountId in the merchant table.
+    /// </summary>
+    /// 
+    /// <param name="tenantMerchantModel">
+    /// The merchant model whose AccountId is being updated.
+    /// </param>
+    /// 
+    /// <param name="accountId">
+    /// The new AccountId value to set.
+    /// </param>
+    private void OnChangeOfAccountId(EditableTenantMerchantModel tenantMerchantModel, string accountId) =>
+        CheckForTriPosConfigNull(tenantMerchantModel.TenantMerchant.TriPosConfig).AccountId = accountId;
+
+    /// <summary>
+    /// Handles the change event for the AcceptorId field of a merchant.
+    /// 
+    /// Ensures the TriPosConfig property is initialized before updating 
+    /// the AcceptorId.
+    /// 
+    /// This method is called from the MudTextField's ValueChanged event
+    /// for AcceptorId in the merchant table.
+    /// </summary>
+    /// 
+    /// <param name="tenantMerchantModel">
+    /// The merchant model whose AcceptorId is being updated.
+    /// </param>
+    /// 
+    /// <param name="acceptorId">
+    /// The new AcceptorId value to set.
+    /// </param>
+    private void OnChangeOfAcceptorId(EditableTenantMerchantModel tenantMerchantModel, string acceptorId) =>
+        CheckForTriPosConfigNull(tenantMerchantModel.TenantMerchant.TriPosConfig).AcceptorId = acceptorId;
+
+    /// <summary>
+    /// Updates a tenant merchant asynchronously by invoking the callback with the merchant model and action type.
+    /// Handles the creation, update, or deletion of merchants based on the callback result.
+    /// </summary>
+    /// <returns>
+    /// A <see cref="Task"/> that represents the asynchronous operation. The task completes when the callback
+    /// is invoked and the appropriate state changes (if any) are applied.
+    /// </returns>
+    private async Task UpdateTenantMerchant(EditableTenantMerchantModel tenantMerchantModel, ActionType actionType)
+    {
+        if (OnUpdateTenantMerchant is null)
+        {
+            return;
+        }
+
+        bool _isUpdateSuccess = true;
+        if (InEditFlow)
+        {
+            tenantMerchantModel.ValidateTriPosConfig();
+            var (success, updatedMerchant) = await OnUpdateTenantMerchant.Invoke(tenantMerchantModel.TenantMerchant, actionType);
+            _isUpdateSuccess = success;
+            if (!success)
+                return;
+
+            if (updatedMerchant is not null)
+            {
+                tenantMerchantModel.TenantMerchant = updatedMerchant;
+            }
+        }
+
+        if (_isUpdateSuccess)
+        {
+            UpdateTenantMerchantInternal(tenantMerchantModel, actionType);
+        }
+    }
+
+    /// <summary>
+    /// Updates the internal state of the tenant merchants list based on the specified action type.
+    ///
+    /// This method handles the following operations:
+    /// - <see cref="ActionType.Delete"/>: Removes the specified merchant from the list.
+    /// - <see cref="ActionType.Create"/>: Adds the merchant to the list and marks it as default if it is the first merchant.
+    /// - <see cref="ActionType.Update"/>: No internal state change is performed; the merchant remains in the list.
+    /// </summary>
+    /// <param name="tenantMerchantModel">The merchant model to be added, updated, or removed from the list.</param>
+    /// <param name="actionType">The type of action to perform on the merchant list (Create, Update, or Delete).</param>
+    /// <remarks>
+    /// This method is typically called after successful validation or backend operations to synchronize
+    /// the UI state with the data model. When creating a new merchant, it automatically sets the
+    /// <see cref="TenantMerchantModel.Default"/> property to <c>true</c> if the merchant being added
+    /// is the first in the list.
+    /// </remarks>
+    private void UpdateTenantMerchantInternal(EditableTenantMerchantModel tenantMerchantModel, ActionType actionType)
+    {
+        switch (actionType)
+        {
+            case ActionType.Create:
+                tenantMerchantModel.TenantMerchant.Default = TenantMerchants.Count == 0;
+                TenantMerchants.Add(tenantMerchantModel);
+                break;
+            case ActionType.Update:
+                tenantMerchantModel.ToggleEditMode();
+                break;
+            case ActionType.Delete:
+                TenantMerchants.Remove(tenantMerchantModel);
+                break;
+        }
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Validates the tenant merchant fields.
+    /// </summary>
+    /// <returns>True if all the merchants are valid; otherwise, false.</returns>
+    public bool Validate()
+    {
+        List<bool> allMerchantsValid = [];
+        foreach (var tenantMerchant in TenantMerchants)
+        {
+            tenantMerchant.ClearErrors();
+
+            var validationResult = _tenantMerchantValidator.Validate(tenantMerchant);
+            if (validationResult.Errors.Any())
+            {
+                var merchantKeyPropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.MerchantKey)}";
+                var merchantNamePropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.MerchantName)}";
+                var accountIdPropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig.AccountId)}";
+                var acceptorIdPropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig.AcceptorId)}";
+                var accountTokenPropertyName = $"{nameof(EditableTenantMerchantModel.TenantMerchant)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig)}.{nameof(EditableTenantMerchantModel.TenantMerchant.TriPosConfig.AccountToken)}";
+
+                tenantMerchant.MerchantKeyErrorText = validationResult.GetErrorForProperty(merchantKeyPropertyName);
+                tenantMerchant.MerchantNameErrorText = validationResult.GetErrorForProperty(merchantNamePropertyName);
+                tenantMerchant.AccountIdErrorText = validationResult.GetErrorForProperty(accountIdPropertyName);
+                tenantMerchant.AcceptorIdErrorText = validationResult.GetErrorForProperty(acceptorIdPropertyName);
+                tenantMerchant.AccountTokenErrorText = validationResult.GetErrorForProperty(accountTokenPropertyName);
+            }
+            allMerchantsValid.Add(validationResult.IsValid);
+        }
+        return allMerchantsValid.All(valid => valid);
+    }
+}

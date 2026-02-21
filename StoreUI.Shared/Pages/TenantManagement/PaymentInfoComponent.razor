@@ -1,0 +1,321 @@
+﻿@using Common.Utility.Models.Tenant
+@using StoresUI.Shared.Utils
+@using StoresUI.Shared.Validator.Tenant
+@* 
+    PaymentInfoComponent.razor
+    --------------------------
+    This Blazor component displays and manages payment information settings for a tenant.
+    Features:
+    - Shows a title and icon for payment information.
+    - Allows toggling the "Allow Change" option via a switch.
+    - Provides a multi-select dropdown for supported payment methods.
+    - Optionally renders an action bar via a RenderFragment parameter.
+    - Uses MudBlazor components for UI consistency.
+    Parameters:
+    - ActionBar: Optional RenderFragment for custom action buttons or content.
+    - PaymentMethods: List of available payment methods to select from.
+    - SelectedPaymentMethods: List of currently selected payment methods.
+    - SelectedPaymentMethodsChanged: EventCallback triggered when selection changes.
+    Internal:
+    - _paymentMethodTypeFormatter: Formats payment method types for display.
+    Styling:
+    - Custom CSS classes for layout, borders, and colors, using AppColors constants.
+*@
+
+<style>
+    .item-container-style {
+        padding: 0px 16px 16px 16px;
+        border-width: 1px;
+        border-radius: 4px;
+        border-color: @AppColors.BorderColor;
+    }
+
+    .div-divider-style {
+        height: 2px;
+        background-color: @AppColors.BackgroundGrey;
+    }
+
+    .title {
+        font-size: 16px;
+        font-weight: 700;
+        color: @AppColors.TextColor;
+    }
+
+    .mud-switch {
+        justify-content: end;
+        margin: 0px !important;
+        margin-inline: 0px !important;
+        vertical-align: top !important;
+    }
+
+    .store-checkbox .mud-icon-button {
+        padding: 0px 4px 0px 0px !important;
+    }
+</style>
+
+<MudStack Spacing="0">
+    <div class="div-divider-style mt-2" />
+    <MudGrid Spacing="0">
+        <MudItem sm="1" md="2" lg="3" />
+        <MudItem sm="10" md="8" lg="6">
+            <MudStack Spacing="6" Class="pt-9 pb-4">
+                <MudPaper Elevation="0"
+                          Outlined="true"
+                          Class="item-container-style">
+
+                    <MudGrid Spacing="0">
+                        @* Title *@
+                        <MudItem xs="12" Class="d-flex align-center mt-4 mb-4">
+                            <MudStack Row Spacing="2" AlignItems="AlignItems.Center">
+                                <MudIcon Icon="@AppIcons.Outlined.PaymentInfo" Color="Color.Secondary" Size="Size.Small" />
+                                <MudText Class="title">@Strings.PaymentInformation</MudText>
+                            </MudStack>
+                        </MudItem>
+
+                        @*This is commented as checkbox is added below donation dropdown, Can be removed if toggle not to be added in future*@
+                        @* Allow Change Switch *@
+                        
+                        @*<MudItem xs="4" Class="d-flex justify-end">
+                            <MudStack Row Spacing="0" AlignItems="AlignItems.Center">
+                                <MudText Class="title" Style="font-size: 12px;">@Strings.AllowChange</MudText>
+
+                                <StoreSwitch T="bool"
+                                             Ripple="false"
+                                             Size="Size.Large"
+                                             Color="Color.Secondary"
+                                             ThumbIconColor="Color.Tertiary"
+                                             @bind-Value="PaymentInfo.AllowChange"
+                                             ThumbIcon="@(Icons.Material.Filled.CheckCircle)" />
+                            </MudStack>
+                        </MudItem>*@
+
+                        @* Horizontal Diviver *@
+                        <MudItem xs="12">
+                            <div class="div-divider-style mb-4" />
+                        </MudItem>
+
+                        @* Supported payment methods multiselect dropdown *@
+                        <MudItem xs="12">
+
+                            <AutoCompleteMultiSelectChipView IsRequired="true"
+                                                             T="PaymentMethodType"
+                                                             DisplayFunc="@DisplayFunc"
+                                                             TitleStyle="font-12-weight-700"
+                                                             PlaceHolderText="@Strings.SelectMultiple"
+                                                             AvailableItems="@(PaymentMethods.ToList())"
+                                                             Lablevalue="@Strings.SupportedPaymentMethods"
+                                                             ErrorText="@PaymentInfo.SelectedPaymentMethodsErrorText"
+                                                             SelectedValues="@(PaymentInfo.SelectedPaymentMethods.ToList())"
+                                                             SelectedValuesChanged="@(values => OnChangeOfSelectedPaymentMethods(values))" />
+
+                        </MudItem>
+
+                        @*Below code which is commented for Tip, Donation and change due is for PHASE - 2 hence do not delete it*@
+
+                        <MudItem xs="12" Class="mt-4">
+                            <!--This is Tip section.-->
+                            <AutoCompleteMultiSelectChipView IsRequired="false"
+                                                             T="PaymentMethodType"
+                                                             DisplayFunc="DisplayFunc"
+                                                             TitleStyle="font-12-weight-700"
+                                                             Lablevalue="@Strings.ShowAddTipFor"
+                                                             PlaceHolderText="@Strings.SelectMultiple"
+                                                             AvailableItems="@(PaymentMethods.ToList())"
+                                                             SelectedValues="@(PaymentInfo.SelectedPaymentMethodForTip.ToList())"
+                                                             SelectedValuesChanged="@(values => OnChangeOfSelectedPaymentMethodForTip(values))" />
+
+                        </MudItem>
+
+                        <MudItem xs="12" Class="mt-4">
+                            <!--This is Donation section.-->
+                            <AutoCompleteMultiSelectChipView IsRequired="false"
+                                                             T="PaymentMethodType"
+                                                             DisplayFunc="DisplayFunc"
+                                                             TitleStyle="font-12-weight-700"
+                                                             Lablevalue="@Strings.ShowAddDonationFor"
+                                                             PlaceHolderText="@Strings.SelectMultiple"
+                                                             AvailableItems="@(PaymentMethods.ToList())"
+                                                             SelectedValues="@(PaymentInfo.SelectedPaymentMethodForDonation.ToList())"
+                                                             SelectedValuesChanged="@(values => OnChangeOfSelectedPaymentMethodForDonation(values))" />
+
+                        </MudItem> 
+
+                        @* Show add tip check box *@
+                        @* <MudItem xs="4" Class="mt-4">
+                            <MudCheckBox T="bool"
+                                         Value="true"
+                                         Ripple="false"
+                                         Class="store-checkbox"
+                                         Color="Color.Secondary"
+                                         ValueChanged="@((value) => { })">
+                                Show add tip
+                            </MudCheckBox>
+                        </MudItem> *@
+
+                        @* Show add donation check box *@
+                        @* <MudItem xs="4" Class="mt-4">
+                            <MudCheckBox T="bool"
+                                         Value="true"
+                                         Ripple="false"
+                                         Class="store-checkbox"
+                                         Color="Color.Secondary"
+                                         ValueChanged="@((value) => { })">
+                                Show add donation
+                            </MudCheckBox>
+                        </MudItem> *@
+
+                        <MudItem xs="12" Class="mt-4">
+                            <MudStack Row="true">
+                                @*Show allowchange check box *@
+                                <MudCheckBox T="bool"  
+                                             Ripple="false"
+                                             Color="Color.Primary"
+                                             Class="store-checkbox"
+                                             UncheckedColor="Color.Default"
+                                             @bind-Value="PaymentInfo.AllowChange">
+                                    @Strings.AllowChange
+                                </MudCheckBox>
+                                @*Show change due check box *@
+                                    <MudCheckBox T="bool"
+                                         Ripple="false"
+                                         Class="store-checkbox"
+                                         Disabled="@(!PaymentInfo.AllowChange)"
+                                         @bind-Value="PaymentInfo.ShowChangeDue"
+                                         UncheckedColor="Color.Default"
+                                         Style="@(PaymentInfo.AllowChange ? "opacity:1.0" : "opacity:0.5")"
+                                         Color="Color.Primary">
+                                        @Strings.ShowChangeDue
+                                    </MudCheckBox>
+                            </MudStack>
+                        </MudItem>
+                       
+
+                    </MudGrid>
+                </MudPaper>
+                @if (ActionBar != null)
+                {
+                    @ActionBar
+                }
+            </MudStack>
+        </MudItem>
+        <MudItem sm="1" md="2" lg="3" />
+    </MudGrid>
+</MudStack>
+
+@code {
+    /// <summary>
+    /// Gets or sets the payment information model for the tenant.
+    /// </summary>
+    /// <remarks>
+    /// - This parameter provides the payment-related data for the component, including selected payment methods,
+    ///   tip and donation payment method selections, and editability state.
+    /// - It is used throughout the component to display and update payment information in the UI.
+    /// - The default value is a new instance of <see cref="PaymentInfoModel"/>.
+    /// </remarks>
+    [Parameter] public PaymentInfoModel PaymentInfo { get; set; } = new();
+
+    /// <summary>
+    /// Optional action bar content to be rendered below the main payment info section.
+    /// </summary>
+    [Parameter] public RenderFragment? ActionBar { get; set; }
+
+    /// <summary>
+    /// Event callback triggered when the selected payment methods change.
+    /// </summary>
+    [Parameter] public EventCallback<IEnumerable<PaymentMethodType>> SelectedPaymentMethodsChanged { get; set; }
+
+    /// <summary>
+    /// List of available payment methods to display in the multi-select dropdown.
+    /// </summary>
+    [Parameter] public IEnumerable<PaymentMethodType> PaymentMethods { get; set; } = [];
+
+    /// <summary>
+    /// Event callback triggered when the selected payment methods for tip change.
+    /// Used to notify parent components of updates to tip payment method selections.
+    /// </summary>
+    [Parameter] public EventCallback<List<PaymentMethodType>> SelectedPaymentMethodForTipChanged { get; set; }
+
+    /// <summary>
+    /// Event callback triggered when the selected payment methods for donation change.
+    /// Used to notify parent components of updates to donation payment method selections.
+    /// </summary>
+    [Parameter] public EventCallback<List<PaymentMethodType>> SelectedPaymentMethodForDonationChanged { get; set; }
+
+    private readonly FormatPaymentMethodType _paymentMethodTypeFormatter = new();
+    /// <summary>
+    /// Function to display the payment method type as a string in the UI.
+    /// </summary>
+    /// <remarks>
+    /// - This parameter is used to convert a <see cref="PaymentMethodType"/> value to its display string.
+    /// - If the value is <see cref="PaymentMethodType.Unknown"/>, it returns an empty string; otherwise, it returns the string representation of the value.
+    /// - Useful for customizing how payment method types are shown in dropdowns or lists.
+    /// </remarks>
+    private string DisplayFunc(PaymentMethodType paymentMethodType)
+    {
+        if (paymentMethodType == default)
+        {
+            return string.Empty;
+        }
+        return _paymentMethodTypeFormatter.Format(paymentMethodType)?.ToString() ?? string.Empty;
+    }
+
+    /// <summary>
+    /// Handles changes to the selected payment methods in the UI.
+    /// This method is called from the component's markup when the user updates their selection of payment methods,
+    /// typically via a multi-select dropdown or similar control.
+    /// It updates the <see cref="SelectedPaymentMethods"/> property with the new selection.
+    /// </summary>
+    /// <param name="types">The list of newly selected <see cref="PaymentMethodType"/> values.</param>
+    private void OnChangeOfSelectedPaymentMethods(List<PaymentMethodType> types)
+    {
+        PaymentInfo.SelectedPaymentMethods = types;
+        SelectedPaymentMethodsChanged.InvokeAsync(PaymentInfo.SelectedPaymentMethods);
+    }
+
+    /// <summary>
+    /// Handles changes to the selected payment methods for tip transactions.
+    /// This method is called from the component's markup when the user updates their selection of payment methods for tipping,
+    /// typically via a multi-select dropdown or similar control.
+    /// It updates the <see cref="SelectedPaymentMethodForTip"/> property with the new selection and notifies parent components of the change.
+    /// </summary>
+    /// <param name="types">The list of newly selected <see cref="PaymentMethodType"/> values for tip transactions.</param>
+    private void OnChangeOfSelectedPaymentMethodForTip(List<PaymentMethodType> types)
+    {
+        PaymentInfo.SelectedPaymentMethodForTip = types;
+        SelectedPaymentMethodForTipChanged.InvokeAsync(PaymentInfo.SelectedPaymentMethodForTip);
+    }
+
+    /// <summary>
+    /// Handles changes to the selected payment methods for donation transactions.
+    /// This method is called from the component's markup when the user updates their selection of payment methods for donations,
+    /// typically via a multi-select dropdown or similar control.
+    /// It updates the <see cref="SelectedPaymentMethodForDonation"/> property with the new selection and notifies parent components of the change.
+    /// </summary>
+    /// <param name="types">The list of newly selected <see cref="PaymentMethodType"/> values for donation transactions.</param>
+    private void OnChangeOfSelectedPaymentMethodForDonation(List<PaymentMethodType> types)
+    {
+        PaymentInfo.SelectedPaymentMethodForDonation = types;
+        SelectedPaymentMethodForDonationChanged.InvokeAsync(PaymentInfo.SelectedPaymentMethodForDonation);
+    }
+
+    /// <summary>
+    /// Validates the current <see cref="PaymentInfo"/> model using <see cref="PaymentInfoModelValidator"/>.
+    /// If validation errors are found, sets the <see cref="PaymentInfoModel.SelectedPaymentMethodsErrorText"/>
+    /// property with the corresponding error message for selected payment methods.
+    /// Returns <c>true</c> if the model is valid; otherwise, <c>false</c>.
+    /// </summary>
+    /// <returns>
+    /// <c>true</c> if the <see cref="PaymentInfo"/> model passes validation; otherwise, <c>false</c>.
+    /// </returns>
+    public bool Validate()
+    {
+        PaymentInfo.ClearErrors();
+
+        var validationResult = new PaymentInfoModelValidator().Validate(PaymentInfo);
+        if (validationResult.Errors.Any())
+        {
+            PaymentInfo.SelectedPaymentMethodsErrorText = validationResult.GetErrorForProperty(nameof(PaymentInfoModel.SelectedPaymentMethods));
+        }
+        return validationResult.IsValid;
+    }
+}

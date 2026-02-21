@@ -1,0 +1,9 @@
+﻿.mud-icon-default {
+    color: var(--mud-palette-action-default) !important;
+}
+
+.mud-disabled {
+    .mud-icon-root, .mud-svg-icon, .mud-icon-default {
+        color: var( --mud-palette-action-disabled);
+    }
+}

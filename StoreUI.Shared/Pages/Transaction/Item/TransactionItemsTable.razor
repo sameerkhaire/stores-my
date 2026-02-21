@@ -1,0 +1,152 @@
+@using StoresUI.Shared.Utils
+<style>
+
+    .header-container {
+        background-color: @AppColors.BackgroundDarkerGrey;
+    }
+
+    .row-container {
+        background-color: @AppColors.BackgroundGreyDark;
+    }
+
+    .header-text-style {
+        font-weight: 700 !important;
+        font-size: 14px !important;
+        color: @AppColors.TextColor !important;
+    }
+
+    .row-text-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+        text-wrap: wrap;
+    }
+
+    .row-text-style.sub-title {
+        font-size: 12px;
+        color: @AppColors.HintGray;
+    }
+
+    .row-text-style.bold {
+        font-weight: 700;
+    }
+
+    .sub-total-amount-text {
+        font-weight: 700;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+        text-wrap: wrap;
+    }
+
+    .orders-chip-style {
+        background-color: @AppColors.BackgroundGrey;
+        font-weight: 600;
+        font-size: 12px;
+        color: @AppColors.TextColor;
+    }
+
+    .transaction-item-footer-container {
+        background-color: @AppColors.BackgroundDarkerGrey;
+        padding: 12px;
+    }
+
+    .transaction-item-footer-title {
+        font-weight: 600;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+    }
+
+</style>
+
+<MudDataGrid Items="TransactionItems"
+             Hover="false"
+             Elevation="0"
+             Outlined="true"
+             Breakpoint="Breakpoint.Sm"
+             HeaderClass="header-container"
+             FooterClass="transaction-item-footer-container"
+             RowClass="row-container">
+    <Columns>
+
+        <!-- Item Name and SKU Column -->
+        <TemplateColumn Title="@Strings.ItemNameSku"
+                        HeaderClass="header-text-style">
+            <CellTemplate>
+                <MudStack Row="false"
+                          Spacing="0">
+                    <MudText Class="row-text-style">@GetItemFullName(context.Item)</MudText>
+                    <MudText Class="row-text-style sub-title">@context.Item.Sku</MudText>
+                </MudStack>
+            </CellTemplate>
+            <FooterTemplate>
+                <MudStack Spacing="1">
+                    <MudText Class="transaction-item-footer-title">@Strings.SubTotalAmount</MudText>
+                    <MudText Class="row-text-style sub-title">@Strings.SubTotalAmountInfo</MudText>
+                </MudStack>
+            </FooterTemplate>
+        </TemplateColumn>
+
+        <!-- Order Qty Column -->
+        <TemplateColumn Title="@Strings.OrderQty"
+                        HeaderClass="header-text-style">
+            <CellTemplate>
+                <MudChip T="int"
+                         Class="orders-chip-style">@context.Item.Quantity</MudChip>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Per Item Price -->
+        <TemplateColumn Title="@Strings.PerItemPrice"
+                        HeaderClass="header-text-style">
+            <CellTemplate>
+                <MudText Class="row-text-style">@context.Item.Price.FormatCurrency()</MudText>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Taxable -->
+        <TemplateColumn Title="@Strings.Taxable"
+                        HeaderClass="header-text-style">
+            <CellTemplate>
+                <MudText Class="row-text-style">@GetTaxableStatus(context.Item)</MudText>
+            </CellTemplate>
+        </TemplateColumn>
+
+        <!-- Total -->
+        <TemplateColumn Title="@Strings.Total"
+                        HeaderClass="header-text-style">
+            <CellTemplate>
+                <MudText Class="row-text-style bold">@GetTotalPrice(context.Item)</MudText>
+            </CellTemplate>
+            <FooterTemplate>
+                <MudText Class="sub-total-amount-text">@GetSubTotal()</MudText>
+            </FooterTemplate>
+        </TemplateColumn>
+
+        <!-- Action -->
+        <TemplateColumn HeaderClass="header-text-style">
+            <HeaderTemplate>
+                <MudText Class="header-text-style no-print">@Strings.Action</MudText>
+            </HeaderTemplate>
+            <CellTemplate>
+                <div class="no-print">
+                    <StoreIconButton AriaLabel="@Strings.View" Icon="@AppIcons.Outlined.Eye"
+                                   Color="Color.Primary"
+                                   OnClick="@(() => OnItemAction(context.Item))"/>
+                </div>
+            </CellTemplate>
+        </TemplateColumn>
+    </Columns>
+
+    <!-- Bottom Content -->
+    <PagerContent>
+        <div class="transaction-item-table-pager-content-mobile">
+            <MudStack Spacing="1">
+                <MudText Class="transaction-item-footer-title">@Strings.SubTotalAmount</MudText>
+                <MudText Class="row-text-style sub-title">@Strings.SubTotalAmountInfo</MudText>
+            </MudStack>
+
+            <MudText Class="sub-total-amount-text">@GetSubTotal()</MudText>
+        </div>
+    </PagerContent>
+
+</MudDataGrid>

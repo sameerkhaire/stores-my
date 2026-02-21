@@ -1,0 +1,53 @@
+﻿@if(IsLoading)
+{
+    <div class="@LoaderClass">
+        <MudProgressCircular Style="@LoaderStyle" aria-label="@Labels.Loader" Color="Color.Secondary" Indeterminate="true" />
+    </div>
+}
+
+<style>
+    /* Full-page loader */
+    .loader-overlay-fullscreen {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10;
+        display: flex;
+        position: fixed; /* Fixed ensures it covers the entire viewport */
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(5px);
+        background: rgba(255, 255, 255, 0.6);
+    }
+
+    /* Component-specific loader */
+    .loader-overlay-component {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10;
+        display: flex;
+        position: absolute; /* Absolute ensures it is relative to the parent container */
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(5px);
+        background: rgba(255, 255, 255, 0.6);
+    }
+</style>
+
+@code {
+    [Parameter]
+    public bool IsLoading { get; set; } = true;
+
+    [Parameter]
+    public int MarginTopPercentage { get; set; } = -20;
+
+    [Parameter]
+    public bool IsFullPageLoader { get; set; } = false;
+
+    public string LoaderStyle => $"margin-top:{MarginTopPercentage}%";
+
+    public string LoaderClass => IsFullPageLoader ? "loader-overlay-fullscreen" : "loader-overlay-component";
+}

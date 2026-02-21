@@ -1,0 +1,397 @@
+﻿@using System.ComponentModel.DataAnnotations
+@using MudBlazor.Utilities
+
+@inherits MudComponentBase
+
+<style>
+    .label {
+        font-size: 12px;
+        font-weight: bold;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .text-field {
+        font-size: 16px;
+        font-weight: normal;
+        color: @AppColors.TextColor;
+    }
+
+        .text-field input,
+        .text-field textarea {
+            margin: 0px !important;
+            padding: 8px 12px !important;
+        }
+
+            .text-field input::placeholder {
+                font-size: 16px;
+                font-weight: normal;
+                opacity: 1 !important;
+                color: @AppColors.Black_64_visible !important;
+            }
+
+    .required:after {
+        content: "*";
+        color: red;
+        margin-left: 2px;
+    }
+
+    .mud-chip.no-margin,
+    .mud-input-control.no-margin {
+        margin: 0 !important;
+    }
+
+    .chip-set {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .chip-field-wrapper {
+        gap: 4px;
+        display: flex;
+        padding: 4px 0;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .lci-chip-style {
+        white-space: normal;
+        height: auto !important;
+        overflow-wrap: break-word;
+        padding: 4px 8px !important;
+        transition: none !important;
+        color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreenHighTranparent !important;
+    }
+
+        .lci-chip-style:hover {
+            background-color: @AppColors.SecondaryGreenHighTranparent !important;
+        }
+
+    .no-padding-field .mud-input-slot.mud-input-root-outlined,
+    .no-padding-field .mud-input-slot.mud-input-slot-nopadding {
+        padding: 0 !important;
+    }
+</style>
+
+<MudStack Spacing="1" Class="@Class" Style="@Style">
+
+    <!-- Label for the input field -->
+    <MudText Typo="Typo.body2" Class="@LabelStyleClass">@Label</MudText>
+
+    <!-- Field containing chips and text input -->
+    <MudField @bind-Value="Text"
+              Margin="Margin.None"
+              InnerPadding="false"
+              ErrorText="@ErrorText"
+              Class="@FieldStyleClass"
+              Variant="Variant.Outlined"
+              Error="@((!string.IsNullOrEmpty(ErrorText)) || ErrorForInnerText)">
+        <!-- Display the list of chips -->
+        <MudChipSet T="string"
+                    Ripple="false"
+                    CheckMark="false"
+                    AllClosable="@true"
+                    Class="@ChipSetStyleClass"
+                    OnClose="@(chip => OnChipRemoved(chip))"
+                    SelectionMode="@SelectionMode.MultiSelection">
+            @foreach (var chip in Values)
+            {
+                <MudChip Value="@chip" Class="no-margin lci-chip-style">@chip</MudChip>
+            }
+        </MudChipSet>
+
+        <!-- Text field for entering new chips -->
+        @if (IsBrowser)
+        {
+            <MudTextField T="string"
+                          Lines="@Lines"
+                          Underline="false"
+                          @bind-Value="@Text"
+                          Margin="Margin.Dense"
+                          MaxLength="MaxLength"
+                          Immediate="@Immediate"
+                          ErrorText="@ErrorText"
+                          Variant="Variant.Text"
+                          OnKeyDown="@HandleKeyUp"
+                          @ref="TextFieldReference"
+                          Placeholder="@Placeholder"
+                          Class="@TextFieldStyleClass" />
+        }
+        else
+        {
+            <MudTextField T="string"
+                          Text="@Text"
+                          Lines="@Lines"
+                          Immediate="@true"
+                          Underline="false"
+                          Margin="Margin.Dense"
+                          OnKeyUp="@HandleKeyUp"
+                          ErrorText="@ErrorText"
+                          Variant="Variant.Text"
+                          @ref="TextFieldReference"
+                          Placeholder="@Placeholder"
+                          Class="@TextFieldStyleClass"
+                          MaxLength="@(MaxLength + 2)"
+                          TextUpdateSuppression="false"
+                          InputType="InputType.Telephone"
+                          TextChanged="OnPhoneNumberChanged" />
+        }
+
+    </MudField>
+
+</MudStack>
+
+@code {
+
+    /// <summary>
+    /// JavaScript runtime injected for potential JS interop.
+    /// </summary>
+    [Inject] private IJSRuntime JS { get; set; }
+
+    /// <summary>
+    /// Number of lines for the text field (multiline support).
+    /// </summary>
+    [Parameter] public int Lines { get; set; } = 1;
+
+    /// <summary>
+    /// Whether the field is required (shows asterisk).
+    /// </summary>
+    [Parameter] public bool IsRequired { get; set; }
+
+    /// <summary>
+    /// Maximum allowed length for the input.
+    /// </summary>
+    [Parameter] public int MaxLength { get; set; } = 524288;
+
+    /// <summary>
+    /// Placeholder text for the input.
+    /// </summary>
+    [Parameter] public string? Placeholder { get; set; }
+
+    /// <summary>
+    /// Error message param used to show error message on chip input for wrong data.
+    /// </summary>
+    [Parameter] public string ErrorText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Event callback that accepts a string and returns a bool for custom validation.
+    /// </summary>
+    [Parameter] public Func<string, bool>? ValidationPredicate { get; set; }
+
+    /// <summary>
+    /// Whether to update the value immediately as the user types.
+    /// </summary>
+    [Parameter] public bool Immediate { get; set; } = true;
+
+    /// <summary>
+    /// Error flag for chip input view for wrong data.
+    /// </summary>
+    private bool ErrorForInnerText { get; set; } = false;
+
+    /// <summary>
+    /// Backing field for the text input.
+    /// </summary>
+    private string _text = string.Empty;
+
+    /// <summary>
+    /// The current text in the input field.
+    /// </summary>
+    [Parameter] public string Text
+    {
+        get => _text;
+        set
+        {
+            OldText = _text;
+            _text = value;
+        }
+    }
+
+    /// <summary>
+    /// The previous value of the text input (used for backspace detection).
+    /// </summary>
+    [Parameter] public string OldText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The list of chip values.
+    /// </summary>
+    [Parameter] public List<string> Values { get; set; } = new();
+
+    /// <summary>
+    /// The label to display above the input.
+    /// </summary>
+    [Parameter, Required] public string Label { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Event callback when the list of chips changes.
+    /// </summary>
+    [Parameter] public EventCallback<List<string>> ValuesChanged { get; set; }
+
+    /// <summary>
+    /// Reference to the MudTextField for clearing the input programmatically.
+    /// </summary>
+    private MudTextField<string>? TextFieldReference;
+
+    /// <summary>
+    /// Indicates if the current environment is a browser (WebAssembly).
+    /// </summary>
+    private bool IsBrowser => OperatingSystem.IsBrowser();
+
+    /// <summary>
+    /// Stores the last formatted phone number text to prevent redundant updates.
+    /// </summary>
+    public string LastFormattedText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// CSS class for the label, adds "required" if needed.
+    /// </summary>
+    private string LabelStyleClass =>
+        new CssBuilder()
+            .AddClass("label")
+            .AddClass("required", IsRequired)
+            .ToString();
+
+    /// <summary>
+    /// CSS class for the text field, adds placeholder style if needed.
+    /// </summary>
+    private string TextFieldStyleClass =>
+        new CssBuilder()
+            .AddClass("no-margin")
+            .AddClass("text-field")
+            .ToString();
+
+    /// <summary>
+    /// CSS class for the field container.
+    /// </summary>
+    private string FieldStyleClass =>
+        new CssBuilder("no-margin")
+            .AddClass("no-padding-field")
+            .ToString();
+
+    /// <summary>
+    /// CSS class for the chip set, adds padding if there are chips.
+    /// </summary>
+    private string ChipSetStyleClass =>
+        new CssBuilder("chip-set")
+            .AddClass("pl-2")
+            .AddClass("pt-2", Values.Any())
+            .ToString();
+
+    /// <summary>
+    /// Handles key up events in the text field.
+    /// - Backspace with empty input removes the last chip.
+    /// - Enter adds the current text as a chip if not empty or duplicate.
+    /// </summary>
+    /// <param name="e">Keyboard event args.</param>
+    private void HandleKeyUp(KeyboardEventArgs e)
+    {
+        // Remove last chip if backspace is pressed and input is empty
+        if (string.IsNullOrEmpty(OldText))
+        {
+            if (e.Key == Strings.Backspace)
+            {
+                if (Values.Any())
+                {
+                    Values.RemoveAt(Values.Count - 1);
+                    _ = ValuesChanged.InvokeAsync(Values);
+                }
+            }
+        }
+
+        // Add new chip if Enter is pressed and input is not empty or duplicate
+        if (e.Key == Strings.Enter && !string.IsNullOrWhiteSpace(Text))
+        {
+            CheckForValidationLogicIfAny(Text);
+            if (!ErrorForInnerText)
+            {
+                var trimmed = FormatAsPhone(Text.Trim());
+                if (!Values.Contains(trimmed))
+                {
+                    Values.Add(trimmed);
+                    _ = ValuesChanged.InvokeAsync(Values);
+                }
+                Text = "";
+            }
+            else
+            {
+                Text = "";
+            }
+            _ = InvokeAsync(() => TextFieldReference?.Clear()); // do not remove this, this is essential for apk and ipa.
+        }
+
+        // Reset OldText if input is empty
+        if (string.IsNullOrEmpty(Text))
+        {
+            OldText = string.Empty;
+        }
+    }
+
+    /// <summary>
+    /// Checks if the inserted chip text passes custom validation logic.
+    /// <paramref name="insertedText"/>: The chip text to validate,
+    /// passed from the HandleKeyUp method when a user attempts to 
+    /// add a chip.
+    /// Called from: HandleKeyUp method.
+    /// Return value: void. Sets the ErrorForInnerText 
+    /// flag based on validation result.
+    /// </summary>
+    /// <param name="insertedText">The chip text to validate.</param>
+    private void CheckForValidationLogicIfAny(string insertedText)
+    {
+        insertedText = insertedText.Trim();
+
+        // This will invoke the callback if set, otherwise fallback to ErrorForInnerText
+        if (ValidationPredicate != null)
+        {
+            ErrorForInnerText = !(ValidationPredicate.Invoke(insertedText));
+        }
+    }
+
+    /// <summary>
+    /// Handles the event when a chip is closed (removed).
+    /// </summary>
+    /// <param name="chip">The chip to remove.</param>
+    private void OnChipRemoved(MudChip<string> chip)
+    {
+        var chipText = chip.Value;
+        if (string.IsNullOrEmpty(chipText))
+        {
+            return;
+        }
+        Values.Remove(chipText);
+        ValuesChanged.InvokeAsync(Values);
+    }
+
+    /// <summary>
+    /// Handles changes to the phone number input. Formats the input as a US phone number,
+    /// and invokes the TextChanged callback with the formatted value.
+    /// </summary>
+    /// <param name="input">The input string from the UI, which may include non-digit characters.</param>
+    private void OnPhoneNumberChanged(string input)
+    {
+        var raw = new string(input?.Where(char.IsDigit).ToArray() ?? Array.Empty<char>());
+        if (raw.Length > 10) raw = raw.Substring(0, 10);
+        var formatted = FormatAsPhone(raw);
+
+        if (Text != raw)
+        {
+            Text = raw;
+        }
+    }
+
+    /// <summary>
+    /// Formats a raw digit string as a US phone number (XXX-XXX-XXXX).
+    /// </summary>
+    /// <param name="digits">A string containing only numeric digits.</param>
+    /// <returns>
+    /// The formatted phone number. If fewer than 4 digits, returns the input unchanged.
+    /// </returns>
+    private string FormatAsPhone(string digits)
+    {
+        if (digits.Length <= 3)
+            return digits;
+        if (digits.Length <= 6)
+            return $"{digits.Substring(0, 3)}-{digits.Substring(3)}";
+        return $"{digits.Substring(0, 3)}-{digits.Substring(3, 3)}-{digits.Substring(6)}";
+    }
+}

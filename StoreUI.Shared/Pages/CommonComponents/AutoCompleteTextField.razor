@@ -1,0 +1,37 @@
+﻿@using System.ComponentModel.DataAnnotations
+@inherits MudAutocomplete<T>
+@typeparam T
+
+@{
+    base.BuildRenderTree(__builder);
+}
+
+@code {
+    /// <summary>
+    /// Occurs when the user taps on "+ Add" option from the popup list.
+    /// </summary>
+    [Parameter, Required]
+    public EventCallback<string> OnAddActionClicked { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        AfterItemsTemplate ??= CreateDefaultAfterItemsTemplate();
+    }
+
+    public void OnAdd(MouseEventArgs args)
+    {
+        OnAddActionClicked.InvokeAsync(Text);
+    }
+
+    private RenderFragment CreateDefaultAfterItemsTemplate()
+    {
+        return builder =>
+        {
+            builder.OpenComponent(0, typeof(MudListItem<string>));
+            builder.AddAttribute(1, "Text", "+ Add");
+            builder.AddAttribute(2, "OnClick", EventCallback.Factory.Create<MouseEventArgs>(this, OnAdd));
+            builder.CloseComponent();
+        };
+    }
+}

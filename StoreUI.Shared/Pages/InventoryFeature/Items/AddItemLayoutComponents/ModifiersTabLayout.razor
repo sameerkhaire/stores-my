@@ -1,0 +1,61 @@
+﻿@using MudBlazor
+
+<style>
+	.scrollable-component{
+		height: 100%;
+		max-height: calc(100vh - 325px);
+		overflow-y: auto;
+		width: 100%;
+	}
+    .empty-modifiers{
+        color:var(--lighter-black);
+    }
+</style>
+
+<MudGrid Spacing="0">
+    <MudItem xs="8">
+        <MudStack Row="false" Spacing="0">
+            <MudText Class="font-18-weight-600">@Strings.AddModifierGroups</MudText>
+            @if (IsListNotEmpty)
+            {
+                <MudText Class="font-12-weight-400 mb-2" Style="opacity: 0.8;">@Strings.AddModifierGroupsInfoText</MudText>
+            }
+        </MudStack>
+    </MudItem>
+    @if(!Disabled){
+        <MudItem xs="4" Class="@TitleHeaderButtonPositionClass">
+            <StoreButton AriaLabel="@Strings.AddModifierGroup" StartIcon="@AppIcons.Outlined.Plus" Disabled="@Disabled" @ref="addModifierGroupButton" OnClick="@OnClickOfAddModifier" Class="@BorderButtonStyledClass">
+                @Strings.AddModifierGroup
+            </StoreButton>
+        </MudItem>
+    }
+    @if (IsListNotEmpty)
+    {
+		<div class="scrollable-component">
+			@foreach (var modifierGroup in ItemData?.ModifierGroups ?? [])
+			{
+				var modifierGroupData = modifierGroup;
+				<MudItem xs="12" Class="box-border-style pa-4 my-2">
+					<ModifierGroupComponent OnClickOfRemoveModifierOption="@OnClickOfRemoveModifierOption"
+											OnClickOfRemoveModifier="@OnClickOfRemoveModifier"
+											OnClickOfRemoveModifierGroup="@OnClickOfRemoveModifierGroup"
+											OnClickOfAddModifierOption="@OnClickOfAddModifierOption"
+											OnClickOfCreateModifier="@OnClickOfCreateModifier"
+											ItemData="@ItemData"
+                                            Class="@Class"
+                                            Disabled="@Disabled"
+											@bind-ModifierGroup="modifierGroupData" />
+				</MudItem>
+			}
+		</div>
+    }
+    else
+    {
+        <MudItem xs="12">
+            <MudStack  Row="false" Class="center-horizontal center-vertical py-10 o-70" Style="height: 50vh">
+                <MudImage Class="empty-modifiers" Src="@AppStrings.ItemListIconPath" Height="36" Width="36" />
+                <MudText Typo="Typo.h5" Style="width: 500px;" Align="Align.Center">@Strings.AddModifierGroupsInfoText</MudText>
+            </MudStack>
+        </MudItem>
+    }
+</MudGrid>

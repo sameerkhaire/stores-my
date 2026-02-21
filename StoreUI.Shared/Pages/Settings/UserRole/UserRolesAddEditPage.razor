@@ -1,0 +1,339 @@
+﻿@attribute [Route(Routes.UserRole.AddEditUserRole)]
+@using MudBlazor
+@using StoreInterface.Models.Role;
+@using StoreUI.Pages.Resources
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+<style>
+    .field-label-style {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .helper {
+        font: 400 12px/16px "Nunito Sans","Segoe UI",system-ui,Arial,sans-serif;
+        color: #1A1A1A;
+    }
+
+    .required::after {
+        content: " *";
+        color: #D92D20;
+    }
+
+    .cat-header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 2px;
+    }
+
+    .cat-title {
+        font: 700 14px/20px "Nunito Sans","Segoe UI",system-ui,Arial,sans-serif;
+        color: #111;
+    }
+
+    .cat-divider {
+        height: 1px;
+        background: rgba(94,119,145,0.18);
+        margin: 6px 0;
+    }
+
+    .group-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 8px;
+        align-items: start;
+    }
+
+    .group-card {
+        width: auto;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        border-radius: 4px;
+        border: 1px solid rgba(94,119,145,0.18);
+        background: #FBFBFD;
+    }
+
+    .group-header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .group-title {
+        font: 700 12.5px/18px "Nunito Sans","Segoe UI",system-ui,Arial,sans-serif;
+        color: #333;
+    }
+
+    .card-divider {
+        border-color: rgba(94,119,145,0.18) !important;
+        margin: 0;
+    }
+
+    .actions-wrap {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 28px;
+        row-gap: 8px;
+        padding: 0;
+    }
+
+    .cbx .mud-checkbox-input {
+        border-color: #647077;
+    }
+
+    .cbx-cat .mud-checkbox-input {
+        width: 20px;
+        height: 20px;
+    }
+
+    .cbx-group .mud-checkbox-input {
+        width: 16px;
+        height: 16px;
+    }
+
+    .cbx-action .mud-checkbox-input {
+        width: 12px;
+        height: 12px;
+    }
+
+    .root-screen-background {
+        padding: 16px;
+        background-color: @AppColors.ScreenBackgroundGray;
+        height: calc((100vh) - (var(--mud-appbar-height)) - (var(--mud-appbar-height) / 4) + (30px));
+    }
+
+    .white-background-flat-card {
+        height: 100%;
+        padding: 16px;
+        overflow-y: auto;
+        border-radius: 4px;
+        background-color: @AppColors.White;
+    }
+
+    .div-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 2px;
+    }
+
+    .dimmed {
+        opacity: .55;
+    }
+
+    .font-16-weight-700 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #647077;
+    }
+
+    .font-16-weight-700-category {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1F2830;
+    }
+
+    .font-14-weight-700-sub_category {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1F2830;
+    }
+
+    .font-12-weight-400-action {
+        font-size: 12px;
+        font-weight: 400;
+        color: #1F2830;
+    }
+
+    .header-actions {
+        flex-wrap: nowrap;
+    }
+
+    .no-wrap {
+        white-space: nowrap;
+    }
+</style>
+
+<div class="root-screen-background">
+    <div class="white-background-flat-card">
+        <MudGrid Spacing="0">
+            <MudItem xs="6" Class="d-flex align-center">
+                <MudText Typo="Typo.h5" Style="font-weight: bold">@Title</MudText>
+            </MudItem>
+
+            <MudItem xs="6" Class="d-flex justify-end align-center">
+                <MudStack Row Spacing="3" AlignItems="AlignItems.Center">
+                    @if (!IsReadOnly)
+                    {
+                          <StoreButton AriaLabel="@Buttons.Save"  OnClick="SaveAsync">
+                                    @Buttons.Save
+                                </StoreButton>
+                    }
+                    <StoreButton AriaLabel="@Buttons.Cancel" Color="@Color.Tertiary" OnClick="Cancel">
+                                    @Buttons.Cancel
+                                </StoreButton>
+                </MudStack>
+            </MudItem>
+
+            <MudItem xs="12">
+                <div class="div-divider-style mb-4 mt-2" />
+            </MudItem>
+
+            <MudItem xs="4">
+                                <div style="margin-right: 10px">
+                                <MudText Class="field-label-style required">@Strings.Name</MudText>
+                                <MudTextField Lines="1"
+                                              MaxLines="1"
+                                              Placeholder="@Strings.RoleName"
+                                              Margin="Margin.Dense"
+                                              MaxLength="50"
+                                              @onblur="OnRoleNameBlur"
+                                              Immediate="true"
+                                              Variant="Variant.Outlined"
+                                              @bind-Value="RoleName"
+                                              Error="@RoleNameHasError"
+                                              ErrorText="@RoleNameErrorText"
+                                              Disabled="@IsReadOnly" />
+                </div>
+                           </MudItem>
+                              
+                            <MudItem xs="4">
+                                 <div style="margin-right: 10px">
+                                <MudText Class="field-label-style">@Strings.Description</MudText>
+                                <MudTextField Lines="1"
+                                              MaxLines="1"
+                                              Placeholder="@Strings.AboutRole"
+                                              Margin="Margin.Dense"
+                                              MaxLength="250"
+                                              Immediate="true"
+                                              Variant="Variant.Outlined"
+                                              @bind-Value="Description"
+                                              Disabled="@IsReadOnly" />
+                                              </div>
+                            </MudItem>
+
+            @if (!IsReadOnly)
+            {
+                <MudItem xs="4">
+                    <MudText Class="field-label-style" Style="white-space:nowrap">@Strings.CopyRolesFrom</MudText>
+
+                    <MudStack Row Spacing="2" AlignItems="AlignItems.Center">
+                        <MudSelect Margin="Margin.Dense"
+                                   Variant="Variant.Outlined"
+                                   ToStringFunc="@(option => option.Name)"
+                                   @bind-Value="@SelectedRoleToCopyFrom"
+                                   Placeholder="@Strings.SelectRolePlaceHolder"
+                                   T="RoleModel"
+                                   AdornmentColor="@Color.Info"
+                                   AdornmentAriaLabel="@Buttons.DownArrow"
+                                   AdornmentIcon="@AppIcons.Outlined.ChevronDown">
+                            @foreach (var item in RoleItemSource)
+                            {
+                                <MudSelectItem T="RoleModel" Value="@item">@item.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+
+                        <StoreButton AriaLabel="@Strings.Copy" OnClick="@OnClickOfCopyButton" Size="@Size.Medium" Variant="@Variant.Outlined" Disabled="@(SelectedRoleToCopyFrom == null)"> @Strings.Copy</StoreButton>
+                      
+                    </MudStack>
+                </MudItem>
+            }
+                           
+                    <MudItem xs="12" Class="mb-2">
+                        <MudText Class="font-16-weight-700 mt-2">@Strings.RoleSelectPermissions</MudText>
+                        </MudItem>
+                        @if (ShowPermissionBlockError)
+                        {
+                <MudItem xs="12">
+                            <MudText Color="Color.Error" Class="mt-2">@Strings.RolePermissionValidation</MudText>
+                </MudItem>
+                        }
+            <MudItem xs="12" Class="mb-2">
+                        @foreach (var cat in Categories)
+                        {
+                            <div class="cat-header" @key="cat.Key">
+                                <MudCheckBox T="bool?" TriState="true"
+                                             Value="@(cat.CheckState)"
+                                             ValueChanged="@((bool? val) => ToggleCategory(cat, val))"
+                                             Class="justify-content-center; justify-items-center"
+                                             UncheckedColor="Color.Default"
+                                             Dense="true"
+                                             Size="Size.Medium"
+                                             Color="Color.Primary"
+                                             Disabled="@IsReadOnly">
+                                    <MudText Class="font-16-weight-700-category">
+                                        @cat.Name
+                                    </MudText>
+                                </MudCheckBox>
+                                <StoreIconButton
+                                               AriaLabel="@Buttons.DownArrow"
+                                               Edge="Edge.End"
+                                               Icon="@(cat.Expanded ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)"
+                                               OnClick="@(()=> cat.Expanded = !cat.Expanded)"
+                                               Class="ml-auto" />
+                            </div>
+
+                            @if (cat.Expanded)
+                            {
+                                <div class="group-grid">
+                                    @foreach (var grp in cat.Groups)
+                                    {
+                                        <MudPaper Class="group-card" Elevation="0" @key="grp.Key">
+                                            <div class="group-header">
+                                                <MudCheckBox T="bool?" TriState="true"
+                                                             Value="@(grp.CheckState)"
+                                                             ValueChanged="@((bool? val) => ToggleGroup(cat, grp, val))"
+                                                             Class="justify-content-center; justify-items-center"
+                                                             UncheckedColor="Color.Default"
+                                                             Dense="true"
+                                                             Size="Size.Medium"
+                                                             Color="Color.Primary"
+                                                             Disabled="@IsReadOnly">
+                                                    <MudText Class="font-14-weight-700-sub_category">
+                                                        @grp.Name
+                                                    </MudText>
+                                                </MudCheckBox>
+                                            </div>
+
+                                            <MudDivider Class="card-divider" />
+
+                                            <div class="actions-wrap">
+                                                @foreach (var act in grp.Actions)
+                                                {
+                                                    <MudCheckBox T="bool"
+                                                                 Value="@(SelectedPermissions.Contains(act.Permission))"
+                                                                 ValueChanged="@((bool val) => ToggleAction(cat, grp, act, val))"
+                                                                 Class="justify-content-center; justify-items-center cbx-action"
+                                                                 UncheckedColor="Color.Default"
+                                                                 Dense="true"
+                                                                 Size="Size.Small"
+                                                                 Color="Color.Primary"
+                                                                 Disabled="@IsReadOnly">
+                                                        <MudText Class="font-12-weight-400-action">
+                                                            @act.Label
+                                                        </MudText>
+                                                    </MudCheckBox>
+                                                }
+                                            </div>
+                                        </MudPaper>
+                                    }
+                                </div>
+                            }
+                            <div class="cat-divider"></div>
+                        }
+            </MudItem>
+        </MudGrid>
+
+        @if (!string.IsNullOrEmpty(TopError))
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Filled" Dense="true" Class="mb-3">
+                @TopError
+            </MudAlert>
+        }
+        @if (IsLoading)
+        {
+            <LoaderComponent />
+        }
+    </div>
+</div>

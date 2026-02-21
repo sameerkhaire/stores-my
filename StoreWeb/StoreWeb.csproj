@@ -1,0 +1,91 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+	<EnableCssIsolation>true</EnableCssIsolation>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Components\NewFolder1\**" />
+    <Compile Remove="Components\NewFolder\**" />
+    <Content Remove="Components\NewFolder1\**" />
+    <Content Remove="Components\NewFolder\**" />
+    <EmbeddedResource Remove="Components\NewFolder1\**" />
+    <EmbeddedResource Remove="Components\NewFolder\**" />
+    <None Remove="Components\NewFolder1\**" />
+    <None Remove="Components\NewFolder\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Components\Pages\ButtonLayoutListing.razor" />
+    <Content Remove="fonts\NunitoSans-Black.ttf" />
+    <Content Remove="fonts\NunitoSans-BlackItalic.ttf" />
+    <Content Remove="fonts\NunitoSans-Bold.ttf" />
+    <Content Remove="fonts\NunitoSans-BoldItalic.ttf" />
+    <Content Remove="fonts\NunitoSans-ExtraBold.ttf" />
+    <Content Remove="fonts\NunitoSans-ExtraBoldItalic.ttf" />
+    <Content Remove="fonts\NunitoSans-ExtraLight.ttf" />
+    <Content Remove="fonts\NunitoSans-ExtraLightItalic.ttf" />
+    <Content Remove="fonts\NunitoSans-Italic.ttf" />
+    <Content Remove="fonts\NunitoSans-Light.ttf" />
+    <Content Remove="fonts\NunitoSans-LightItalic.ttf" />
+    <Content Remove="fonts\NunitoSans-Regular.ttf" />
+    <Content Remove="fonts\NunitoSans-SemiBold.ttf" />
+    <Content Remove="fonts\NunitoSans-SemiBoldItalic.ttf" />
+    <Content Remove="wwwroot\fonts\NunitoSans-BlackItalic.ttf" />
+    <Content Remove="wwwroot\fonts\NunitoSans-Bold.ttf" />
+    <Content Remove="wwwroot\fonts\NunitoSans-BoldItalic.ttf" />
+    <Content Remove="wwwroot\fonts\NunitoSans-ExtraBold.ttf" />
+    <Content Remove="wwwroot\fonts\NunitoSans-ExtraBoldItalic.ttf" />
+    <Content Remove="wwwroot\fonts\NunitoSans-ExtraLight.ttf" />
+    <Content Remove="wwwroot\fonts\NunitoSans-ExtraLightItalic.ttf" />
+    <Content Remove="wwwroot\fonts\NunitoSans-Italic.ttf" />
+    <Content Remove="wwwroot\fonts\NunitoSans-Light.ttf" />
+    <Content Remove="wwwroot\fonts\NunitoSans-LightItalic.ttf" />
+    <Content Remove="wwwroot\fonts\NunitoSans-Regular.ttf" />
+    <Content Remove="wwwroot\fonts\NunitoSans-SemiBold.ttf" />
+    <Content Remove="wwwroot\fonts\NunitoSans-SemiBoldItalic.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Components\Routes.razor" />
+    <None Include="Components\_Imports.razor" />
+    <None Include="wwwroot\fonts\NunitoSans-Black.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-BlackItalic.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-Bold.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-BoldItalic.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-ExtraBold.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-ExtraBoldItalic.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-ExtraLight.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-ExtraLightItalic.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-Italic.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-Light.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-LightItalic.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-Regular.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-SemiBold.ttf" />
+    <None Include="wwwroot\fonts\NunitoSans-SemiBoldItalic.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Couchbase.Extensions.DependencyInjection" Version="3.6.3" />
+    <PackageReference Include="CouchbaseNetClient" Version="3.6.3" />
+    <PackageReference Include="MudBlazor" Version="7.8.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Common\Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="Components\Layout\NavMenu.razor">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Components\NewFolder\" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,188 @@
+﻿@using StoreUI.Pages.Components.Stepper
+@using StoreUI.Pages.Pages.CommonComponents.Dialog
+
+<style>
+    .header-text {
+        font-weight: 700;
+        font-size: 16px;
+        color: @AppColors.TextColor;
+    }
+
+    .verified-text {
+        font-weight: 700;
+        font-size: 20px;
+        color: @AppColors.SecondaryGreen;
+        text-align: center;
+    }
+
+    .register-description-text {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.TextColor;
+        text-align: center;
+    }
+
+    .code-text {
+        font-weight: 600;
+        font-size: 16px;
+        color: @AppColors.TextColor;
+        text-align: center;
+    }
+
+</style>
+
+<StoreDialog IsLoading="@IsLoading">
+
+    <!-- Header -->
+    <HeaderContent>
+        <MudStack Row="true"
+                  Justify="Justify.SpaceBetween"
+                  AlignItems="AlignItems.Center"
+                  Spacing="1">
+            <MudText Class="header-text">@Strings.SetupAuthenticatorApp</MudText>
+            <MudIconButton Icon="@AppIcons.Outlined.Close"
+                           Style="fill: #647077"
+                           OnClick="CancelDialog" />
+        </MudStack>
+    </HeaderContent>
+
+    <!-- Main Content -->
+    <DialogContent>
+
+        @if (IsCompleted)
+        {
+            <MudContainer MaxWidth="MaxWidth.Medium">
+                <MudStack AlignItems="AlignItems.Center"
+                          Spacing="2">
+
+                    <!-- Verified text -->
+                    <MudText Class="verified-text">@Strings.Verified</MudText>
+
+                    <!-- Verified Description text -->
+                    <MudText Class="register-description-text">@Strings.AuthenticatorAppVerifiedDescription</MudText>
+
+                    <!-- Icon -->
+                    <MudImage Class="checked-icon mt-4"
+                              Src="@AppIcons.ImageAssets.CheckedCircle"
+                              Height="120"
+                              Width="120" />
+
+                </MudStack>
+            </MudContainer>
+        }
+        else
+        {
+            <StoreStepper @ref="_stepper"
+                          Centered="true">
+
+                <!-- Step 1: Register -->
+                <StepItem Title="@Strings.Register">
+                    <MudStack Justify="Justify.Center"
+                              Class="my-4"
+                              AlignItems="AlignItems.Center"
+                              Spacing="4">
+
+                        <!-- Description text -->
+                        <MudContainer MaxWidth="MaxWidth.Small">
+                            <MudText Class="register-description-text">@Strings.AuthenticatorAppRegisterDescription</MudText>
+                        </MudContainer>
+
+                        <!-- QR Code -->
+                        <MudImage Src="@QrCodeBase64"
+                                  Alt="QR Code"
+                                  Width="180"
+                                  Height="180" />
+
+                        <!-- Or text -->
+                        <MudText Class="code-text">@Strings.Or</MudText>
+
+                        <!-- Setup Key text -->
+                        <MudText Class="register-description-text mb-n4">@Strings.SetupKey</MudText>
+
+                        <!-- Setup Key -->
+                        <MudStack Row="true"
+                                  Justify="Justify.Center"
+                                  AlignItems="AlignItems.Center"
+                                  Spacing="3">
+
+                            <!-- Key Placeholder -->
+                            <MudText Class="code-text">@SetupKey</MudText>
+
+                            <!-- Copy Button -->
+                            <MudIconButton Icon="@AppIcons.Outlined.Copy"
+                                           Style="color: #13181D"
+                                           OnClick="CopySetupKey" />
+                        </MudStack>
+                    </MudStack>
+
+                </StepItem>
+
+                <!-- Step 2: Verify -->
+                <StepItem Title="@Strings.Verify">
+                    <MudStack AlignItems="AlignItems.Stretch"
+                              Spacing="7"
+                              Class="my-4">
+
+                        <!-- Description text -->
+                        <MudText Class="register-description-text">@Strings.AuthenticatorAppVerificationDescription</MudText>
+
+                        <!-- Verification Code -->
+                        <MudContainer MaxWidth="MaxWidth.ExtraSmall">
+                            <LabeledInputTextField IsRequired="true"
+                                                   ErrorText="@VerificationCodeError"
+                                                   Label="@Strings.VerifyAuthenticator"
+                                                   Immediate="true"
+                                                   Lines="1"
+                                                   Placeholder="@Strings.EnterCode"
+                                                   @bind-Text="@VerificationCode" />
+                        </MudContainer>
+                    </MudStack>
+                </StepItem>
+
+            </StoreStepper>
+        }
+    </DialogContent>
+
+    <!-- Dialog Buttons -->
+    <DialogActions>
+        <MudStack Row="true"
+                  AlignItems="AlignItems.Center"
+                  Spacing="4">
+
+            @if (ShowPrevStep)
+            {
+                <MudButton Class="neutral-green-border-enabled-button"
+                           Style="width: 110px;"
+                           Variant="Variant.Outlined"
+                           StartIcon="@AppIcons.Outlined.ArrowLeft"
+                           IconSize="Size.Small"
+                           OnClick="PreviousAsync">@Buttons.Previous</MudButton>
+
+            }
+
+            <MudSpacer />
+
+            @if (IsCompleted)
+            {
+                <!-- Done Button -->
+                <MudButton Class="positive-green-enabled-button"
+                           Style="width: 100px;"
+                           OnClick="CloseDialog">@Strings.Done</MudButton>
+            }
+            else
+            {
+                <!-- Next Button -->
+                <MudButton Class="positive-green-enabled-button"
+                           Style="width: 100px;"
+                           EndIcon="@AppIcons.Outlined.ArrowRight"
+                           IconSize="Size.Small"
+                           OnClick="NextAsync">@Buttons.Next</MudButton>
+
+                <!-- Cancel Button -->
+                <MudButton Class="negative-gray-enabled-button"
+                           Style="width: 100px;"
+                           OnClick="CancelDialog">@Buttons.Cancel</MudButton>
+            }
+        </MudStack>
+    </DialogActions>
+</StoreDialog>

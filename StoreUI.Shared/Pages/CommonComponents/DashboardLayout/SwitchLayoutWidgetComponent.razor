@@ -1,0 +1,72 @@
+﻿@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+@inherits BaseWidgetComponent
+
+<style>
+    #switch_button_style {
+        background-color: @AppColors.SecondaryGreen;
+        border-radius: 4px;
+        color: @AppColors.White;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: none;
+        text-align: center;
+    }
+
+    .div_style {
+        height: 1px;
+        background-color: @AppColors.BorderColor;
+    }
+
+    .mudlist-style {
+        font-weight: 400;
+        font-size: 14px;
+        color: @AppColors.VeryDarkShade;
+    }
+
+    .switch_layout_text_style {
+        font-weight: 700;
+        font-size: 18px;
+        color: @AppColors.DarkShadeBlueGray;
+    }
+
+    .no_screen_layout_text_style {
+        display: grid;
+        place-items: center;
+        margin-top: 50%;
+        color: @AppColors.LighterBlack;
+    }
+
+    .custom-selected-item {
+        background-color: @AppColors.SecondaryGreen_9; /* Your custom green */
+        color: black !important; /* Optional: text color */
+    }
+
+    .mud-primary-hover {
+        background-color: @AppColors.SecondaryGreen_9 !important;
+    }
+
+</style>
+
+@if (IsHeaderButton)
+{
+    <StoreIconButton OnClick="@OnClickOfConfiguration" AriaLabel="@Buttons.SwitchLayout" Icon="@AppIcons.Outlined.SwitchLayout" Style="color:white;" />
+}
+else
+{
+    <MudButton id="switch_button_style"
+               Style="@GetButtonCombinedStyle()"
+               OnClick="@OnClickOfConfiguration">
+        @if (TerminalData.DataApi.StoreUser.HasAllPermissions([Permission.DashboardEdit]))
+        {
+            <StoreIconButton Size="Size.Small"
+                             AriaLabel="@Buttons.Settings"
+                             Style="@GetSettingIconColor()"
+                             Icon="@AppIcons.Outlined.Settings"
+                             OnClick="@ToggleWidgetConfiguration" />
+        }
+        <span style="display:block;">@Strings.SwitchLayout</span>
+    </MudButton>
+}
+
+

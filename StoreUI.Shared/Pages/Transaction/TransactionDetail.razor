@@ -1,0 +1,336 @@
+@attribute [Route(Routes.Transaction.TransactionDetails)]
+
+@using StoreUI.Pages.Pages.Transaction.Item
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+
+    .payment-stack-style {
+        row-gap: 16px !important;
+    }
+
+    .back-button-style {
+        color: @AppColors.TextColor;
+    }
+
+    .title-style {
+        color: @AppColors.TextColor;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .id-text-style {
+        color: @AppColors.GreyColor;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .no-transaction-text-style {
+        color: @AppColors.GreyColor;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .drawer-divider-style {
+        background-color: @AppColors.BorderColor;
+        height: 1px;
+        width: 100%;
+    }
+
+    /* Item Orders */
+    .order-1 {
+        order: 1;
+    }
+
+    .order-2 {
+        order: 2;
+    }
+
+    .order-3 {
+        order: 3;
+    }
+
+    .order-4 {
+        order: 4;
+    }
+
+    .order-5 {
+        order: 5;
+    }
+
+    .order-6 {
+        order: 6;
+    }
+
+</style>
+
+<MudBreakpointProvider OnBreakpointChanged="OnBreakpointChanged">
+    <div class="root-screen-backgrounds no-print">
+        <div class="white-background-flat-cards">
+
+            <!-- No Transaction Found -->
+            @if (!IsValidTransaction)
+            {
+                <MudText Class="no-transaction-text-style mt-6"
+                         Style="align-self: center; justify-self: center">@Strings.NoTransactionFound</MudText>
+            }
+            else
+            {
+                <!-- Main Content -->
+                <MudGrid Spacing="4">
+
+                    <!-- Header -->
+                    <MudItem xs="12"
+                             md="4"
+                             lg="5"
+                             xl="7">
+                        <MudStack Row="true"
+                                  AlignItems="AlignItems.Center"
+                                  Spacing="2">
+
+                            <!-- Back Button -->
+                            <MudIconButton Class="back-button-style"
+                                           Icon="@Icons.Material.Rounded.ArrowBack"
+                                           Size="Size.Small"
+                                           OnClick="@Back"/>
+
+                            <!-- Title and ID -->
+                            <MudStack Row="false"
+                                      Spacing="0"
+                                      AlignItems="AlignItems.Start">
+
+                                <!-- Title -->
+                                <MudText Class="title-style">@Strings.TransactionDetails</MudText>
+
+                                <!-- Id -->
+                                <MudText Class="id-text-style">@($"ID - {TransactionId}")</MudText>
+                            </MudStack>
+                        </MudStack>
+                    </MudItem>
+
+                    <!-- Buttons -->
+                    <MudItem xs="12"
+                             md="8"
+                             lg="7"
+                             xl="5">
+                        <Row Spacing="2"
+                             Wrap="Wrap.Wrap"
+                             Justify="Justify.FlexEnd"
+                             AlignItems="AlignItems.Center"
+                             StretchItems="StretchItems.None">
+                            
+                            @* Remove the void button for now. It will be included in future release. *@
+                            @*<MudButton Class="outlined-button-style error"
+                                       Variant="Variant.Outlined"
+                                       Size="Size.Small"
+                                       StartIcon="@AppIcons.Outlined.Slash"
+                                       OnClick="@VoidAsync">@Strings.VoidRefund</MudButton>*@
+
+                            <StoreButton OnClick="@PrintSummary"
+                                         Variant="Variant.Outlined"
+                                         AriaLabel="@Strings.PrintSummary"
+                                         StartIcon="@AppIcons.Outlined.Printer">
+                                @Strings.PrintSummary
+                            </StoreButton>
+
+                            <StoreButton OnClick="@EmailReceipt"
+                                         Variant="Variant.Outlined"
+                                         AriaLabel="@Strings.EmailReceipt"
+                                         StartIcon="@Icons.Material.Outlined.Email">
+                                @Strings.EmailReciept
+                            </StoreButton>
+
+                            <StoreButton OnClick="@PrintReceipt"
+                                         Variant="Variant.Outlined"
+                                         AriaLabel="@Strings.PrintReceipt"
+                                         StartIcon="@AppIcons.Outlined.Printer">
+                                @Strings.PrintReceipt
+                            </StoreButton>
+
+                        </Row>
+                    </MudItem>
+
+                    <!-- Divider -->
+                    <MudItem xs="12">
+                        <div class="drawer-divider-style"></div>
+                    </MudItem>
+
+                    <!-- Column 1 -->
+                    <MudItem xs="12"
+                             sm="6"
+                             xl="5">
+                        <MudStack AlignItems="AlignItems.Stretch"
+                                  Class="payment-stack-style">
+
+                            @foreach (var section in Enum.GetValues<TransactionSection>())
+                            {
+                                @if (ShouldShowInColumn(section, 1))
+                                {
+                                    <div class="order-@GetSectionOrder(section)">
+                                        @RenderSection(section)
+                                    </div>
+                                }
+                            }
+                        </MudStack>
+                    </MudItem>
+
+                    <!-- Column 2 Only visible for screen above sm and up -->
+                    <MudHidden Breakpoint="Breakpoint.SmAndUp"
+                               Invert="true">
+                        <MudItem sm="6"
+                                 xl="5">
+
+                            <MudStack AlignItems="AlignItems.Stretch"
+                                      Class="payment-stack-style">
+
+                                @foreach (var section in Enum.GetValues<TransactionSection>())
+                                {
+                                    @if (ShouldShowInColumn(section, 2))
+                                    {
+                                        <div class="order-@GetSectionOrder(section)">
+                                            @RenderSection(section)
+                                        </div>
+                                    }
+                                }
+                            </MudStack>
+
+                        </MudItem>
+                    </MudHidden>
+
+                    <!-- Column 3 Only visible for screen above md and up -->
+                    <MudHidden Breakpoint="Breakpoint.XlAndUp"
+                               Invert="true">
+                        <MudItem xl="2">
+
+                            <MudStack AlignItems="AlignItems.Stretch"
+                                      Class="payment-stack-style">
+
+                                @foreach (var section in Enum.GetValues<TransactionSection>())
+                                {
+                                    @if (ShouldShowInColumn(section, 3))
+                                    {
+                                        <div class="order-@GetSectionOrder(section)">
+                                            @RenderSection(section)
+                                        </div>
+                                    }
+                                }
+                            </MudStack>
+                        </MudItem>
+                    </MudHidden>
+
+                </MudGrid>
+            }
+
+        </div>
+        <LoaderComponent IsFullPageLoader="true"
+                         IsLoading="@IsLoading"/>
+    </div>
+</MudBreakpointProvider>
+
+<!-- Print Layout -->
+<MudBreakpointProvider OnBreakpointChanged="OnBreakpointChanged">
+    <div class="root-screen-backgrounds only-print"
+         id="print-transaction-summary-id">
+        <div class="white-background-flat-cards">
+
+            <!-- No Transaction Found -->
+            @if (!IsValidTransaction)
+            {
+                <MudText Class="no-transaction-text-style mt-6"
+                         Style="align-self: center; justify-self: center">@Strings.NoTransactionFound</MudText>
+            }
+            else
+            {
+                <!-- Main Content -->
+                <MudGrid Spacing="4">
+
+                    <!-- Header -->
+                    <MudItem xs="12"
+                             md="4"
+                             lg="6"
+                             xl="8">
+                        <MudStack Row="true"
+                                  AlignItems="AlignItems.Center"
+                                  Spacing="2">
+
+                            <!-- Title and ID -->
+                            <MudStack Row="false"
+                                      Spacing="0"
+                                      AlignItems="AlignItems.Start">
+
+                                <!-- Title -->
+                                <MudText Class="title-style">@Strings.TransactionDetails</MudText>
+
+                                <!-- Id -->
+                                <MudText Class="id-text-style">@($"ID - {TransactionId}".ToUpper())</MudText>
+                            </MudStack>
+                        </MudStack>
+                    </MudItem>
+                    
+                    <!-- Divider -->
+                    <MudItem xs="12">
+                        <div class="drawer-divider-style"></div>
+                    </MudItem>
+
+                    <!-- Sections Container for Print -->
+                    <MudItem xs="12">
+                        <div class="sections-container">
+                            @foreach (var section in Enum.GetValues<TransactionSection>())
+                            {
+                                <div class="@GetSectionClass(section)">
+                                    @RenderSection(section)
+                                </div>
+                            }
+                        </div>
+                    </MudItem>
+                </MudGrid>
+            }
+
+        </div>
+    </div>
+</MudBreakpointProvider>
+
+
+@code
+{
+    private RenderFragment RenderSection(TransactionSection section) => section switch
+    {
+        TransactionSection.TransactionSummary => @<TransactionSummary Transaction="Transaction"/>,
+
+        TransactionSection.Items => @<SectionCardComponent Title="@Strings.Items"
+                                                           StartIcon="@AppIcons.Outlined.Package"
+                                                           ShowEmptyContent="@(Transaction.Items.Count == 0)">
+                                        <TransactionItemsTable TransactionItems="@Transaction.Items"/>
+                                    </SectionCardComponent>,
+
+        TransactionSection.PaymentInformation => @<SectionCardComponent Title="@Strings.PaymentInformation"
+                                                                        StartIcon="@AppIcons.Outlined.Dollar"
+                                                                        ShowEmptyContent="@(GetPaymentInformationItems().Count == 0)">
+                                                     <LabelValueSection Columns="@GetSectionInternalColumns(section)"
+                                                                        Items="@(GetPaymentInformationItems())"/>
+                                                 </SectionCardComponent>,
+
+        TransactionSection.TechnicalDetails => @<SectionCardComponent Title="@Strings.TechnicalDetails"
+                                                                      StartIcon="@AppIcons.Outlined.Cpu"
+                                                                      ShowEmptyContent="@(GetTechnicalDetailsItems().Count == 0)">
+                                                   <LabelValueSection Columns="@GetSectionInternalColumns(section)"
+                                                                      Items="@(GetTechnicalDetailsItems())"/>
+                                               </SectionCardComponent>,
+
+        TransactionSection.TransactionDetails => @<SectionCardComponent Title="@Strings.TransactionDetails"
+                                                                        StartIcon="@AppIcons.Outlined.FileText"
+                                                                        ShowEmptyContent="@(GetTransactionDetailsItems().Count == 0)">
+                                                     <LabelValueSection Columns="@GetSectionInternalColumns(section)"
+                                                                        Items="@(GetTransactionDetailsItems())"/>
+                                                 </SectionCardComponent>,
+
+        TransactionSection.CustomerInformation => @<SectionCardComponent Title="@Strings.CustomerInformation"
+                                                                         StartIcon="@AppIcons.Outlined.User"
+                                                                         ShowEmptyContent="@(GetCustomerInformationItems().Count == 0)">
+                                                      <LabelValueSection Columns="@GetSectionInternalColumns(section)"
+                                                                         Items="@(GetCustomerInformationItems())"/>
+                                                  </SectionCardComponent>,
+
+        _ => @<div></div>
+    };
+}

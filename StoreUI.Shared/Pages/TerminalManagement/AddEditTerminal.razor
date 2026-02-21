@@ -1,0 +1,362 @@
+﻿@attribute [Route(Routes.Terminal.AddTerminals), Route(Routes.Terminal.EditTerminals)]
+
+@using StoreInterface.Models.Location
+@using StoreInterface.Models.Screen;
+@using StoreInterface.Models.Terminal
+@using StoreUI.Pages.Components.Common
+@using StoreUI.Pages.Components.Common.StoreHierarchySelector
+
+@inherits StoreUI.Pages.Pages.Base.AuthPageBase
+
+<style>
+
+    .add-edit-terminal-root-screen-backgrounds {
+        padding: 16px;
+        background-color: #F2F4F9;
+        height: calc(100vh - (var(--mud-appbar-height) - var(--mud-appbar-height) / 4) - 2px);
+    }
+
+    .add-edit-terminal-white-background-flat-cards {
+        height: 100%;
+        padding: 16px;
+        overflow-y: auto;
+        border-radius: 4px;
+        background-color: white;
+    }
+
+    .font-14-weidht-700 {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .input-text-style {
+        font-size: 16px;
+        color: @AppColors.PrimaryGray;
+    }
+
+    .disabled-input-field-style {
+        font-size: 16px;
+        color: @AppColors.DisabledTextColor;
+    }
+
+    .negative-button-style {
+        height: 36px;
+        box-shadow: none;
+        font-weight: bold;
+        border-radius: 4px;
+        border-style: solid;
+        text-transform: capitalize;
+        color: @AppColors.PrimaryGray;
+        border-color: @AppColors.NegativeButtonBackGray;
+        background-color: @AppColors.NegativeButtonBackGray;
+        --mud-palette-action-default-hover: @AppColors.NegativeButtonBackGray;
+    }
+
+    .required:after {
+        content: "*";
+        color: red;
+        margin-left: 4px;
+    }
+
+    .mud-dialog-title {
+        padding: 16px 16px 8px 16px !important;
+    }
+
+    .mud-dialog-content {
+        padding: 0px !important;
+        margin: 0px 16px 16px 16px !important;
+    }
+
+    .positive-button-style {
+        height: 36px;
+        box-shadow: none;
+        font-weight: bold;
+        border-radius: 4px;
+        border-style: solid;
+        color: @AppColors.White;
+        text-transform: capitalize;
+        border-color: @AppColors.SecondaryGreen;
+        background-color: @AppColors.SecondaryGreen;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreen;
+    }
+
+    .disabled-green-colored-button {
+        background-color: @AppColors.SecondaryGreenHighTranparent;
+        border-radius: 6px;
+        text-transform: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: @AppColors.SecondaryGreenLowTranparent;
+        height: 36px;
+        gap: 0px;
+        opacity: 0.5;
+        --mud-palette-action-default-hover: @AppColors.SecondaryGreenHighTranparent !important;
+    }
+
+    .horizontal-divider {
+        height: 1px !important;
+        background-color: @AppColors.BorderColor;
+    }
+
+    .add-edit-terminal-vertical-divider {
+        background-color: @AppColors.BorderColor;
+        align-self: stretch;
+        flex: 0 0 1px;
+        margin: 8px 0;
+    }
+
+    .add-edit-terminal-content-container {
+        display: flex;
+        flex-direction: row;
+        column-gap: 24px;
+    }
+
+    .add-edit-terminal-content-equal-width-section {
+        flex: 1;
+    }
+
+    .change-due-text-transaparent {
+        opacity: 0.3;
+    }
+
+</style>
+
+<div class="add-edit-terminal-root-screen-backgrounds">
+    <div class="add-edit-terminal-white-background-flat-cards">
+
+        <MudGrid Spacing="4">
+
+            <!-- Title -->
+            <MudItem xs="10" Class="align-content-center">
+                <MudText Typo="Typo.h5" Style="font-weight: bold">@DialogTitle</MudText>
+            </MudItem>
+
+            <!-- Buttons -->
+            <MudItem xs="2" Class="justify-content-end d-flex">
+                <MudStack Row="true"
+                          AlignItems="AlignItems.Center"
+                          Spacing="2"
+                          Justify="Justify.Center">
+
+                    <!-- Save Button -->
+                    <StoreButton AriaLabel="@Strings.Save" Size="Size.Medium" OnClick="OnSave">@Strings.Save</StoreButton>
+
+                    <!-- Cancel Button -->
+                    <StoreButton AriaLabel="@Strings.Cancel" Size="Size.Medium" OnClick="@OnCancel" Color="Color.Tertiary">@Strings.Cancel</StoreButton>
+
+
+                </MudStack>
+            </MudItem>
+
+            <!-- Divider -->
+            <MudItem xs="12">
+                <div class="horizontal-divider"></div>
+            </MudItem>
+
+            <!-- Content -->
+            <MudItem xs="12">
+                <div class="add-edit-terminal-content-container">
+
+                    <!-- Left Section -->
+                    <div class="add-edit-terminal-content-equal-width-section">
+                        <MudStack Spacing="0"
+                                  AlignItems="AlignItems.Stretch">
+
+                            <!-- Terminal Name -->
+                            <LabeledInputTextField Label="@Strings.TerminalName"
+                                                   Lines="1"
+                                                   IsRequired="true"
+                                                   LabelClass="font-14-weight-700"
+                                                   MaxLength="50"
+                                                   Immediate="true"
+                                                   ErrorText="@NameErrorText"
+                                                   @bind-Text="Terminal.Name"
+                                                   Placeholder="@Strings.EnterNamePlaceholder">
+                            </LabeledInputTextField>
+                            <!-- Description -->
+                            <LabeledInputTextField Immediate="true"
+                                                   LabelClass="font-14-weight-700"
+                                                   Label="@Strings.Description"
+                                                   Lines="3"
+                                                   MaxLines="5"
+                                                   MaxLength="250"
+                                                   Class="mt-4"
+                                                   @bind-Text="Terminal.Description"
+                                                   Placeholder="@Strings.AboutTerminalPlaceholder" />
+
+                            <!-- Dashboard Layouts -->
+                            <LabeledMultiSelect Class="mt-4"
+                                                LabelClass="font-14-weight-700"
+                                                Label="@Strings.DashboardLayouts"
+                                                IsRequired="true"
+                                                TItem="ScreenLayoutInfoModel"
+                                                Immediate="true"
+                                                ErrorText="@DashboardLayoutsErrorText"
+                                                Placeholder="@Strings.SelectDashboardLayouts"
+                                                AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                                                @bind-SelectedValues="SelectedDashboardLayouts"
+                                                ToStringFunc="@(dashboardLayout => dashboardLayout.Name)">
+                                @foreach (var dashboardLayout in DashboardLayouts)
+                                {
+                                    <MudSelectItem T="ScreenLayoutInfoModel"
+                                                   Value="@dashboardLayout">@dashboardLayout.Name</MudSelectItem>
+                                }
+                            </LabeledMultiSelect>
+
+                            <!-- Default Dashboard Layout -->
+                            @if (SelectedDashboardLayouts.Any())
+                            {
+                            @code
+                            {
+                                private string GetStyleForDefaultDashboardLayout() =>
+                                $"color: {(IsDefaultDashboardLayoutReadOnly ? AppColors.DisabledTextColor : AppColors.PrimaryGray)};";
+                            }
+
+                            <LabeledSelect Class="mt-4"
+                                           IsRequired="true"
+                                           Label="@Strings.DefaultDashboardLayout"
+                                           Immediate="true"
+                                           LabelClass="font-14-weight-700"
+                                           TItem="ScreenLayoutInfoModel"
+                                           ErrorText="@DashboardLayoutsErrorText"
+                                           Style="@GetStyleForDefaultDashboardLayout()"
+                                           ReadOnly="@IsDefaultDashboardLayoutReadOnly"
+                                           @bind-Value="SelectedDefaultDashboardLayout"
+                                           Placeholder="@Strings.SelectDashboardLayouts"
+                                           AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                                           ToStringFunc="@(dashboardLayout => dashboardLayout.Name)">
+                                @foreach (var dashboardLayout in SelectedDashboardLayouts)
+                                {
+                                    <MudSelectItem T="ScreenLayoutInfoModel" Value="@dashboardLayout">@dashboardLayout.Name</MudSelectItem>
+                                }
+                            </LabeledSelect>
+                                                        }
+
+                            <!-- Location -->
+                            <MudStack Row="false"
+                                      Spacing="1"
+                                      Class="mt-4">
+                                <MudText Class="font-14-weight-700">@Strings.DefaultLocation</MudText>
+                                <StoreHierarchySelector TItem="LocationModel"
+                                                        TKey="string"
+                                                        Placeholder="@Strings.SelectLocation"
+                                                        Items="@UserLocations"
+                                                        AdornmentIcon="@AppIcons.Outlined.ChevronDown"
+                                                        ErrorText="@DefaultLocationErrorText"
+                                                        Error="@(!string.IsNullOrEmpty(DefaultLocationErrorText))"
+                                                        @bind-SelectedValue="@SelectedLocation"
+                                                        KeySelector="x => x.LocationId"
+                                                        ChildrenSelector="x => x.Children"
+                                                        TextSelector="x => x.Name"
+                                                        AutoExpand />
+                            </MudStack>
+
+                            <!-- CarryOutMode -->
+                            <LabeledSelect Class="mt-4"
+                                           Label="@Strings.CarryOutStatus"
+                                           Immediate="true"
+                                           TItem="CarryOutMode"
+                                           @bind-Value="@SelectedCarryOutMode"
+                                           ErrorText="@DefaultCarryoutModeErrorText"
+                                           Placeholder="@Strings.SelectCarryOutStatus"
+                                           ToStringFunc="@(item => CarryOutModeToDisplay(item))"
+                                           AdornmentIcon="@AppIcons.Outlined.ChevronDown">
+                                @foreach (var item in CarryOutModes)
+                                {
+                                    <MudSelectItem T="CarryOutMode" Value="@item">@CarryOutModeToDisplay(item)</MudSelectItem>
+                                }
+                            </LabeledSelect>
+                        </MudStack>
+                    </div>
+
+                    <!-- Vertical Divider -->
+                    <div class="add-edit-terminal-vertical-divider"></div>
+
+                    <!-- Right Section -->
+                    <div class="add-edit-terminal-content-equal-width-section">
+                        <MudStack Spacing="5"
+                                  AlignItems="AlignItems.Stretch">
+
+                            <!-- Selected Devices -->
+                            <AutoCompleteMultiSelectChipView T="DeviceConfigModel"
+                                                             TitleStyle="font-14-weight-700"
+                                                             DisplayFunc="@DeviceDisplayFunc"
+                                                             SelectedValues="@SelectedDevices"
+                                                             AvailableItems="@AvailableDevices"
+                                                             Lablevalue="@Strings.SelectDevices"
+                                                             PlaceHolderText="@Strings.SelectDevices" />
+
+                            <!-- Selected Payment -->
+                            <AutoCompleteMultiSelectChipView T="PaymentMethodType"
+                                                             TitleStyle="font-14-weight-700"
+                                                             DisplayFunc="@PaymentDisplayFunc"
+                                                             AvailableItems="@AllowedPaymentMethods"
+                                                             SelectedValues="@SelectedPaymentMethods"
+                                                             Lablevalue="@Strings.SupportedPaymentMethods"
+                                                             PlaceHolderText="@Strings.SupportedPaymentMethods" />
+
+                            @*DO NOTE REMOVE BELOW CODE => Below commented code is for tip, donation, auto print receipt and Change due for PHASE 2*@
+                            <!-- Add Tip For -->
+                            <AutoCompleteMultiSelectChipView T="PaymentMethodType"
+                                                             TitleStyle="font-14-weight-700"
+                                                             Lablevalue="@Strings.ShowAddTipFor"
+                                                             PlaceHolderText="@Strings.SelectPaymentMethods"
+                                                             AvailableItems="@AllowedPaymentMethods"
+                                                             SelectedValuesChanged="@TipEligibleSelectionChanged"
+                                                             SelectedValues="@TipEligiblePaymentMethods.ToList()"
+                                                             DisplayFunc="@PaymentMethodToDisplayFunc" />
+                            <!-- Add Donation For -->
+                            <AutoCompleteMultiSelectChipView T="PaymentMethodType"
+                                                             TitleStyle="font-14-weight-700"
+                                                             PlaceHolderText="@Strings.SelectPaymentMethods"
+                                                             Lablevalue="@Strings.ShowDonationFor"
+                                                             AvailableItems="@AllowedPaymentMethods"
+                                                             SelectedValuesChanged="@DonationEligibleSelectionChanged"
+                                                             SelectedValues="@DonationEligiblePaymentMethods.ToList()"
+                                                             DisplayFunc="@PaymentMethodToDisplayFunc" />
+
+                            <MudStack Row="true">
+                                <!-- Show Change Due -->
+                                <MudCheckBox @bind-Value="AllowChange"
+                                             Color="@Color.Primary"
+                                             Class="store-checkbox"
+                                             Disabled="@(GetAllowChangeCheckboxState())"
+                                             UncheckedColor="Color.Default"
+                                             Dense="true">
+                                    <MudText Class="@ShowAllowChangeTextStyle">@Strings.AllowChange</MudText>
+                                </MudCheckBox>
+                                <!-- Show Change Due -->
+                                <MudCheckBox @bind-Value="ShowChangeDue"
+                                             Color="@Color.Primary"
+                                             Class="store-checkbox"
+                                             Disabled="@(GetShowChangeCheckboxState())"
+                                             UncheckedColor="Color.Default"
+                                             Dense="true">
+                                    <MudText Class="@ShowChangeDueTextStyle">@Strings.ShowChangeDue</MudText>
+                                </MudCheckBox>
+                            </MudStack>
+                            <!-- Auto Print Receipt -->
+                            <MudCheckBox Dense
+                                         Color="@Color.Primary"
+                                         @bind-Value="AutoPrintReceipt"
+                                         UncheckedColor="@Color.Default">
+                                <MudText Class="font-16-weight-400">@Strings.AutoPrintReceipt</MudText>
+                            </MudCheckBox>
+
+                            @* <MudCheckBox @bind-Value="Terminal.TerminalConfig.PrintReceipt"
+                                         Color="@Color.Secondary"
+                                         UncheckedColor="Color.Secondary"
+                                         Dense>
+                                <MudText Class="font-16-weight-400">@Strings.AutoPrintReceipt</MudText>
+                            </MudCheckBox> *@                           
+                        </MudStack>
+                    </div>
+                </div>
+            </MudItem>
+        </MudGrid>
+
+    </div>
+    <LoaderComponent IsFullPageLoader="true"
+                     IsLoading="@IsLoading" />
+
+</div>

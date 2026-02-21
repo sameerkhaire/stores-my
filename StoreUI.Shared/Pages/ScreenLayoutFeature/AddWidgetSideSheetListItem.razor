@@ -1,0 +1,58 @@
+﻿@using StoresUI.Shared
+@using StoresUI.Shared.Resources
+
+<style>
+    .root-stack-unselected-style{
+        border-width: 1px;
+        border-color: #94A4B6;
+        border-radius: 6px;
+        width: 100%;
+        cursor: pointer;
+    }
+
+    .root-stack-selected-style{
+        border-width: 3px;
+        border-color: @AppColors.SecondaryGreen;
+        border-radius: 6px;
+        width: 100%;
+    }
+
+    .image-div-style{
+        height: 125px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .item-desc-div-style{
+        background-color: @AppColors.BorderGrayColor;
+        border-top-right-radius: 6px;
+        border-bottom-right-radius: 6px;
+        flex-grow: 1;
+        height: 125px;
+        padding: 16px;
+    }
+</style>
+
+<MudGrid Spacing="0" Row="true" Class="@GetRootStyleClass()" @onclick="OnClickOfWidget">
+    <MudItem Style="justify-content:center; align-content:center" sm="4" xl="3">
+        <div class="image-div-style">
+            <MudImage Src="@AddWidgetModelObj.WidgetIcon" Height="34" Width="34"/>
+        </div>
+    </MudItem>
+    <MudItem sm="8" xl="9">
+        <div class="item-desc-div-style">
+            <MudGrid Spacing="0" Style="align-items:center">
+                <MudItem xs="12">
+                    <MudText Style="font-size: 16px; font-weight: 700;">@AddWidgetModelObj.WidgetTitle</MudText>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudText Style="width: 200px; font-size: 12px; font-weight: 400;">@AddWidgetModelObj.WidgetDescription</MudText>
+                </MudItem>
+                <MudItem xs="12" Class="mt-1">
+                    <MudText Style="font-size: 14px; font-weight: 700; color: #287F74">@Strings.AddWidget</MudText>
+                </MudItem>
+            </MudGrid>
+        </div>
+    </MudItem>
+</MudGrid>
